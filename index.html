@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v10.4 EXCEL-VAULT-SYNC | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v10.5 VAULT-BTN-FIX | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -597,7 +597,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10.4 EXCEL-VAULT-SYNC • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10.5 VAULT-BTN-FIX • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -615,7 +615,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.4 EXCEL-VAULT-SYNC</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.5 VAULT-BTN-FIX</span></div>
         </div>
       </div>
     </header>
@@ -1010,22 +1010,23 @@
 }'></textarea>
       <label>اسم المستند السحابي (لتعدد الفروع أو الفنادق)</label>
       <input id="fbDocIdInput" value="main_data" style="direction:ltr; text-align:left;" placeholder="main_data" />
-      <div class="btn-row">
-        <button class="primary" onclick="saveCloudConfigAndConnect()">حفظ وبدء المزامنة التلقائية</button>
-        <button class="ghost" onclick="forcePushCloud()">رفع الآن</button>
-        <button class="primary" onclick="pullExcelVaultFromCloud(false)">📥 سحب ملفات الإكسل</button>
-        <button class="ghost" onclick="document.getElementById('vaultBundleInput').click()">📂 استيراد حزمة إكسل</button>
-        <input id="vaultBundleInput" type="file" accept=".json" class="hidden-input" onchange="importExcelVaultBundleFile(this.files[0]); this.value='';" />
-        <button class="ghost" onclick="testCloudConnection()">اختبار الاتصال</button>
-        <button class="danger" onclick="disconnectCloud()">فصل</button>
-        <button class="ghost" onclick="closeCloudSettings()">إغلاق</button>
+      <div class="btn-row" id="cloudModalActions">
+        <button type="button" class="primary" onclick="event.stopPropagation(); saveCloudConfigAndConnect();">حفظ وبدء المزامنة التلقائية</button>
+        <button type="button" class="ghost" onclick="event.stopPropagation(); forcePushCloud();">رفع الآن</button>
+        <button type="button" class="primary" id="pullExcelVaultBtn" onclick="event.stopPropagation(); window.pullExcelVaultFromCloud(false);">📥 سحب ملفات الإكسل</button>
+        <button type="button" class="ghost" onclick="event.stopPropagation(); triggerVaultBundleImport();">📂 استيراد حزمة إكسل</button>
+        <button type="button" class="ghost" onclick="event.stopPropagation(); testCloudConnection();">اختبار الاتصال</button>
+        <button type="button" class="danger" onclick="event.stopPropagation(); disconnectCloud();">فصل</button>
+        <button type="button" class="ghost" onclick="event.stopPropagation(); closeCloudSettings();">إغلاق</button>
       </div>
+      <input id="vaultBundleInput" type="file" accept=".json" class="hidden-input" onchange="importExcelVaultBundleFile(this.files[0]); this.value='';" />
       <div id="cloudModalStatus" style="margin-top:10px; font-size:0.83rem; font-weight:700; color:var(--emerald-900);"></div>
+      <div id="cloudVaultDiag" style="margin-top:6px; font-size:0.78rem; color:var(--muted); direction:ltr; text-align:left;"></div>
     </div>
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v10.4 EXCEL-VAULT-SYNC • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v10.5 VAULT-BTN-FIX • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -2075,32 +2076,93 @@
       }
     }
 
-    async function pullExcelVaultFromCloud(silent = false) {
-      const docId = (localStorage.getItem(FB_DOC_KEY) || 'main_data').trim();
-      let vault = null;
-      if (rtdbRef && rtdbRef.parent) {
-        try {
-          const snap = await withTimeout(rtdbRef.parent.child(docId + '_excel_vault').once('value'), 10000, 'مهلة RTDB');
-          if (snap.exists()) vault = snap.val();
-        } catch (e) { console.warn('RTDB vault pull:', e); }
-      }
-      if (!vault && fbDb) {
-        try {
-          const doc = await withTimeout(fbDb.collection('hotera_system').doc(docId + '_excel_vault').get(), 10000, 'مهلة Firestore');
-          if (doc.exists) vault = doc.data();
-        } catch (e) { console.warn('FS vault pull:', e); }
-      }
-      if (vault && Array.isArray(vault.files) && vault.files.length) {
-        uploadedFiles = vault.files;
-        renderUploadedFiles();
-        rebuildMergedHeadersAndExtract(vault.mapper || null);
-        await saveExcelFilesPermanent();
-        if (!silent) showToast(`تم سحب ${uploadedFiles.length} ملف إكسل من السحابة ✅`);
-        return true;
-      }
-      if (!silent) showToast('لا توجد ملفات إكسل مرفوعة في السحابة لهذا المستند');
-      return false;
+    function triggerVaultBundleImport() {
+      const inp = document.getElementById('vaultBundleInput');
+      if (inp) inp.click();
     }
+
+    function ensureCloudClientsReady() {
+      try {
+        if (typeof firebase === 'undefined') return false;
+        let cfg = DEFAULT_FIREBASE_CONFIG;
+        const saved = localStorage.getItem(FB_CFG_KEY);
+        if (saved) {
+          try { cfg = JSON.parse(saved); } catch (_) {}
+        }
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        const docId = (document.getElementById('fbDocIdInput')?.value || localStorage.getItem(FB_DOC_KEY) || 'main_data').trim();
+        if (!rtdbRef && typeof firebase.database === 'function' && cfg.databaseURL) {
+          rtdbRef = firebase.database().ref('hotera_system/' + docId);
+        }
+        if (!fbDb && typeof firebase.firestore === 'function') {
+          fbDb = firebase.firestore();
+        }
+        return true;
+      } catch (e) {
+        console.warn('ensureCloudClientsReady:', e);
+        return false;
+      }
+    }
+
+    async function pullExcelVaultFromCloud(silent = false) {
+      const btn = document.getElementById('pullExcelVaultBtn');
+      const diag = document.getElementById('cloudVaultDiag');
+      const docId = (document.getElementById('fbDocIdInput')?.value || localStorage.getItem(FB_DOC_KEY) || 'main_data').trim();
+      const errors = [];
+      let vault = null;
+
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري السحب...'; }
+      if (!silent) setCloudBadge('syncing', '☁️ جاري سحب ملفات الإكسل...');
+
+      try {
+        ensureCloudClientsReady();
+        if (rtdbRef && rtdbRef.parent) {
+          try {
+            const snap = await withTimeout(rtdbRef.parent.child(docId + '_excel_vault').once('value'), 10000, 'مهلة RTDB');
+            if (snap.exists()) vault = snap.val();
+            else errors.push('RTDB: empty');
+          } catch (e) { errors.push('RTDB: ' + e.message); }
+        }
+        if (!vault && fbDb) {
+          try {
+            const doc = await withTimeout(fbDb.collection('hotera_system').doc(docId + '_excel_vault').get(), 10000, 'مهلة Firestore');
+            if (doc.exists) vault = doc.data();
+            else errors.push('FS: empty');
+          } catch (e) { errors.push('FS: ' + e.message); }
+        }
+
+        if (vault && Array.isArray(vault.files) && vault.files.length) {
+          uploadedFiles = vault.files;
+          renderUploadedFiles();
+          rebuildMergedHeadersAndExtract(vault.mapper || null);
+          await saveExcelFilesPermanent();
+          if (diag) diag.textContent = `vault pulled: ${uploadedFiles.length} files (${docId}_excel_vault)`;
+          if (!silent) {
+            setCloudBadge('ok', `☁️ تم سحب ${uploadedFiles.length} ملف إكسل`);
+            showToast(`تم سحب ${uploadedFiles.length} ملف إكسل من السحابة ✅`);
+          }
+          return true;
+        }
+
+        if (diag) diag.textContent = 'vault empty/err: ' + (errors.join(' | ') || 'no client');
+        if (!silent) {
+          setCloudBadge('err', '☁️ لا توجد ملفات إكسل مرفوعة في السحابة');
+          showToast('لا توجد ملفات إكسل مرفوعة في السحابة لهذا المستند');
+        }
+        return false;
+      } catch (err) {
+        if (diag) diag.textContent = 'vault error: ' + err.message;
+        if (!silent) showToast('تعذر سحب ملفات الإكسل: ' + err.message);
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '📥 سحب ملفات الإكسل'; }
+      }
+    }
+
+    window.pullExcelVaultFromCloud = pullExcelVaultFromCloud;
+    window.syncExcelVaultToCloud = syncExcelVaultToCloud;
+    window.exportExcelVaultBundle = exportExcelVaultBundle;
+    window.triggerVaultBundleImport = triggerVaultBundleImport;
 
     function buildCloudPayload() {
       return {
