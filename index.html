@@ -1902,31 +1902,39 @@
       if (!p || typeof p !== 'object') return;
       isRemoteUpdate = true;
       try {
-        if (Array.isArray(p.rooms)) {
+        const remoteUpdated = p.updatedAt ? Date.parse(p.updatedAt) : 0;
+        const localUpdated = Number(localStorage.getItem('hotera_cloud_last_sync_ts') || '0');
+        const localHasRooms = Array.isArray(rooms) && rooms.length > 0;
+        const localHasCrm = Array.isArray(crmRecords) && crmRecords.length > 0;
+
+        if (Array.isArray(p.rooms) && (p.rooms.length > 0 || !localHasRooms || remoteUpdated >= localUpdated)) {
           rooms = p.rooms;
-          localStorage.setItem(ROOM_KEY, JSON.stringify(rooms));
+          _origSetItem(ROOM_KEY, JSON.stringify(rooms));
           renderRooms();
         }
-        if (Array.isArray(p.crmRecords)) {
+        if (Array.isArray(p.crmRecords) && (p.crmRecords.length > 0 || !localHasCrm || remoteUpdated >= localUpdated)) {
           crmRecords = p.crmRecords;
-          localStorage.setItem(CRM_KEY, JSON.stringify(crmRecords));
+          _origSetItem(CRM_KEY, JSON.stringify(crmRecords));
           renderCrmTable();
         }
-        if (Array.isArray(p.importedFilesMeta)) {
+        if (Array.isArray(p.importedFilesMeta) && p.importedFilesMeta.length > 0) {
           importedFilesMeta = p.importedFilesMeta;
-          localStorage.setItem('hotera_imported_files_meta_v1', JSON.stringify(importedFilesMeta));
+          _origSetItem('hotera_imported_files_meta_v1', JSON.stringify(importedFilesMeta));
         }
-        if (Array.isArray(p.sent)) {
+        if (Array.isArray(p.sent) && (p.sent.length > 0 || sentSet.size === 0)) {
           sentSet = new Set(p.sent);
-          localStorage.setItem('hotera_sent_phones_v2', JSON.stringify([...sentSet]));
+          _origSetItem('hotera_sent_phones_v2', JSON.stringify([...sentSet]));
         }
-        if (Array.isArray(p.skipped)) {
+        if (Array.isArray(p.skipped) && (p.skipped.length > 0 || skippedSet.size === 0)) {
           skippedSet = new Set(p.skipped);
-          localStorage.setItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet]));
+          _origSetItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet]));
         }
-        if (Array.isArray(p.vip)) {
+        if (Array.isArray(p.vip) && (p.vip.length > 0 || vipSet.size === 0)) {
           vipSet = new Set(p.vip);
-          localStorage.setItem('hotera_vip_phones_v1', JSON.stringify([...vipSet]));
+          _origSetItem('hotera_vip_phones_v1', JSON.stringify([...vipSet]));
+        }
+        if (remoteUpdated > 0) {
+          _origSetItem('hotera_cloud_last_sync_ts', String(remoteUpdated));
         }
         updateStats();
         renderContactsTable(currentPage);
@@ -1998,8 +2006,8 @@
           if (snap.exists && !snap.metadata.hasPendingWrites) {
             applyCloudPayload(snap.data());
             setCloudBadge('ok', '☁️ متزامن تلقائياً');
-          } else if (!snap.exists) {
-            // أول اتصال: ارفع البيانات المحلية الحالية تلقائياً
+          } else if (!snap.exists && (rooms.length > 0 || crmRecords.length > 0 || sentSet.size > 0 || vipSet.size > 0)) {
+            // أول اتصال فقط إذا كانت هناك بيانات محلية فعلية
             forcePushCloud();
           }
         }, (err) => {
@@ -2035,25 +2043,42 @@
       showToast('تم فصل المزامنة السحابية');
     }
 
-    // ربط الحفظ التلقائي بدوال التعديل الحالية
+    // ربط الحفظ التلقائي بدوال التعديل الحالية مع حفظ فوري قبل إغلاق/تحديث الصفحة
     const _origSaveCrm = saveCrm;
     saveCrm = function() {
       _origSaveCrm();
-      scheduleAutoSync();
+      if (!isRemoteUpdate) {
+        _origSetItem('hotera_cloud_last_sync_ts', String(Date.now()));
+        scheduleAutoSync();
+      }
     };
 
     const _origSaveSetDebounced = saveSetDebounced;
     saveSetDebounced = function(key, setObj) {
       _origSaveSetDebounced(key, setObj);
-      scheduleAutoSync();
+      if (!isRemoteUpdate) {
+        _origSetItem('hotera_cloud_last_sync_ts', String(Date.now()));
+        scheduleAutoSync();
+      }
     };
 
     // ربط تحديث الغرف بالمزامنة التلقائية عبر مراقبة localStorage.setItem
     const _origSetItem = localStorage.setItem.bind(localStorage);
     localStorage.setItem = function(k, v) {
       _origSetItem(k, v);
-      if (k === ROOM_KEY) scheduleAutoSync();
+      if (k === ROOM_KEY && !isRemoteUpdate) {
+        _origSetItem('hotera_cloud_last_sync_ts', String(Date.now()));
+        scheduleAutoSync();
+      }
     };
+
+    window.addEventListener('beforeunload', () => {
+      if (fbDocRef && !isRemoteUpdate) {
+        try {
+          fbDocRef.set(buildCloudPayload(), { merge: true });
+        } catch (e) {}
+      }
+    });
 
     const DEFAULT_FIREBASE_CONFIG = {
   "apiKey": "AIzaSyA--QVG5iHYjeWmTkaOiWDU55KjwXNX6WQ",
