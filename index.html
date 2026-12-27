@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v10 CLOUD | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v10.1 CLOUD-READY | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -596,7 +596,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10 CLOUD • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10.1 CLOUD-READY • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -614,7 +614,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.0 CLOUD</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.1 CLOUD-READY</span></div>
         </div>
       </div>
     </header>
@@ -1012,7 +1012,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v10 CLOUD • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v10.1 CLOUD-READY • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -2139,15 +2139,34 @@
       if (k === ROOM_KEY) scheduleAutoSync();
     };
 
-    // تشغيل تلقائي عند فتح الصفحة إذا كان الربط محفوظاً
+    const DEFAULT_FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyA--QVG5iHYjeWmTkaOiWDU55KjwXNX6WQ",
+  "authDomain": "hotera-crm.firebaseapp.com",
+  "databaseURL": "https://hotera-crm-default-rtdb.firebaseio.com",
+  "projectId": "hotera-crm",
+  "storageBucket": "hotera-crm.firebasestorage.app",
+  "messagingSenderId": "84749334135",
+  "appId": "1:84749334135:web:90e9756a9f1e6d8330b872",
+  "measurementId": "G-39T9X8682W"
+};
+
+    // تشغيل تلقائي عند فتح الصفحة باستخدام الربط المدمج أو المحفوظ محلياً
     (function autoStartCloud() {
       const saved = localStorage.getItem(FB_CFG_KEY);
-      if (!saved) return;
-      try {
-        const cfg = JSON.parse(saved);
-        const docId = localStorage.getItem(FB_DOC_KEY) || 'main_data';
-        initFirestore(cfg, docId);
-      } catch (e) {}
+      let cfg = DEFAULT_FIREBASE_CONFIG;
+      if (saved) {
+        try {
+          cfg = JSON.parse(saved);
+        } catch (e) {
+          cfg = DEFAULT_FIREBASE_CONFIG;
+        }
+      }
+      const docId = localStorage.getItem(FB_DOC_KEY) || 'main_data';
+      const cfgInput = document.getElementById('fbConfigInput');
+      if (cfgInput && !cfgInput.value.trim()) {
+        cfgInput.value = JSON.stringify(cfg, null, 2);
+      }
+      initFirestore(cfg, docId);
     })();
 
   </script>
