@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v10.1 CLOUD-READY | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v10.4 EXCEL-VAULT-SYNC | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -587,6 +587,7 @@
   <!-- مكتبات Firebase Firestore للحفظ والمزامنة السحابية التلقائية -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
   <div class="ambient-orb orb-1"></div>
@@ -596,7 +597,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10.1 CLOUD-READY • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10.4 EXCEL-VAULT-SYNC • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -614,7 +615,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.1 CLOUD-READY</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.4 EXCEL-VAULT-SYNC</span></div>
         </div>
       </div>
     </header>
@@ -659,6 +660,8 @@
           <div id="uploadedFilesList" class="files-list"></div>
           <div class="btn-row" id="excelSaveBar" style="display:none; margin-top:8px;">
             <button type="button" class="primary" onclick="saveExcelFilesPermanent()">💾 حفظ الملفات المرفوعة (عدم الحذف بعد التحديث)</button>
+            <button type="button" class="ghost" onclick="syncExcelVaultToCloud(false)">☁️ رفع ملفات الإكسل للسحابة</button>
+            <button type="button" class="ghost" onclick="exportExcelVaultBundle()">📦 تصدير حزمة الإكسل</button>
             <button type="button" class="ghost" onclick="clearSavedExcelFiles()">حذف الملفات المحفوظة من الجهاز</button>
             <span class="pill-info" id="excelSaveStatus">غير محفوظة بعد التحديث</span>
           </div>
@@ -1010,6 +1013,9 @@
       <div class="btn-row">
         <button class="primary" onclick="saveCloudConfigAndConnect()">حفظ وبدء المزامنة التلقائية</button>
         <button class="ghost" onclick="forcePushCloud()">رفع الآن</button>
+        <button class="primary" onclick="pullExcelVaultFromCloud(false)">📥 سحب ملفات الإكسل</button>
+        <button class="ghost" onclick="document.getElementById('vaultBundleInput').click()">📂 استيراد حزمة إكسل</button>
+        <input id="vaultBundleInput" type="file" accept=".json" class="hidden-input" onchange="importExcelVaultBundleFile(this.files[0]); this.value='';" />
         <button class="ghost" onclick="testCloudConnection()">اختبار الاتصال</button>
         <button class="danger" onclick="disconnectCloud()">فصل</button>
         <button class="ghost" onclick="closeCloudSettings()">إغلاق</button>
@@ -1019,7 +1025,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v10.1 CLOUD-READY • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v10.4 EXCEL-VAULT-SYNC • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1918,6 +1924,10 @@
     let isRemoteUpdate = false;
     let syncTimer = null;
 
+    let rtdbRef = null;
+    let rtdbListener = null;
+    let cloudEngine = 'rtdb'; // 'rtdb' primary, 'firestore' fallback
+
     function setCloudBadge(state, text) {
       const btn = document.getElementById('cloudStatusBtn');
       const modalSt = document.getElementById('cloudModalStatus');
@@ -1989,6 +1999,109 @@
       showToast(`تم نقل ${added} جديد وتحديث ${updated} في كشف CRM (المزامنة السحابية جارية)`);
     }
 
+    async function exportExcelVaultBundle() {
+      if (!uploadedFiles.length) return alert('لا توجد ملفات إكسل مرفوعة حالياً.');
+      const bundle = {
+        exportedAt: new Date().toISOString(),
+        mapper: {
+          phoneCol: document.getElementById('phoneCol')?.value || '',
+          nameCol: document.getElementById('nameCol')?.value || '-1',
+          countryCode: document.getElementById('countryCode')?.value || '966'
+        },
+        files: uploadedFiles
+      };
+      const blob = new Blob([JSON.stringify(bundle)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hotera_excel_vault_${uploadedFiles.length}_files.json`;
+      a.click();
+      showToast('تم تصدير حزمة ملفات الإكسل للنقل إلى الجهاز الثاني');
+    }
+
+    async function importExcelVaultBundleFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const bundle = JSON.parse(text);
+        if (!Array.isArray(bundle.files) || !bundle.files.length) return alert('الملف لا يحتوي على ملفات إكسل صالحة.');
+        uploadedFiles = bundle.files;
+        renderUploadedFiles();
+        rebuildMergedHeadersAndExtract(bundle.mapper || null);
+        await saveExcelFilesPermanent();
+        showToast(`تم استيراد ${uploadedFiles.length} ملف إكسل وحفظه محلياً ✅`);
+      } catch (err) {
+        alert('تعذر قراءة حزمة ملفات الإكسل: ' + err.message);
+      }
+    }
+
+    async function syncExcelVaultToCloud(silent = false) {
+      if (!uploadedFiles.length) {
+        if (!silent) alert('ارفع ملفات الإكسل أولاً في الجهاز الأساسي.');
+        return;
+      }
+      const docId = (localStorage.getItem(FB_DOC_KEY) || 'main_data').trim();
+      const totalBytes = JSON.stringify(uploadedFiles).length;
+      if (totalBytes > 900000) {
+        if (!silent) {
+          alert('حجم ملفات الإكسل كبير (' + (totalBytes / 1024 / 1024).toFixed(2) + ' MB) وقد يتجاوز حد المستند السحابي. سيتم تصدير حزمة نقل مباشرة لك.');
+          exportExcelVaultBundle();
+        }
+        return;
+      }
+      const vaultPayload = {
+        files: uploadedFiles,
+        mapper: {
+          phoneCol: document.getElementById('phoneCol')?.value || '',
+          nameCol: document.getElementById('nameCol')?.value || '-1',
+          countryCode: document.getElementById('countryCode')?.value || '966'
+        },
+        updatedAt: new Date().toISOString()
+      };
+      let ok = false;
+      if (rtdbRef && rtdbRef.parent) {
+        try {
+          await withTimeout(rtdbRef.parent.child(docId + '_excel_vault').set(vaultPayload), 12000, 'مهلة RTDB');
+          ok = true;
+        } catch (e) { console.warn('RTDB vault sync:', e); }
+      }
+      if (fbDb) {
+        try {
+          await withTimeout(fbDb.collection('hotera_system').doc(docId + '_excel_vault').set(vaultPayload), 12000, 'مهلة Firestore');
+          ok = true;
+        } catch (e) { console.warn('FS vault sync:', e); }
+      }
+      if (!silent) {
+        showToast(ok ? 'تم رفع ملفات الإكسل إلى السحابة بنجاح ☁️' : 'تعذر رفع ملفات الإكسل للسحابة؛ استخدم تصدير الحزمة');
+      }
+    }
+
+    async function pullExcelVaultFromCloud(silent = false) {
+      const docId = (localStorage.getItem(FB_DOC_KEY) || 'main_data').trim();
+      let vault = null;
+      if (rtdbRef && rtdbRef.parent) {
+        try {
+          const snap = await withTimeout(rtdbRef.parent.child(docId + '_excel_vault').once('value'), 10000, 'مهلة RTDB');
+          if (snap.exists()) vault = snap.val();
+        } catch (e) { console.warn('RTDB vault pull:', e); }
+      }
+      if (!vault && fbDb) {
+        try {
+          const doc = await withTimeout(fbDb.collection('hotera_system').doc(docId + '_excel_vault').get(), 10000, 'مهلة Firestore');
+          if (doc.exists) vault = doc.data();
+        } catch (e) { console.warn('FS vault pull:', e); }
+      }
+      if (vault && Array.isArray(vault.files) && vault.files.length) {
+        uploadedFiles = vault.files;
+        renderUploadedFiles();
+        rebuildMergedHeadersAndExtract(vault.mapper || null);
+        await saveExcelFilesPermanent();
+        if (!silent) showToast(`تم سحب ${uploadedFiles.length} ملف إكسل من السحابة ✅`);
+        return true;
+      }
+      if (!silent) showToast('لا توجد ملفات إكسل مرفوعة في السحابة لهذا المستند');
+      return false;
+    }
+
     function buildCloudPayload() {
       return {
         rooms: Array.isArray(rooms) ? rooms : [],
@@ -2047,15 +2160,33 @@
     }
 
     function scheduleAutoSync() {
-      if (!fbDocRef || isRemoteUpdate) return;
+      if (isRemoteUpdate) return;
       clearTimeout(syncTimer);
       setCloudBadge('syncing', '☁️ جاري المزامنة...');
       syncTimer = setTimeout(async () => {
-        try {
-          await fbDocRef.set(buildCloudPayload(), { merge: true });
+        const payload = buildCloudPayload();
+        let synced = false;
+        if (rtdbRef) {
+          try {
+            await withTimeout(rtdbRef.set(payload), 10000, 'انتهت مهلة RTDB');
+            synced = true;
+            cloudEngine = 'rtdb';
+          } catch (e) {
+            console.warn('RTDB sync fallback:', e);
+          }
+        }
+        if (fbDocRef) {
+          try {
+            await withTimeout(fbDocRef.set(payload, { merge: true }), 10000, 'انتهت مهلة Firestore');
+            synced = true;
+            if (!rtdbRef) cloudEngine = 'firestore';
+          } catch (e) {
+            console.warn('Firestore sync error:', e);
+          }
+        }
+        if (synced) {
           setCloudBadge('ok', '☁️ متزامن تلقائياً');
-        } catch (err) {
-          console.error(err);
+        } else {
           setCloudBadge('err', '☁️ تعذرت المزامنة');
         }
       }, 900);
@@ -2064,33 +2195,61 @@
     function withTimeout(promise, ms, label) {
       return Promise.race([
         promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error(label || 'انتهت مهلة الاتصال بـ Firestore')), ms))
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label || 'انتهت مهلة الاتصال')), ms))
       ]);
     }
 
     async function forcePushCloud() {
-      if (!fbDocRef) return showToast('اربط مشروع Firebase أولاً');
+      if (!rtdbRef && !fbDocRef) return showToast('اربط مشروع Firebase أولاً');
       setCloudBadge('syncing', '☁️ جاري الرفع...');
-      try {
-        await withTimeout(fbDocRef.set(buildCloudPayload(), { merge: true }), 12000, 'انتهت مهلة الرفع — تحقق من إنشاء Firestore وقواعد Rules');
-        setCloudBadge('ok', '☁️ تم الرفع بنجاح');
-        showToast('تم رفع البيانات إلى Firestore بنجاح ☁️');
-      } catch (err) {
-        console.error(err);
-        setCloudBadge('err', 'خطأ في الرفع: ' + err.message);
+      const payload = buildCloudPayload();
+      const errors = [];
+      if (rtdbRef) {
+        try {
+          await withTimeout(rtdbRef.set(payload), 12000, 'انتهت مهلة Realtime Database');
+          setCloudBadge('ok', '☁️ تم الرفع بنجاح (RTDB)');
+          showToast('تم رفع البيانات إلى السحابة بنجاح ☁️');
+          return;
+        } catch (err) {
+          errors.push('RTDB: ' + err.message);
+        }
       }
+      if (fbDocRef) {
+        try {
+          await withTimeout(fbDocRef.set(payload, { merge: true }), 12000, 'انتهت مهلة Firestore');
+          setCloudBadge('ok', '☁️ تم الرفع بنجاح (Firestore)');
+          showToast('تم رفع البيانات إلى Firestore بنجاح ☁️');
+          return;
+        } catch (err) {
+          errors.push('Firestore: ' + err.message);
+        }
+      }
+      setCloudBadge('err', 'خطأ في الرفع: ' + errors.join(' | '));
     }
 
     async function testCloudConnection() {
-      if (!fbDocRef) return showToast('اربط مشروع Firebase أولاً');
+      if (!rtdbRef && !fbDocRef) return showToast('اربط مشروع Firebase أولاً');
       setCloudBadge('syncing', '☁️ جاري فحص الاتصال...');
-      try {
-        const snap = await withTimeout(fbDocRef.get(), 10000, 'تعذر الوصول إلى Firestore — تحقق من قواعد Rules');
-        setCloudBadge('ok', snap.exists ? '☁️ الاتصال سليم والمستند موجود' : '☁️ الاتصال سليم (جاهز للرفع)');
-      } catch (err) {
-        console.error(err);
-        setCloudBadge('err', 'فشل الفحص: ' + err.message);
+      const errors = [];
+      if (rtdbRef) {
+        try {
+          const snap = await withTimeout(rtdbRef.once('value'), 9000, 'مهلة RTDB');
+          setCloudBadge('ok', snap.exists() ? '☁️ الاتصال سليم والمستند موجود (RTDB)' : '☁️ الاتصال سليم (جاهز للرفع - RTDB)');
+          return;
+        } catch (err) {
+          errors.push('RTDB: ' + err.message);
+        }
       }
+      if (fbDocRef) {
+        try {
+          const snap = await withTimeout(fbDocRef.get(), 9000, 'مهلة Firestore');
+          setCloudBadge('ok', snap.exists() ? '☁️ الاتصال سليم والمستند موجود (Firestore)' : '☁️ الاتصال سليم (جاهز للرفع - Firestore)');
+          return;
+        } catch (err) {
+          errors.push('Firestore: ' + err.message);
+        }
+      }
+      setCloudBadge('err', 'فشل الفحص: ' + errors.join(' | '));
     }
 
     function initFirestore(cfg, docId) {
@@ -2100,47 +2259,94 @@
       }
       try {
         if (!firebase.apps.length) firebase.initializeApp(cfg);
-        fbDb = firebase.firestore();
-        if (fbUnsub) { fbUnsub(); fbUnsub = null; }
         const targetDocId = (docId || 'main_data').trim();
-        fbDocRef = fbDb.collection('hotera_system').doc(targetDocId);
+        let rtdbOk = false;
 
-        setCloudBadge('syncing', '☁️ جاري السحب التلقائي...');
+        // 1. المحرك الأساسي: Realtime Database (أسرع وأقل عرضة لمشاكل قواعد Firestore الجديدة)
+        if (typeof firebase.database === 'function' && cfg.databaseURL) {
+          try {
+            const rtdb = firebase.database();
+            if (rtdbRef && rtdbListener) {
+              rtdbRef.off('value', rtdbListener);
+            }
+            rtdbRef = rtdb.ref('hotera_system/' + targetDocId);
+            setCloudBadge('syncing', '☁️ جاري السحب التلقائي...');
 
-        // سحب فوري أولي لضمان جلب البيانات حتى لو تأخر snapshot
-        fbDocRef.get().then(async (snap) => {
-          if (snap.exists) {
-            applyCloudPayload(snap.data());
-            setCloudBadge('ok', '☁️ متزامن تلقائياً');
-            return;
-          }
-          // إذا لم يوجد المستند المطلوب، ابحث تلقائياً عن أي مستند آخر في hotera_system
-          const colSnap = await fbDb.collection('hotera_system').limit(1).get();
-          if (!colSnap.empty) {
-            const firstDoc = colSnap.docs[0];
-            fbDocRef = firstDoc.ref;
-            localStorage.setItem(FB_DOC_KEY, firstDoc.id);
-            applyCloudPayload(firstDoc.data());
-            setCloudBadge('ok', '☁️ متزامن تلقائياً (' + firstDoc.id + ')');
-          } else if (rooms.length > 0 || crmRecords.length > 0 || sentSet.size > 0 || vipSet.size > 0) {
-            forcePushCloud();
-          } else {
-            setCloudBadge('ok', '☁️ متصل (لا توجد بيانات بعد)');
-          }
-        }).catch((err) => {
-          console.error(err);
-          setCloudBadge('err', '☁️ خطأ صلاحيات / اتصال');
-        });
+            rtdbListener = (snap) => {
+              if (snap.exists()) {
+                rtdbOk = true;
+                applyCloudPayload(snap.val());
+                setCloudBadge('ok', '☁️ متزامن تلقائياً');
+              }
+            };
+            rtdbRef.on('value', rtdbListener, (err) => {
+              console.warn('RTDB listener error:', err);
+            });
 
-        fbUnsub = fbDocRef.onSnapshot({ includeMetadataChanges: true }, (snap) => {
-          if (snap.exists && !snap.metadata.fromCache) {
-            applyCloudPayload(snap.data());
-            setCloudBadge('ok', '☁️ متزامن تلقائياً');
+            rtdbRef.once('value').then((snap) => {
+              if (snap.exists()) {
+                rtdbOk = true;
+                applyCloudPayload(snap.val());
+                setCloudBadge('ok', '☁️ متزامن تلقائياً');
+              } else if (rooms.length > 0 || crmRecords.length > 0 || sentSet.size > 0 || vipSet.size > 0) {
+                rtdbRef.set(buildCloudPayload()).then(() => {
+                  setCloudBadge('ok', '☁️ متزامن تلقائياً');
+                }).catch(() => {});
+              }
+            }).catch(() => {});
+          } catch (e) {
+            console.warn('RTDB init skipped:', e);
           }
-        }, (err) => {
-          console.error(err);
-          setCloudBadge('err', '☁️ خطأ صلاحيات / اتصال');
-        });
+        }
+
+        // 2. المحرك الاحتياطي: Firestore
+        if (typeof firebase.firestore === 'function') {
+          fbDb = firebase.firestore();
+          if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+          fbDocRef = fbDb.collection('hotera_system').doc(targetDocId);
+
+          fbDocRef.get().then(async (snap) => {
+            if (snap.exists) {
+              const fsData = snap.data();
+              const rtdbTs = Number(_origGetItem('hotera_cloud_last_sync_ts') || '0');
+              const fsTs = fsData.updatedAt ? Date.parse(fsData.updatedAt) : 0;
+              if (!rtdbOk || fsTs > rtdbTs) {
+                applyCloudPayload(fsData);
+              }
+              setCloudBadge('ok', '☁️ متزامن تلقائياً');
+              return;
+            }
+            if (!rtdbOk) {
+              const colSnap = await fbDb.collection('hotera_system').limit(1).get();
+              if (!colSnap.empty) {
+                const firstDoc = colSnap.docs[0];
+                fbDocRef = firstDoc.ref;
+                localStorage.setItem(FB_DOC_KEY, firstDoc.id);
+                applyCloudPayload(firstDoc.data());
+                setCloudBadge('ok', '☁️ متزامن تلقائياً (' + firstDoc.id + ')');
+              } else if (!rtdbRef) {
+                setCloudBadge('err', '☁️ خطأ صلاحيات / اتصال');
+              }
+            }
+          }).catch((err) => {
+            console.warn('Firestore get error:', err);
+            if (!rtdbOk) {
+              setCloudBadge('err', '☁️ خطأ صلاحيات / اتصال');
+            }
+          });
+
+          fbUnsub = fbDocRef.onSnapshot({ includeMetadataChanges: true }, (snap) => {
+            if (snap.exists && !snap.metadata.fromCache) {
+              applyCloudPayload(snap.data());
+              setCloudBadge('ok', '☁️ متزامن تلقائياً');
+            }
+          }, (err) => {
+            console.warn('Firestore snapshot error:', err);
+            if (!rtdbOk) {
+              setCloudBadge('err', '☁️ خطأ صلاحيات / اتصال');
+            }
+          });
+        }
       } catch (err) {
         console.error(err);
         setCloudBadge('err', '☁️ إعداد غير صحيح');
@@ -2236,6 +2442,9 @@
         cfgInput.value = JSON.stringify(cfg, null, 2);
       }
       initFirestore(cfg, docId);
+      setTimeout(() => {
+        if (!uploadedFiles.length) pullExcelVaultFromCloud(true);
+      }, 1600);
     })();
 
   </script>
