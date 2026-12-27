@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v9 CRM-LOG | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v10 CLOUD | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -561,7 +561,32 @@
     .b-booked { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .b-noanswer { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
 
+  
+    .cloud-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 40, 29, 0.55);
+      backdrop-filter: blur(4px); z-index: 2000; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .cloud-modal-backdrop.open { display: flex; }
+    .cloud-modal {
+      background: #fff; border-radius: 22px; max-width: 520px; width: 100%;
+      padding: 24px; box-shadow: 0 28px 65px rgba(4,40,29,0.38);
+      border: 1.5px solid rgba(5,150,105,0.22);
+    }
+    .cloud-modal h3 { margin: 0 0 8px; color: var(--emerald-900); font-weight: 900; }
+    .cloud-modal p { margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+    .cloud-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #94a3b8; margin-left: 6px;
+    }
+    .cloud-dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .cloud-dot.syncing { background: #eab308; box-shadow: 0 0 8px #eab308; }
+    .cloud-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
   </style>
+  <!-- مكتبات Firebase Firestore للحفظ والمزامنة السحابية التلقائية -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <div class="ambient-orb orb-1"></div>
@@ -571,7 +596,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v9 CRM-LOG • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10 CLOUD • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -579,6 +604,7 @@
           <button class="tab-btn" onclick="switchTab('rooms', this)">إدارة الغرف والحجوزات</button>
           <button class="tab-btn" onclick="switchTab('crm', this)">كشف إدارة العملاء والتواصل</button>
           <button class="tab-btn" onclick="switchTab('booking', this)">صفحة الحجز للعملاء</button>
+          <button class="tab-btn" style="border-color:rgba(253,224,71,0.55); background:rgba(234,179,8,0.18);" onclick="openCloudSettings()" id="cloudStatusBtn">☁️ السحابة: إعداد الربط</button>
         </nav>
       </div>
       <div class="stage-3d">
@@ -588,7 +614,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v9.0 CRM-LOG</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.0 CLOUD</span></div>
         </div>
       </div>
     </header>
@@ -958,8 +984,35 @@
       </div>
     </section>
 
+    
+  <!-- نافذة إعدادات المزامنة السحابية Firebase Firestore -->
+  <div id="cloudModal" class="cloud-modal-backdrop" onclick="if(event.target===this) closeCloudSettings()">
+    <div class="cloud-modal">
+      <h3>☁️ إعداد المزامنة السحابية (Firebase Firestore)</h3>
+      <p>الصق كائن <code>firebaseConfig</code> الخاص بمشروعك من إعدادات Firebase مرة واحدة فقط. سيتم حفظه محلياً في المتصفح وتفعيل المزامنة التلقائية الفورية لجميع البيانات (الغرف، كشف العملاء، VIP، سجل الإرسال).</p>
+      <label>كود firebaseConfig (بصيغة JSON)</label>
+      <textarea id="fbConfigInput" style="min-height:130px; direction:ltr; text-align:left; font-family:monospace; font-size:0.8rem;" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'></textarea>
+      <label>اسم المستند السحابي (لتعدد الفروع أو الفنادق)</label>
+      <input id="fbDocIdInput" value="main_data" style="direction:ltr; text-align:left;" placeholder="main_data" />
+      <div class="btn-row">
+        <button class="primary" onclick="saveCloudConfigAndConnect()">حفظ وبدء المزامنة التلقائية</button>
+        <button class="ghost" onclick="forcePushCloud()">رفع الآن</button>
+        <button class="danger" onclick="disconnectCloud()">فصل</button>
+        <button class="ghost" onclick="closeCloudSettings()">إغلاق</button>
+      </div>
+      <div id="cloudModalStatus" style="margin-top:10px; font-size:0.83rem; font-weight:700; color:var(--emerald-900);"></div>
+    </div>
+  </div>
+
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v9 CRM-LOG • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v10 CLOUD • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1909,6 +1962,194 @@
     updatePreview();
     updateStats();
     renderRooms();
+
+    // === محرك المزامنة السحابية التلقائية (Firebase Firestore Auto-Sync) ===
+    const FB_CFG_KEY = 'hotera_firebase_config_v1';
+    const FB_DOC_KEY = 'hotera_firebase_doc_id_v1';
+    let fbDb = null;
+    let fbUnsub = null;
+    let fbDocRef = null;
+    let isRemoteUpdate = false;
+    let syncTimer = null;
+
+    function setCloudBadge(state, text) {
+      const btn = document.getElementById('cloudStatusBtn');
+      const modalSt = document.getElementById('cloudModalStatus');
+      if (btn) {
+        const dotCls = state === 'ok' ? 'ok' : (state === 'syncing' ? 'syncing' : (state === 'err' ? 'err' : ''));
+        btn.innerHTML = `<span class="cloud-dot ${dotCls}"></span>${text}`;
+      }
+      if (modalSt) modalSt.textContent = text;
+    }
+
+    function openCloudSettings() {
+      const saved = localStorage.getItem(FB_CFG_KEY);
+      if (saved) document.getElementById('fbConfigInput').value = saved;
+      const docId = localStorage.getItem(FB_DOC_KEY) || 'main_data';
+      document.getElementById('fbDocIdInput').value = docId;
+      document.getElementById('cloudModal').classList.add('open');
+    }
+
+    function closeCloudSettings() {
+      document.getElementById('cloudModal').classList.remove('open');
+    }
+
+    function buildCloudPayload() {
+      return {
+        rooms: Array.isArray(rooms) ? rooms : [],
+        crmRecords: Array.isArray(crmRecords) ? crmRecords : [],
+        sent: [...sentSet],
+        skipped: [...skippedSet],
+        vip: [...vipSet],
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function applyCloudPayload(p) {
+      if (!p || typeof p !== 'object') return;
+      isRemoteUpdate = true;
+      try {
+        if (Array.isArray(p.rooms)) {
+          rooms = p.rooms;
+          localStorage.setItem(ROOM_KEY, JSON.stringify(rooms));
+          renderRooms();
+        }
+        if (Array.isArray(p.crmRecords)) {
+          crmRecords = p.crmRecords;
+          localStorage.setItem(CRM_KEY, JSON.stringify(crmRecords));
+          renderCrmTable();
+        }
+        if (Array.isArray(p.sent)) {
+          sentSet = new Set(p.sent);
+          localStorage.setItem('hotera_sent_phones_v2', JSON.stringify([...sentSet]));
+        }
+        if (Array.isArray(p.skipped)) {
+          skippedSet = new Set(p.skipped);
+          localStorage.setItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet]));
+        }
+        if (Array.isArray(p.vip)) {
+          vipSet = new Set(p.vip);
+          localStorage.setItem('hotera_vip_phones_v1', JSON.stringify([...vipSet]));
+        }
+        updateStats();
+        renderContactsTable(currentPage);
+      } finally {
+        isRemoteUpdate = false;
+      }
+    }
+
+    function scheduleAutoSync() {
+      if (!fbDocRef || isRemoteUpdate) return;
+      clearTimeout(syncTimer);
+      setCloudBadge('syncing', '☁️ جاري المزامنة...');
+      syncTimer = setTimeout(async () => {
+        try {
+          await fbDocRef.set(buildCloudPayload(), { merge: true });
+          setCloudBadge('ok', '☁️ متزامن تلقائياً');
+        } catch (err) {
+          console.error(err);
+          setCloudBadge('err', '☁️ تعذرت المزامنة');
+        }
+      }, 900);
+    }
+
+    async function forcePushCloud() {
+      if (!fbDocRef) return showToast('اربط مشروع Firebase أولاً');
+      setCloudBadge('syncing', '☁️ جاري الرفع...');
+      try {
+        await fbDocRef.set(buildCloudPayload(), { merge: true });
+        setCloudBadge('ok', '☁️ تم الرفع بنجاح');
+        showToast('تم رفع البيانات إلى Firestore بنجاح ☁️');
+      } catch (err) {
+        setCloudBadge('err', 'خطأ في الرفع: ' + err.message);
+      }
+    }
+
+    function initFirestore(cfg, docId) {
+      if (typeof firebase === 'undefined') {
+        setCloudBadge('err', '☁️ تعذر تحميل مكتبة Firebase');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        fbDb = firebase.firestore();
+        if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+        fbDocRef = fbDb.collection('hotera_system').doc(docId || 'main_data');
+
+        setCloudBadge('syncing', '☁️ جاري الاتصال...');
+        fbUnsub = fbDocRef.onSnapshot((snap) => {
+          if (snap.exists && !snap.metadata.hasPendingWrites) {
+            applyCloudPayload(snap.data());
+            setCloudBadge('ok', '☁️ متزامن تلقائياً');
+          } else if (!snap.exists) {
+            // أول اتصال: ارفع البيانات المحلية الحالية تلقائياً
+            forcePushCloud();
+          }
+        }, (err) => {
+          console.error(err);
+          setCloudBadge('err', '☁️ خطأ صلاحيات / اتصال');
+        });
+      } catch (err) {
+        console.error(err);
+        setCloudBadge('err', '☁️ إعداد غير صحيح');
+      }
+    }
+
+    function saveCloudConfigAndConnect() {
+      const raw = document.getElementById('fbConfigInput').value.trim();
+      const docId = (document.getElementById('fbDocIdInput').value || 'main_data').trim();
+      try {
+        const cfg = JSON.parse(raw);
+        if (!cfg.apiKey || !cfg.projectId) throw new Error('يجب وجود apiKey و projectId');
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg, null, 2));
+        localStorage.setItem(FB_DOC_KEY, docId);
+        initFirestore(cfg, docId);
+        showToast('تم تفعيل المزامنة السحابية التلقائية ☁️');
+      } catch (err) {
+        alert('تأكد من لصق كائن JSON صحيح يحتوي على apiKey و projectId.
+' + err.message);
+      }
+    }
+
+    function disconnectCloud() {
+      if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+      fbDocRef = null;
+      localStorage.removeItem(FB_CFG_KEY);
+      setCloudBadge('', '☁️ السحابة: إعداد الربط');
+      showToast('تم فصل المزامنة السحابية');
+    }
+
+    // ربط الحفظ التلقائي بدوال التعديل الحالية
+    const _origSaveCrm = saveCrm;
+    saveCrm = function() {
+      _origSaveCrm();
+      scheduleAutoSync();
+    };
+
+    const _origSaveSetDebounced = saveSetDebounced;
+    saveSetDebounced = function(key, setObj) {
+      _origSaveSetDebounced(key, setObj);
+      scheduleAutoSync();
+    };
+
+    // ربط تحديث الغرف بالمزامنة التلقائية عبر مراقبة localStorage.setItem
+    const _origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(k, v) {
+      _origSetItem(k, v);
+      if (k === ROOM_KEY) scheduleAutoSync();
+    };
+
+    // تشغيل تلقائي عند فتح الصفحة إذا كان الربط محفوظاً
+    (function autoStartCloud() {
+      const saved = localStorage.getItem(FB_CFG_KEY);
+      if (!saved) return;
+      try {
+        const cfg = JSON.parse(saved);
+        const docId = localStorage.getItem(FB_DOC_KEY) || 'main_data';
+        initFirestore(cfg, docId);
+      } catch (e) {}
+    })();
+
   </script>
 </body>
 </html>
