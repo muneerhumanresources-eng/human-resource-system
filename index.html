@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v2 | رفع إكسل والتواصل عبر واتساب</title>
+  <title>HOTERA_SYSTEM v3 | رفع إكسل والإرسال بالدفعات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -168,6 +168,11 @@
       margin-top: 12px;
     }
 
+    .bulk-box {
+      margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+      background: rgba(212, 175, 55, 0.06); border: 1px solid var(--gold-soft);
+    }
+
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td {
       padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -204,7 +209,7 @@
         <div class="logo">H</div>
         <div>
           <h1>HOTERA_SYSTEM</h1>
-          <p>رفع ملفات Excel (.xlsx / .csv) والتواصل المباشر مع العملاء عبر واتساب</p>
+          <p>رفع ملفات Excel (.xlsx / .csv) والتواصل المنظّم بالدفعات عبر واتساب</p>
         </div>
       </div>
       <nav class="nav-tabs">
@@ -273,21 +278,46 @@
             </div>
           </div>
 
-          <div id="queueBox" class="queue-bar" style="display:none;">
-            <div>
-              <div style="font-weight:800; color:#86efac;">التواصل المتسلسل عبر واتساب</div>
-              <div style="font-size:0.84rem; color:var(--muted);" id="queueInfo">العميل التالي: -</div>
+          <div id="queueBox" style="display:none;">
+            <div class="queue-bar">
+              <div>
+                <div style="font-weight:800; color:#86efac;">التواصل المتسلسل عبر واتساب</div>
+                <div style="font-size:0.84rem; color:var(--muted);" id="queueInfo">العميل التالي: -</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="whatsapp" onclick="openNextWhatsApp()">إرسال واتساب للعميل التالي</button>
+                <button class="ghost" onclick="skipNext()">تخطي</button>
+              </div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="whatsapp" onclick="openNextWhatsApp()">إرسال واتساب للعميل التالي</button>
-              <button class="ghost" onclick="skipNext()">تخطي</button>
+
+            <div class="bulk-box">
+              <div style="font-weight:800; color:var(--gold-light); margin-bottom:4px;">الإرسال الجماعي المنظّم (دفعات / API)</div>
+              <div class="row-fields">
+                <div>
+                  <label>حجم الدفعة الجماعية</label>
+                  <select id="bulkLimit">
+                    <option value="20">20 عميل</option>
+                    <option value="50" selected>50 عميل</option>
+                    <option value="100">100 عميل</option>
+                  </select>
+                </div>
+                <div>
+                  <label>الفاصل الزمني (ثواني)</label>
+                  <input id="bulkDelay" type="number" min="3" value="6" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="whatsapp" id="bulkBtn" onclick="toggleBulkQueue()">بدء الدفعة المنظّمة</button>
+                <button class="ghost" onclick="exportBulkJSON()">تصدير الدفعة لـ API (JSON)</button>
+              </div>
+              <div style="font-size:0.82rem; color:var(--muted); margin-top:8px;" id="bulkStatus">جاهز لبدء الدفعة.</div>
             </div>
           </div>
 
           <div class="notice">
             <strong>مهم جداً لقاعدة 130,000 رقم:</strong> المتصفح لا يرسل رسائل واتساب آلياً في الخلفية بدون موافقة لأن واتساب يمنع ذلك ويحظر الرقم. يمكنك هنا:
-            (1) الإرسال اليدوي السريع للعملاء بالترتيب عبر زر <strong>إرسال واتساب للعميل التالي</strong>، أو
-            (2) تحميل ملف <strong>CSV</strong> المنظّف ورفعه لحملة رسمية عبر <strong>WhatsApp Business API</strong>.
+            (1) تشغيل <strong>الدفعة المنظّمة</strong> مع فاصل زمني، أو
+            (2) تصدير <strong>CSV</strong> / <strong>JSON</strong> ورفعه لحملة رسمية عبر <strong>WhatsApp Business API</strong>.
           </div>
         </div>
 
@@ -315,9 +345,14 @@
 
       <div class="glass panel">
         <h2>
-          <span>3. قائمة العملاء جاهزة للتواصل (عرض 100 عميل لكل صفحة)</span>
+          <span>3. قائمة العملاء جاهزة للتواصل</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <input id="searchBox" placeholder="بحث بالاسم أو الرقم..." style="width:200px; padding:7px 12px;" oninput="renderContactsTable(1)" />
+            <input id="searchBox" placeholder="بحث بالاسم أو الرقم..." style="width:190px; padding:7px 12px;" oninput="renderContactsTable(1)" />
+            <select id="pageSizeSelect" style="width:130px; padding:7px 10px;" onchange="changePageSize()">
+              <option value="100" selected>100 / صفحة</option>
+              <option value="500">500 / صفحة</option>
+              <option value="1000">1000 / صفحة</option>
+            </select>
             <button class="ghost" onclick="changePage(-1)">السابق</button>
             <span class="pill-info" id="pageMeta">صفحة 1 / 1</span>
             <button class="ghost" onclick="changePage(1)">التالي</button>
@@ -410,7 +445,7 @@
       </div>
     </section>
 
-    <div class="footer">HOTERA_SYSTEM v2 • يعمل محلياً بالكامل • جاهز للنشر على GitHub Pages</div>
+    <div class="footer">HOTERA_SYSTEM v3 • يعمل محلياً بالكامل • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -428,8 +463,10 @@
     let removedCount = 0;
     let sentSet = new Set(JSON.parse(localStorage.getItem('hotera_sent_phones_v2') || '[]'));
     let currentPage = 1;
-    const PAGE_SIZE = 100;
+    let pageSize = 100;
     let queueIndex = 0;
+    let bulkTimer = null;
+    let bulkRemaining = 0;
 
     function normalizePhone(raw, defaultCC) {
       let d = String(raw || '').replace(/\D/g, '');
@@ -473,7 +510,6 @@
           phoneSel.innerHTML = headers.map((h, i) => `<option value="${i}">${h}</option>`).join('');
           nameSel.innerHTML = `<option value="-1">-- بدون اسم --</option>` + headers.map((h, i) => `<option value="${i}">${h}</option>`).join('');
 
-          // تخمين ذكي لعمود الجوال والاسم
           const pIdx = headers.findIndex(h => /جوال|هاتف|رقم|تلفون|phone|mobile|tel|whatsapp/i.test(h));
           const nIdx = headers.findIndex(h => /اسم|العميل|name|guest|client/i.test(h));
           if (pIdx >= 0) phoneSel.value = pIdx;
@@ -489,6 +525,7 @@
     });
 
     function extractFromWorkbook() {
+      stopBulkQueue();
       const pCol = Number(document.getElementById('phoneCol').value);
       const nCol = Number(document.getElementById('nameCol').value);
       const cc = document.getElementById('countryCode').value.replace(/\D/g, '') || '966';
@@ -497,7 +534,6 @@
       let removed = 0;
       const list = [];
 
-      // البدء من الصف 1 لتجاوز العناوين
       for (let i = 1; i < rawRows.length; i++) {
         const row = rawRows[i];
         const rawPhone = row[pCol];
@@ -516,7 +552,7 @@
       queueIndex = contacts.findIndex(c => !sentSet.has(c.phone));
       if (queueIndex < 0) queueIndex = 0;
 
-      document.getElementById('queueBox').style.display = contacts.length ? 'flex' : 'none';
+      document.getElementById('queueBox').style.display = contacts.length ? 'block' : 'none';
       updateStats();
       updateQueueInfo();
       renderContactsTable(1);
@@ -564,15 +600,76 @@
       updateQueueInfo();
     }
 
+    // ---------- وضع الدفعة الجماعية المنظّمة ----------
+    function stopBulkQueue() {
+      if (bulkTimer) {
+        clearInterval(bulkTimer);
+        bulkTimer = null;
+      }
+      bulkRemaining = 0;
+      const btn = document.getElementById('bulkBtn');
+      const st = document.getElementById('bulkStatus');
+      if (btn) btn.textContent = 'بدء الدفعة المنظّمة';
+      if (st) st.textContent = 'تم إيقاف الدفعة أو اكتمالها.';
+    }
+
+    function toggleBulkQueue() {
+      if (bulkTimer) return stopBulkQueue();
+      if (!contacts.length) return alert('ارفع ملف إكسل أولاً.');
+
+      bulkRemaining = Number(document.getElementById('bulkLimit').value) || 50;
+      const delaySec = Math.max(3, Number(document.getElementById('bulkDelay').value) || 6);
+      const delayMs = delaySec * 1000;
+      document.getElementById('bulkBtn').textContent = 'إيقاف الدفعة';
+
+      const step = () => {
+        while (queueIndex < contacts.length && sentSet.has(contacts[queueIndex].phone)) queueIndex++;
+        if (bulkRemaining <= 0 || queueIndex >= contacts.length) {
+          stopBulkQueue();
+          return;
+        }
+        const c = contacts[queueIndex];
+        openWaFor(c.phone, c.name);
+        queueIndex++;
+        bulkRemaining--;
+        updateQueueInfo();
+        document.getElementById('bulkStatus').textContent = `جاري التشغيل — المتبقي في الدفعة: ${bulkRemaining} (الفاصل: ${delaySec} ثوانٍ)`;
+      };
+
+      step();
+      bulkTimer = setInterval(step, delayMs);
+    }
+
+    function exportBulkJSON() {
+      if (!contacts.length) return alert('لا توجد أرقام لتصديرها.');
+      const limit = Number(document.getElementById('bulkLimit').value) || 50;
+      const batch = contacts.slice(queueIndex, queueIndex + limit).map(c => ({
+        name: c.name || 'العميل',
+        phone: c.phone,
+        message: composeMessage(c.name)
+      }));
+      if (!batch.length) return alert('لا توجد أرقام متبقية في الدفعة الحالية.');
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(batch, null, 2)], { type: 'application/json' }));
+      a.download = `hotera_bulk_${batch.length}.json`;
+      a.click();
+    }
+
     function getFilteredContacts() {
       const q = document.getElementById('searchBox').value.trim().toLowerCase();
       if (!q) return contacts;
       return contacts.filter(c => c.phone.includes(q) || (c.name && c.name.toLowerCase().includes(q)));
     }
 
+    function changePageSize() {
+      pageSize = Number(document.getElementById('pageSizeSelect').value) || 100;
+      renderContactsTable(1);
+    }
+
     function renderContactsTable(page) {
       const list = getFilteredContacts();
-      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
       currentPage = Math.min(Math.max(1, page), totalPages);
       document.getElementById('pageMeta').textContent = `صفحة ${currentPage} / ${totalPages}`;
 
@@ -581,8 +678,8 @@
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">لا توجد بيانات مطابقة.</td></tr>';
         return;
       }
-      const start = (currentPage - 1) * PAGE_SIZE;
-      const slice = list.slice(start, start + PAGE_SIZE);
+      const start = (currentPage - 1) * pageSize;
+      const slice = list.slice(start, start + pageSize);
       tbody.innerHTML = slice.map((c, idx) => {
         const isSent = sentSet.has(c.phone);
         const safeName = (c.name || '').replace(/'/g, "\'");
@@ -617,6 +714,7 @@
     }
 
     function resetAllContacts() {
+      stopBulkQueue();
       contacts = []; rawRows = []; removedCount = 0;
       document.getElementById('excelInput').value = '';
       document.getElementById('columnMapper').style.display = 'none';
