@@ -67,12 +67,12 @@
       </section>
       <section class="view" id="view-customers">
         <div class="page-head"><div><span class="eyebrow">قاعدة العملاء المحلية</span><h2>العملاء</h2><p>الأرقام التي لا تملك موافقة موثقة أو التي ألغت الاشتراك مستبعدة من جمهور المسودات.</p></div></div>
-        <div class="toolbar"><button class="button primary" data-goto="import">استيراد Excel</button><button class="button" id="exportBtn">تصدير Excel</button><span class="grow"></span><div class="filters"><select id="activeCampaign" aria-label="اختر مسودة العرض"><option value="">اختر مسودة العرض</option></select><input id="searchInput" type="search" placeholder="ابحث بالاسم أو الرقم أو المدينة"><select id="consentFilter"><option value="all">كل حالات الموافقة</option><option value="opted_in">موافق</option><option value="unknown">غير معروفة</option><option value="opted_out">ملغي</option></select><button class="button" id="searchBtn">بحث</button></div></div>
-        <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>رقم الجوال</th><th>المدينة</th><th>حالة الموافقة</th><th>مصدر الموافقة</th><th>آخر تحديث</th><th>التواصل</th></tr></thead><tbody id="customerRows"></tbody></table></div><div class="empty hidden" id="customerEmpty">لا توجد نتائج مطابقة.</div><div class="pagination"><span id="pageInfo">—</span><div class="pages"><button class="button small" id="prevPage">السابق</button><button class="button small" id="nextPage">التالي</button></div></div></div>
+        <div class="toolbar"><button class="button primary" data-goto="import">استيراد Excel</button><button class="button" id="exportBtn">تصدير Excel</button><button class="button primary" id="openNextBtn" disabled>فتح المحادثة التالية</button><span id="campaignProgressLabel" class="small-text muted">اختر مسودة لبدء المتابعة</span><span class="grow"></span><div class="filters"><select id="activeCampaign" aria-label="اختر مسودة العرض"><option value="">اختر مسودة العرض</option></select><input id="searchInput" type="search" placeholder="ابحث بالاسم أو الرقم أو المدينة"><select id="consentFilter"><option value="all">كل حالات الموافقة</option><option value="opted_in" selected>موافق</option><option value="unknown">غير معروفة</option><option value="opted_out">ملغي</option></select><button class="button" id="searchBtn">بحث</button></div></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>رقم الجوال</th><th>المدينة</th><th>حالة الموافقة</th><th>مصدر الموافقة</th><th>آخر تحديث</th><th>التواصل</th><th>حالة المتابعة</th></tr></thead><tbody id="customerRows"></tbody></table></div><div class="empty hidden" id="customerEmpty">لا توجد نتائج مطابقة.</div><div class="pagination"><span id="pageInfo">—</span><div class="pages"><button class="button small" id="prevPage">السابق</button><button class="button small" id="nextPage">التالي</button></div></div></div>
         <div class="footer-note">غيّر حالة الموافقة من القائمة في صف العميل. تسجيل «موافق» يدويًا يتطلب إدخال مصدر موثق. عند طلب إلغاء الاشتراك، حدّث الحالة إلى «ملغي» فورًا.</div>
       </section>
       <section class="view" id="view-import">
-        <div class="page-head"><div><span class="eyebrow">ملف من نظام نزيل</span><h2>استيراد العملاء من Excel</h2><p>يُقرأ الملف داخل متصفحك ولا يُرفع إلى خادم. يدعم Excel وCSV، ويُفضل أن يكون رقم الجوال محفوظًا كنص لتجنب فقدان أصفار البداية.</p></div></div>
+        <div class="page-head"><div><span class="eyebrow">ملف من نظام نزيل</span><h2>استيراد العملاء من Excel</h2><p>يُقرأ الملف داخل متصفحك ولا يُرفع إلى خادم. يدعم Excel وCSV، ويكشف تكرار الأرقام داخل الملف؛ أبقِ الصفحة مفتوحة أثناء معالجة القوائم الكبيرة.</p></div></div>
         <div class="panel"><div class="panel-head"><h3>اختيار ملف وتعيين الأعمدة</h3><span class="small-text muted">بيانات محلية فقط</span></div><div class="import-box">
           <div class="import-drop"><input id="fileInput" type="file" accept=".xlsx,.xls,.csv"><button class="button" id="clearImportBtn" type="button">إلغاء الملف</button><span class="small-text muted" id="fileStatus">لم يتم اختيار ملف.</span></div>
           <label class="checkline"><input id="attestOptIn" type="checkbox"><span>أقر أن الصفوف التي سأستوردها بحالة «موافق» تستند إلى موافقة تسويقية موثقة من العميل ومصدرها موجود في الملف. إذا لم أحدد هذا الخيار، لن تُسجل أي موافقة واردة كـ«موافق».</span></label>
@@ -82,7 +82,7 @@
             <div id="importProgressWrap" class="hidden"><div class="progress"><span id="importProgress"></span></div><div class="small-text muted" id="importProgressText" style="margin-top:6px"></div></div>
           </div>
         </div></div>
-        <div class="footer-note">تُطبع الأرقام على صيغة دولية مختصرة إن كانت سعودية. التكرار لا يزيل إلغاء اشتراك سابق؛ استيراد رقم موجود بحالة «ملغي» يبقيه ملغيًا.</div>
+        <div class="footer-note">تُطبع الأرقام على صيغة دولية مختصرة إن كانت سعودية. تُدمج التكرارات داخل الملف، ويُحفظ أي إلغاء اشتراك سابق ولا تحوّله إعادة الاستيراد إلى موافقة. سجل المتابعة يعني النقر لفتح المحادثة فقط، وليس تأكيد إرسال الرسالة.</div>
       </section>
       <section class="view" id="view-campaigns">
         <div class="page-head"><div><span class="eyebrow">تحضير عرض فقط</span><h2>مسودات العروض</h2><p>أنشئ مسودة نصية واحفظ رابط الحجز. احفظ المسودة ثم اخترها من صفحة العملاء لفتح محادثات WhatsApp يدويًا.</p></div></div>
@@ -123,7 +123,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   (() => {
     "use strict";
     const DB_NAME = "nazeel_local_crm_v1";
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     const PAGE_SIZE = 50;
     const $ = (id) => document.getElementById(id);
     const nf = new Intl.NumberFormat("ar-SA");
@@ -149,10 +149,22 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
         request.onupgradeneeded = () => {
-          const store = request.result.createObjectStore("customers", { keyPath: "phone" });
-          store.createIndex("consent", "consent", { unique: false });
-          store.createIndex("city", "city", { unique: false });
-          request.result.createObjectStore("campaigns", { keyPath: "id", autoIncrement: true });
+          const database = request.result;
+          const upgradeTx = request.transaction;
+          if (!database.objectStoreNames.contains("customers")) {
+            const customers = database.createObjectStore("customers", { keyPath: "phone" });
+            customers.createIndex("consent", "consent", { unique: false });
+            customers.createIndex("city", "city", { unique: false });
+          } else {
+            const customers = upgradeTx.objectStore("customers");
+            if (!customers.indexNames.contains("consent")) customers.createIndex("consent", "consent", { unique: false });
+            if (!customers.indexNames.contains("city")) customers.createIndex("city", "city", { unique: false });
+          }
+          if (!database.objectStoreNames.contains("campaigns")) database.createObjectStore("campaigns", { keyPath: "id", autoIncrement: true });
+          if (!database.objectStoreNames.contains("campaignProgress")) {
+            const progress = database.createObjectStore("campaignProgress", { keyPath: "id" });
+            progress.createIndex("campaignId", "campaignId", { unique: false });
+          }
         };
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
@@ -161,6 +173,22 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
     function getCustomer(phone) { return requestResult(db.transaction("customers").objectStore("customers").get(phone)); }
     function getCampaigns() { return requestResult(db.transaction("campaigns").objectStore("campaigns").getAll()); }
+    function getCampaignProgress(campaignId) { return requestResult(db.transaction("campaignProgress").objectStore("campaignProgress").index("campaignId").getAll(Number(campaignId))); }
+    function recordCampaignOpened(campaignId, phone) { return putRecord("campaignProgress", { id: `${Number(campaignId)}:${phone}`, campaignId: Number(campaignId), phone, openedAt: Date.now() }); }
+    function eligibleForCampaign(row, campaign) { return Boolean(campaign && row.consent === "opted_in" && String(row.consentSource || "").trim() && (!campaign.city || row.city === campaign.city)); }
+    function buildWhatsAppUrl(row, campaign) {
+      const message = [campaign.message, campaign.bookingUrl].filter(Boolean).join("\n").replace(/\{(?:name|الاسم)\}/gi, row.name || "عميلنا").replace(/\{(?:city|المدينة)\}/gi, row.city || "");
+      return `https://wa.me/${encodeURIComponent(row.phone)}?text=${encodeURIComponent(message)}`;
+    }
+    function clearCampaignProgress(campaignId) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("campaignProgress", "readwrite");
+        const req = tx.objectStore("campaignProgress").index("campaignId").openCursor(IDBKeyRange.only(Number(campaignId)));
+        req.onsuccess = () => { const cursor = req.result; if (cursor) { cursor.delete(); cursor.continue(); } };
+        req.onerror = () => { try { tx.abort(); } catch {} };
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error || new Error("تعذر حذف سجل المتابعة."));
+      });
+    }
     function putRecord(storeName, value) {
       return new Promise((resolve, reject) => {
         const tx = db.transaction(storeName, "readwrite"); tx.objectStore(storeName).put(value);
@@ -170,10 +198,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     function deleteRecord(storeName, key) {
       return new Promise((resolve, reject) => { const tx = db.transaction(storeName, "readwrite"); tx.objectStore(storeName).delete(key); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
     }
-    function cursorCustomers(handler) {
+    function cursorCustomers(handler, consentValue = null) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction("customers", "readonly"); const req = tx.objectStore("customers").openCursor();
-        req.onerror = () => reject(req.error); req.onsuccess = () => { const cursor = req.result; if (!cursor) { resolve(); return; } handler(cursor.value); cursor.continue(); };
+        const tx = db.transaction("customers", "readonly"), store = tx.objectStore("customers");
+        const req = consentValue ? store.index("consent").openCursor(IDBKeyRange.only(consentValue)) : store.openCursor();
+        req.onerror = () => reject(req.error); req.onsuccess = () => { const cursor = req.result; if (!cursor) { resolve(); return; } if (handler(cursor.value) === false) { resolve(); return; } cursor.continue(); };
       });
     }
     function latinDigits(value) { return String(value ?? "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))); }
@@ -226,27 +255,39 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       activeSelect.innerHTML = `<option value="">اختر مسودة العرض</option>` + campaigns.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
       if (campaigns.some((c) => String(c.id) === previousCampaign)) activeSelect.value = previousCampaign;
       const activeCampaign = campaigns.find((c) => String(c.id) === activeSelect.value);
-      let total = 0; const pageRows = [];
-      await cursorCustomers((row) => {
-        if (consent !== "all" && row.consent !== consent) return;
-        if (search && ![row.phone, row.name, row.city].some((v) => String(v || "").toLowerCase().includes(search))) return;
-        if (total >= offset && pageRows.length < PAGE_SIZE) pageRows.push(row);
-        total++;
-      });
+      const openedRecords = activeCampaign ? await getCampaignProgress(activeCampaign.id) : [];
+      const openedByPhone = new Map(openedRecords.map((entry) => [entry.phone, entry.openedAt]));
+      let total = 0, eligibleCount = 0, openedEligibleCount = 0; const pageRows = [];
+      const matchesSearch = (row) => !search || [row.phone, row.name, row.city].some((v) => String(v || "").toLowerCase().includes(search));
+      const addPageRow = (row) => { if (!matchesSearch(row)) return; if (total >= offset && pageRows.length < PAGE_SIZE) pageRows.push(row); total++; };
+      if (consent === "all" || consent === "opted_in") {
+        const indexValue = consent === "opted_in" ? "opted_in" : null;
+        await cursorCustomers((row) => {
+          const eligible = eligibleForCampaign(row, activeCampaign);
+          if (eligible) { eligibleCount++; if (openedByPhone.has(row.phone)) openedEligibleCount++; }
+          addPageRow(row);
+        }, indexValue);
+      } else {
+        await cursorCustomers((row) => { if (eligibleForCampaign(row, activeCampaign)) { eligibleCount++; if (openedByPhone.has(row.phone)) openedEligibleCount++; } }, "opted_in");
+        await cursorCustomers(addPageRow, consent);
+      }
       if (currentPage > 1 && offset >= total) { currentPage = Math.max(1, Math.ceil(total / PAGE_SIZE)); return queryCustomers(); }
       const body = $("customerRows");
       body.innerHTML = pageRows.map((row) => {
-        const hasConsent = row.consent === "opted_in" && String(row.consentSource || "").trim();
-        const eligible = Boolean(activeCampaign && hasConsent && (!activeCampaign.city || row.city === activeCampaign.city));
-        const reason = !activeCampaign ? (campaigns.length ? "اختر مسودة" : "احفظ مسودة أولًا") : !hasConsent ? "غير مؤهل" : "مدينة مختلفة";
-        const message = eligible ? [activeCampaign.message, activeCampaign.bookingUrl].filter(Boolean).join("\n").replace(/\{(?:name|الاسم)\}/gi, row.name || "عميلنا").replace(/\{(?:city|المدينة)\}/gi, row.city || "") : "";
-        const waUrl = eligible ? `https://wa.me/${encodeURIComponent(row.phone)}?text=${encodeURIComponent(message)}` : "";
-        const action = eligible ? `<a class="button button-link small soft" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" title="يفتح المحادثة فقط؛ أكمل الإرسال داخل WhatsApp">فتح WhatsApp</a>` : `<button class="button small" disabled>${reason}</button>`;
-        return `<tr><td>${escapeHtml(row.name || "—")}</td><td class="phone">${escapeHtml(row.phone)}</td><td>${escapeHtml(row.city || "—")}</td><td><select class="consent-select" data-phone="${escapeHtml(row.phone)}" aria-label="حالة موافقة ${escapeHtml(row.phone)}"><option value="unknown" ${row.consent === "unknown" ? "selected" : ""}>غير معروفة</option><option value="opted_in" ${row.consent === "opted_in" ? "selected" : ""}>موافق</option><option value="opted_out" ${row.consent === "opted_out" ? "selected" : ""}>ملغي</option></select></td><td>${escapeHtml(row.consentSource || "—")}</td><td>${formatDate(row.updatedAt)}</td><td>${action}</td></tr>`;
+        const eligible = eligibleForCampaign(row, activeCampaign);
+        const previouslyOpened = activeCampaign && openedByPhone.has(row.phone);
+        const reason = !activeCampaign ? (campaigns.length ? "اختر مسودة" : "احفظ مسودة أولًا") : !eligible ? (row.consent !== "opted_in" || !String(row.consentSource || "").trim() ? "غير مؤهل" : "مدينة مختلفة") : "";
+        const waUrl = eligible ? buildWhatsAppUrl(row, activeCampaign) : "";
+        const action = eligible ? `<a class="button button-link small soft" data-wa-campaign="${activeCampaign.id}" data-wa-phone="${escapeHtml(row.phone)}" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" title="يفتح المحادثة فقط؛ أكمل الإرسال داخل WhatsApp">${previouslyOpened ? "فتح مجددًا" : "فتح WhatsApp"}</a>` : `<button class="button small" disabled>${reason}</button>`;
+        const progressText = !eligible ? "—" : previouslyOpened ? "نُقر لفتحها سابقًا" : "لم تُفتح بعد";
+        return `<tr><td>${escapeHtml(row.name || "—")}</td><td class="phone">${escapeHtml(row.phone)}</td><td>${escapeHtml(row.city || "—")}</td><td><select class="consent-select" data-phone="${escapeHtml(row.phone)}" aria-label="حالة موافقة ${escapeHtml(row.phone)}"><option value="unknown" ${row.consent === "unknown" ? "selected" : ""}>غير معروفة</option><option value="opted_in" ${row.consent === "opted_in" ? "selected" : ""}>موافق</option><option value="opted_out" ${row.consent === "opted_out" ? "selected" : ""}>ملغي</option></select></td><td>${escapeHtml(row.consentSource || "—")}</td><td>${formatDate(row.updatedAt)}</td><td>${action}</td><td>${progressText}</td></tr>`;
       }).join("");
       $("customerEmpty").classList.toggle("hidden", pageRows.length > 0);
       $("pageInfo").textContent = total ? `عرض ${nf.format(offset + 1)}–${nf.format(Math.min(offset + PAGE_SIZE, total))} من ${nf.format(total)}` : "لا توجد نتائج";
       $("prevPage").disabled = currentPage <= 1; $("nextPage").disabled = offset + PAGE_SIZE >= total;
+      const nextButton = $("openNextBtn");
+      nextButton.disabled = !activeCampaign || eligibleCount === 0 || openedEligibleCount >= eligibleCount;
+      $("campaignProgressLabel").textContent = activeCampaign ? `تم تسجيل النقر لفتح ${nf.format(openedEligibleCount)} من ${nf.format(eligibleCount)} محادثة مؤهلة — لا يسجل النظام الإرسال` : "اختر مسودة لبدء المتابعة";
     }
     async function renderCampaigns() {
       const all = (await getCampaigns()).sort((a,b) => b.createdAt - a.createdAt);
@@ -256,7 +297,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
     async function estimateEligible() {
       const city = $("draftCity").value; let count = 0;
-      await cursorCustomers((row) => { if (row.consent === "opted_in" && String(row.consentSource || "").trim() && (!city || row.city === city)) count++; });
+      await cursorCustomers((row) => { if (row.consent === "opted_in" && String(row.consentSource || "").trim() && (!city || row.city === city)) count++; }, "opted_in");
       return count;
     }
     async function updateDraftPreview() {
@@ -277,13 +318,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       headers.forEach((h, i) => { const option = document.createElement("option"); option.value = String(i); option.textContent = `${i + 1}. ${String(h || `عمود ${i + 1}`).slice(0, 80)}`; select.appendChild(option); });
       if (selected >= 0 && selected < headers.length) select.value = String(selected); else if (allowEmpty) select.value = "-1";
     }
-    function selectedIndex(id) { const v = Number($(id).value); return Number.isInteger(v) ? v : -1; }
+    function selectedIndex(id) { const raw = $(id).value; if (raw === "" || raw === "-1") return -1; const v = Number(raw); return Number.isInteger(v) ? v : -1; }
     function renderPreview() {
       const phoneCol = selectedIndex("mapPhone");
       $("importNowBtn").disabled = phoneCol < 0;
       $("previewHead").innerHTML = `<tr>${headers.slice(0, Math.min(headers.length, 8)).map((h) => `<th>${escapeHtml(h || "—")}</th>`).join("")}</tr>`;
       $("previewBody").innerHTML = stagedRows.slice(0, 5).map((row) => `<tr>${headers.slice(0, Math.min(headers.length, 8)).map((_, i) => `<td>${escapeHtml(row[i] ?? "")}</td>`).join("")}</tr>`).join("");
-      $("importCount").textContent = `عدد الصفوف بعد العناوين: ${nf.format(stagedRows.length)}`;
+      if (phoneCol < 0) { $("importCount").textContent = `عدد الصفوف: ${nf.format(stagedRows.length)} — اختر عمود رقم الجوال.`; return; }
+      const seen = new Set(); let invalid = 0, duplicates = 0;
+      for (const row of stagedRows) { const phone = normalizePhone(row[phoneCol]); if (!phone) { invalid++; continue; } if (seen.has(phone)) duplicates++; else seen.add(phone); }
+      $("importCount").textContent = `الصفوف: ${nf.format(stagedRows.length)} · أرقام فريدة صالحة: ${nf.format(seen.size)} · تكرار داخل الملف: ${nf.format(duplicates)} · غير صالح: ${nf.format(invalid)}`;
     }
     async function handleFile(file) {
       if (!file) return;
@@ -297,7 +341,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         if (rows.length < 2) throw new Error("الملف لا يحتوي صف عناوين وصف بيانات على الأقل.");
         headers = (rows[0] || []).map((value, i) => String(value || `عمود ${i + 1}`).trim());
         stagedRows = rows.slice(1).filter((row) => Array.isArray(row) && row.some((value) => String(value ?? "").trim()));
-        makeSelect("mapPhone", false, autoColumn([/هاتف|جوال|موبايل|رقم.*(?:تواصل|عميل)/i, /phone|mobile|cell/i]));
+        const phoneAuto = autoColumn([/هاتف|جوال|موبايل|رقم.*(?:تواصل|عميل)/i, /phone|mobile|cell/i]);
+        makeSelect("mapPhone", false, phoneAuto); if (phoneAuto < 0) $("mapPhone").selectedIndex = -1;
         makeSelect("mapName", true, autoColumn([/اسم|name|customer/i]));
         makeSelect("mapCity", true, autoColumn([/مدينة|city|location/i]));
         makeSelect("mapConsent", true, autoColumn([/موافق|اشتراك|consent|opt.?in|unsubscribe/i]));
@@ -306,49 +351,83 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         $("mappingArea").classList.remove("hidden"); renderPreview();
       } catch (error) { $("fileStatus").textContent = "تعذرت قراءة الملف."; showToast(error.message || "تعذرت قراءة ملف Excel."); }
     }
-    async function importStaged() {
-      const phoneCol = selectedIndex("mapPhone"); if (phoneCol < 0) return;
-      const nameCol = selectedIndex("mapName"), cityCol = selectedIndex("mapCity"), consentCol = selectedIndex("mapConsent"), sourceCol = selectedIndex("mapSource");
-      const attested = $("attestOptIn").checked;
-      const parsed = []; let invalid = 0;
+    function collectImportItems() {
+      const phoneCol = selectedIndex("mapPhone"), nameCol = selectedIndex("mapName"), cityCol = selectedIndex("mapCity"), consentCol = selectedIndex("mapConsent"), sourceCol = selectedIndex("mapSource");
+      if (phoneCol < 0) return { items: [], invalid: stagedRows.length, duplicates: 0 };
+      const attested = $("attestOptIn").checked, byPhone = new Map(); let invalid = 0, duplicates = 0;
       for (const row of stagedRows) {
         const phone = normalizePhone(row[phoneCol]); if (!phone) { invalid++; continue; }
         const source = sourceCol >= 0 ? String(row[sourceCol] ?? "").trim().slice(0, 180) : "";
         const consent = consentCol >= 0 ? parseConsent(row[consentCol], attested, source) : "unknown";
-        parsed.push({ phone, name: nameCol >= 0 ? String(row[nameCol] ?? "").trim().slice(0, 180) : "", city: cityCol >= 0 ? String(row[cityCol] ?? "").trim().slice(0, 120) : "", consent, source });
+        const item = { phone, name: nameCol >= 0 ? String(row[nameCol] ?? "").trim().slice(0, 180) : "", city: cityCol >= 0 ? String(row[cityCol] ?? "").trim().slice(0, 120) : "", consent, source };
+        const previous = byPhone.get(phone);
+        if (!previous) { byPhone.set(phone, item); continue; }
+        duplicates++;
+        const finalConsent = previous.consent === "opted_out" || item.consent === "opted_out" ? "opted_out" : previous.consent === "opted_in" || item.consent === "opted_in" ? "opted_in" : "unknown";
+        const finalSource = finalConsent === "opted_out" ? (item.consent === "opted_out" ? item.source : previous.source) : finalConsent === "opted_in" ? (item.consent === "opted_in" && item.source ? item.source : previous.source) : "";
+        byPhone.set(phone, { phone, name: item.name || previous.name, city: item.city || previous.city, consent: finalConsent, source: finalSource });
       }
+      return { items: [...byPhone.values()], invalid, duplicates };
+    }
+    async function importStaged() {
+      const batch = collectImportItems(), parsed = batch.items;
       if (!parsed.length) { showToast("لم يوجد رقم جوال صالح للاستيراد."); return; }
       $("importNowBtn").disabled = true; $("importProgressWrap").classList.remove("hidden");
+      $("importProgress").style.width = "0%";
       let added = 0, updated = 0, optedOutPreserved = 0;
       const chunkSize = 500;
-      for (let start = 0; start < parsed.length; start += chunkSize) {
-        const chunk = parsed.slice(start, start + chunkSize);
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction("customers", "readwrite"), store = tx.objectStore("customers");
-          for (const item of chunk) {
-            const get = store.get(item.phone);
-            get.onsuccess = () => {
-              const old = get.result;
-              const now = Date.now();
-              let finalConsent = item.consent;
-              let finalSource = item.consent === "opted_in" ? item.source : (item.consent === "opted_out" ? (item.source || "طلب إلغاء اشتراك من ملف") : "");
-              if (old) {
-                updated++;
-                if (old.consent === "opted_out" && item.consent !== "opted_out") { finalConsent = "opted_out"; finalSource = old.consentSource || "طلب إلغاء الاشتراك"; optedOutPreserved++; }
-                else if (item.consent === "unknown" && old.consent !== "unknown") { finalConsent = old.consent; finalSource = old.consentSource || ""; }
-              } else added++;
-              store.put({ phone: item.phone, name: item.name || old?.name || "", city: item.city || old?.city || "", consent: finalConsent, consentSource: finalSource, createdAt: old?.createdAt || now, updatedAt: now });
-            };
-            get.onerror = () => { tx.abort(); };
-          }
-          tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error || new Error("ألغيت معاملة قاعدة البيانات."));
-        });
-        const done = Math.min(start + chunk.length, parsed.length); const pct = Math.round(done / parsed.length * 100);
-        $("importProgress").style.width = pct + "%"; $("importProgressText").textContent = `تمت معالجة ${nf.format(done)} من ${nf.format(parsed.length)} رقمًا (${pct}٪)`;
-      }
-      $("importNowBtn").disabled = false;
-      await renderSummary(); await queryCustomers();
-      showToast(`اكتمل الاستيراد: ${nf.format(added)} جديد، ${nf.format(updated)} مكرر/محدّث، ${nf.format(invalid)} رقم غير صالح. أُلغي الاشتراك محفوظ: ${nf.format(optedOutPreserved)}.`, 7000);
+      try {
+        for (let start = 0; start < parsed.length; start += chunkSize) {
+          const chunk = parsed.slice(start, start + chunkSize);
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction("customers", "readwrite"), store = tx.objectStore("customers");
+            for (const item of chunk) {
+              const get = store.get(item.phone);
+              get.onsuccess = () => {
+                const old = get.result, now = Date.now(); let finalConsent = item.consent;
+                let finalSource = item.consent === "opted_in" ? item.source : (item.consent === "opted_out" ? (item.source || "طلب إلغاء اشتراك من ملف") : "");
+                if (old) {
+                  updated++;
+                  if (old.consent === "opted_out" && item.consent !== "opted_out") { finalConsent = "opted_out"; finalSource = old.consentSource || "طلب إلغاء الاشتراك"; optedOutPreserved++; }
+                  else if (item.consent === "unknown" && old.consent !== "unknown") { finalConsent = old.consent; finalSource = old.consentSource || ""; }
+                } else added++;
+                store.put({ phone: item.phone, name: item.name || old?.name || "", city: item.city || old?.city || "", consent: finalConsent, consentSource: finalSource, createdAt: old?.createdAt || now, updatedAt: now });
+              };
+              get.onerror = () => { try { tx.abort(); } catch {} };
+            }
+            tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error || new Error("ألغيت معاملة قاعدة البيانات."));
+          });
+          const done = Math.min(start + chunk.length, parsed.length), pct = Math.round(done / parsed.length * 100);
+          $("importProgress").style.width = pct + "%"; $("importProgressText").textContent = `تمت معالجة ${nf.format(done)} من ${nf.format(parsed.length)} رقمًا فريدًا (${pct}٪)`;
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        await renderSummary(); await queryCustomers();
+        showToast(`اكتمل الاستيراد: ${nf.format(added)} جديد، ${nf.format(updated)} موجود/محدّث، ${nf.format(batch.duplicates)} تكرارًا داخل الملف، ${nf.format(batch.invalid)} رقم غير صالح. أُلغي الاشتراك محفوظ: ${nf.format(optedOutPreserved)}.`, 9000);
+      } catch (error) { showToast(`تعذر إكمال الاستيراد: ${error.message || "خطأ في التخزين المحلي"}. أعد المحاولة من الملف نفسه؛ الأرقام التي حُفظت تبقى محفوظة.`, 9000); }
+      finally { $("importNowBtn").disabled = false; }
+    }
+    async function openNextConversation() {
+      const campaignId = $("activeCampaign").value;
+      if (!campaignId) { showToast("اختر مسودة العرض أولًا."); return; }
+      const popup = window.open("about:blank", "_blank");
+      if (!popup) { showToast("اسمح بفتح نافذة جديدة لهذا الملف ثم جرّب مرة أخرى."); return; }
+      try { popup.opener = null; } catch {}
+      try {
+        const campaign = (await getCampaigns()).find((item) => String(item.id) === String(campaignId));
+        if (!campaign) { popup.close(); showToast("المسودة المحددة غير موجودة."); return; }
+        const opened = new Set((await getCampaignProgress(campaign.id)).map((entry) => entry.phone));
+        let next = null;
+        await cursorCustomers((row) => { if (eligibleForCampaign(row, campaign) && !opened.has(row.phone)) { next = row; return false; } }, "opted_in");
+        if (!next) { popup.close(); showToast("لا توجد محادثات مؤهلة جديدة لهذه المسودة."); await queryCustomers(); return; }
+        await recordCampaignOpened(campaign.id, next.phone);
+        popup.location.replace(buildWhatsAppUrl(next, campaign));
+        showToast(`فُتح رابط محادثة ${next.name || next.phone}. اضغط «إرسال» يدويًا داخل WhatsApp.`);
+        void queryCustomers();
+      } catch (error) { try { popup.close(); } catch {} showToast(`تعذر فتح المحادثة التالية: ${error.message || "خطأ غير متوقع"}`); }
+    }
+    function trackDirectConversationClick(event) {
+      const link = event.target.closest("[data-wa-campaign]"); if (!link) return;
+      void recordCampaignOpened(link.dataset.waCampaign, link.dataset.waPhone).then(() => queryCustomers()).catch(() => showToast("فُتح الرابط، لكن تعذر حفظ سجل المتابعة."));
     }
     async function changeConsent(phone, next) {
       let source = "";
@@ -365,7 +444,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
     async function backupJson() {
       const customers = []; await cursorCustomers((r) => customers.push(r));
-      const campaigns = await getCampaigns(); const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), customers, campaigns }, null, 2)], { type: "application/json" });
+      const [campaigns, campaignProgress] = await Promise.all([getCampaigns(), requestResult(db.transaction("campaignProgress").objectStore("campaignProgress").getAll())]);
+      const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), customers, campaigns, campaignProgress }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `nazeel-local-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url); showToast("نُزّلت نسخة JSON احتياطية على جهازك.");
     }
     async function saveDraft(event) {
@@ -377,7 +457,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       await putRecord("campaigns", { name, message, city, bookingUrl, templateName, eligibleCount, status: "draft", createdAt: Date.now() });
       $("draftForm").reset(); await renderCampaigns(); await renderSummary(); await updateDraftPreview(); showToast(`حُفظت المسودة محليًا. الجمهور المؤهل: ${nf.format(eligibleCount)}.`);
     }
-    async function deleteCampaign(id) { if (!confirm("حذف هذه المسودة من هذا الجهاز؟")) return; await deleteRecord("campaigns", Number(id)); await renderCampaigns(); await renderSummary(); showToast("حُذفت المسودة."); }
+    async function deleteCampaign(id) { if (!confirm("حذف هذه المسودة وسجل فتح محادثاتها من هذا الجهاز؟")) return; await clearCampaignProgress(Number(id)); await deleteRecord("campaigns", Number(id)); await renderCampaigns(); await renderSummary(); await queryCustomers(); showToast("حُذفت المسودة وسجل متابعتها."); }
     function bind() {
       document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
       document.querySelectorAll("[data-goto]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.goto)));
@@ -392,6 +472,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       $("prevPage").addEventListener("click", () => { if (currentPage > 1) { currentPage--; void queryCustomers(); } });
       $("nextPage").addEventListener("click", () => { currentPage++; void queryCustomers(); });
       $("customerRows").addEventListener("change", (e) => { const select = e.target.closest(".consent-select"); if (select) void changeConsent(select.dataset.phone, select.value); });
+      $("customerRows").addEventListener("click", trackDirectConversationClick);
+      $("openNextBtn").addEventListener("click", () => void openNextConversation());
       $("exportBtn").addEventListener("click", () => void exportExcel()); $("backupBtn").addEventListener("click", () => void backupJson());
       $("draftForm").addEventListener("submit", (e) => void saveDraft(e));
       ["draftCity","draftMessage","draftUrl"].forEach((id) => $(id).addEventListener(id === "draftCity" ? "change" : "input", () => void updateDraftPreview()));
