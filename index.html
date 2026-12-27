@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v8.1 FAST | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v9 CRM-LOG | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -539,6 +539,28 @@
       border-color: #ca8a04;
     }
 
+  
+    .crm-note-input {
+      width: 100%;
+      min-width: 150px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      background: #fff;
+    }
+    .crm-select {
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      background: #fff;
+      font-weight: 700;
+    }
+    .b-interested { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .b-booked { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .b-noanswer { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
   </style>
 </head>
 <body>
@@ -549,12 +571,13 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v8.1 FAST • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v9 CRM-LOG • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
           <button class="tab-btn active" onclick="switchTab('excel', this)">رفع إكسل وإرسال واتساب</button>
           <button class="tab-btn" onclick="switchTab('rooms', this)">إدارة الغرف والحجوزات</button>
+          <button class="tab-btn" onclick="switchTab('crm', this)">كشف إدارة العملاء والتواصل</button>
           <button class="tab-btn" onclick="switchTab('booking', this)">صفحة الحجز للعملاء</button>
         </nav>
       </div>
@@ -565,7 +588,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v8.1 FAST</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v9.0 CRM-LOG</span></div>
         </div>
       </div>
     </header>
@@ -816,6 +839,97 @@
       </div>
     </section>
 
+    <!-- التبويب الجديد: كشف إدارة العملاء والتواصل -->
+    <section id="tab-crm" class="section">
+      <div class="card-3d panel">
+        <h2>
+          <span>كشف إدارة العملاء والتواصل مع العملاء</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="ghost" onclick="exportCrmCSV()">تصدير كشف العملاء (CSV)</button>
+            <button class="ghost" onclick="window.print()">طباعة الكشف / PDF</button>
+          </div>
+        </h2>
+
+        <form id="crmForm" class="row-fields" style="margin-bottom:16px;">
+          <div><label>اسم العميل</label><input id="crmName" placeholder="الاسم الكامل" required /></div>
+          <div><label>رقم الجوال (واتساب)</label><input id="crmPhone" placeholder="966501234567" required /></div>
+          <div>
+            <label>فئة العميل</label>
+            <select id="crmTier">
+              <option value="regular">عميل عادي</option>
+              <option value="vip">⭐ عميل VIP</option>
+            </select>
+          </div>
+          <div>
+            <label>حالة التواصل</label>
+            <select id="crmStatus">
+              <option value="new">جديد</option>
+              <option value="contacted">تم التواصل</option>
+              <option value="interested">مهتم / متابعة</option>
+              <option value="booked">تم الحجز ✅</option>
+              <option value="noanswer">لم يرد</option>
+            </select>
+          </div>
+          <div><label>تاريخ آخر تواصل / متابعة</label><input id="crmDate" type="date" /></div>
+          <div><label>ملاحظات التواصل</label><input id="crmNote" placeholder="مثال: طلب غرفة قريبة من الحرم..." /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" class="primary" style="width:100%;">إضافة / حفظ في الكشف</button>
+          </div>
+        </form>
+
+        <div class="row-fields" style="margin-bottom:10px; align-items:end;">
+          <div>
+            <label>بحث في الكشف</label>
+            <input id="crmSearch" placeholder="بحث بالاسم أو الرقم أو الملاحظة..." oninput="renderCrmTable()" />
+          </div>
+          <div>
+            <label>تصفية حسب الحالة</label>
+            <select id="crmFilterStatus" onchange="renderCrmTable()">
+              <option value="all">كل الحالات</option>
+              <option value="new">جديد</option>
+              <option value="contacted">تم التواصل</option>
+              <option value="interested">مهتم / متابعة</option>
+              <option value="booked">تم الحجز</option>
+              <option value="noanswer">لم يرد</option>
+            </select>
+          </div>
+          <div>
+            <label>تصفية حسب الفئة</label>
+            <select id="crmFilterTier" onchange="renderCrmTable()">
+              <option value="all">كل الفئات</option>
+              <option value="vip">⭐ VIP</option>
+              <option value="regular">عادي</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="wa-mini-grid" style="margin-bottom:14px;">
+          <div class="wa-mini-stat"><strong id="crmTotal">0</strong><span>إجمالي العملاء بالكشف</span></div>
+          <div class="wa-mini-stat" style="border-color:rgba(234,179,8,0.5); background:#fefce8;"><strong id="crmVipTotal" style="color:#854d0e;">0</strong><span style="color:#a16207;">عملاء VIP</span></div>
+          <div class="wa-mini-stat"><strong id="crmInterestedTotal" style="color:#1e40af;">0</strong><span>مهتم / متابعة</span></div>
+          <div class="wa-mini-stat"><strong id="crmBookedTotal" style="color:#166534;">0</strong><span>تم الحجز</span></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>الجوال</th>
+                <th>الفئة</th>
+                <th>حالة التواصل</th>
+                <th>تاريخ المتابعة</th>
+                <th>الملاحظات</th>
+                <th>إجراءات سريعة</th>
+              </tr>
+            </thead>
+            <tbody id="crmBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- التبويب 3: نموذج الحجز للعملاء -->
     <section id="tab-booking" class="section">
       <div class="card-3d panel" style="max-width:740px; margin:0 auto;">
@@ -845,7 +959,7 @@
     </section>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v8.1 FAST • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v9 CRM-LOG • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -938,7 +1052,169 @@
       const tpl = waTemplates[key];
       if (!tpl) return;
       document.getElementById('offerTemplate').value = tpl;
-      updatePreview();
+  
+    // === وحدة كشف إدارة العملاء والتواصل (CRM LOG) ===
+    const CRM_KEY = 'hotera_crm_log_v1';
+    let crmRecords = JSON.parse(localStorage.getItem(CRM_KEY) || '[]');
+
+    function saveCrm() {
+      localStorage.setItem(CRM_KEY, JSON.stringify(crmRecords));
+    }
+
+    function crmStatusLabel(st) {
+      const map = {
+        new: '<span class="badge b-regular">جديد</span>',
+        contacted: '<span class="badge b-sent">تم التواصل</span>',
+        interested: '<span class="badge b-interested">مهتم / متابعة</span>',
+        booked: '<span class="badge b-booked">تم الحجز ✅</span>',
+        noanswer: '<span class="badge b-noanswer">لم يرد</span>'
+      };
+      return map[st] || map.new;
+    }
+
+    function renderCrmTable() {
+      const q = (document.getElementById('crmSearch')?.value || '').trim().toLowerCase();
+      const fSt = document.getElementById('crmFilterStatus')?.value || 'all';
+      const fTr = document.getElementById('crmFilterTier')?.value || 'all';
+
+      let vipC = 0, intC = 0, bookC = 0;
+      crmRecords.forEach(r => {
+        if (r.tier === 'vip') vipC++;
+        if (r.status === 'interested') intC++;
+        if (r.status === 'booked') bookC++;
+      });
+
+      const elTot = document.getElementById('crmTotal');
+      if (elTot) {
+        elTot.textContent = crmRecords.length.toLocaleString('en-US');
+        document.getElementById('crmVipTotal').textContent = vipC.toLocaleString('en-US');
+        document.getElementById('crmInterestedTotal').textContent = intC.toLocaleString('en-US');
+        document.getElementById('crmBookedTotal').textContent = bookC.toLocaleString('en-US');
+      }
+
+      const list = crmRecords.filter(r => {
+        const matchQ = !q || (r.name || '').toLowerCase().includes(q) || (r.phone || '').includes(q) || (r.note || '').toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (fSt !== 'all' && r.status !== fSt) return false;
+        if (fTr !== 'all' && r.tier !== fTr) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('crmBody');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">لا توجد سجلات عملاء مطابقة حالياً. يمكنك الإضافة يدوياً من الأعلى.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${r.name || '-'}</strong></td>
+          <td dir="ltr" style="text-align:right;">+${r.phone}</td>
+          <td>${r.tier === 'vip' ? '<span class="badge b-vip">⭐ VIP</span>' : '<span class="badge b-regular">عادي</span>'}</td>
+          <td>
+            <select class="crm-select" onchange="updateCrmStatus(${r.id}, this.value)">
+              <option value="new" ${r.status === 'new' ? 'selected' : ''}>جديد</option>
+              <option value="contacted" ${r.status === 'contacted' ? 'selected' : ''}>تم التواصل</option>
+              <option value="interested" ${r.status === 'interested' ? 'selected' : ''}>مهتم / متابعة</option>
+              <option value="booked" ${r.status === 'booked' ? 'selected' : ''}>تم الحجز ✅</option>
+              <option value="noanswer" ${r.status === 'noanswer' ? 'selected' : ''}>لم يرد</option>
+            </select>
+          </td>
+          <td>${r.date || '-'}</td>
+          <td><input class="crm-note-input" value="${(r.note || '').replace(/"/g, '&quot;')}" onchange="updateCrmNote(${r.id}, this.value)" placeholder="أضف ملاحظة..." /></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="wa-link" onclick="openCrmWa(${r.id})">واتساب</button>
+            <button class="danger" onclick="deleteCrmRecord(${r.id})">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateCrmStatus(id, val) {
+      const rec = crmRecords.find(x => x.id === id);
+      if (!rec) return;
+      rec.status = val;
+      saveCrm();
+      renderCrmTable();
+      showToast('تم تحديث حالة التواصل');
+    }
+
+    function updateCrmNote(id, val) {
+      const rec = crmRecords.find(x => x.id === id);
+      if (!rec) return;
+      rec.note = val.trim();
+      saveCrm();
+      showToast('تم حفظ الملاحظة');
+    }
+
+    function openCrmWa(id) {
+      const rec = crmRecords.find(x => x.id === id);
+      if (!rec) return;
+      const url = `https://wa.me/${rec.phone}?text=${encodeURIComponent(composeMessage(rec.name, rec.phone))}`;
+      window.open(url, '_blank');
+      if (rec.status === 'new') {
+        rec.status = 'contacted';
+        rec.date = new Date().toISOString().slice(0, 10);
+        saveCrm();
+        renderCrmTable();
+      }
+    }
+
+    function deleteCrmRecord(id) {
+      crmRecords = crmRecords.filter(x => x.id !== id);
+      saveCrm();
+      renderCrmTable();
+      showToast('تم حذف السجل من الكشف');
+    }
+
+    function exportCrmCSV() {
+      if (!crmRecords.length) return alert('الكشف فارغ حالياً.');
+      let csv = '\uFEFFname,phone,tier,status,date,note\n';
+      crmRecords.forEach(r => {
+        const nm = (r.name || '').replace(/"/g, '""');
+        const nt = (r.note || '').replace(/"/g, '""');
+        csv += `"${nm}",${r.phone},"${r.tier}","${r.status}","${r.date || ''}","${nt}"\n`;
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `hotera_crm_log_${crmRecords.length}.csv`;
+      a.click();
+      showToast(`تم تصدير كشف ${crmRecords.length} عميل`);
+    }
+
+    document.getElementById('crmForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawP = document.getElementById('crmPhone').value;
+      const cc = document.getElementById('countryCode')?.value.replace(/\D/g, '') || '966';
+      const phone = normalizePhone(rawP, cc) || rawP.replace(/\D/g, '');
+      const item = {
+        id: Date.now(),
+        name: document.getElementById('crmName').value.trim(),
+        phone,
+        tier: document.getElementById('crmTier').value,
+        status: document.getElementById('crmStatus').value,
+        date: document.getElementById('crmDate').value || new Date().toISOString().slice(0, 10),
+        note: document.getElementById('crmNote').value.trim()
+      };
+      const existingIdx = crmRecords.findIndex(r => r.phone === phone);
+      if (existingIdx >= 0) {
+        crmRecords[existingIdx] = { ...crmRecords[existingIdx], ...item, id: crmRecords[existingIdx].id };
+        showToast('تم تحديث بيانات العميل في الكشف');
+      } else {
+        crmRecords.unshift(item);
+        showToast('تمت إضافة العميل إلى الكشف');
+      }
+      saveCrm();
+      e.target.reset();
+      renderCrmTable();
+    });
+
+    // Initialise CRM on load
+    renderCrmTable();
+
+    updatePreview();
       showToast('تم تطبيق القالب الجاهز');
     }
 
@@ -1467,6 +1743,168 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
+
+
+    // === وحدة كشف إدارة العملاء والتواصل (CRM LOG) ===
+    const CRM_KEY = 'hotera_crm_log_v1';
+    let crmRecords = JSON.parse(localStorage.getItem(CRM_KEY) || '[]');
+
+    function saveCrm() {
+      localStorage.setItem(CRM_KEY, JSON.stringify(crmRecords));
+    }
+
+    function crmStatusLabel(st) {
+      const map = {
+        new: '<span class="badge b-regular">جديد</span>',
+        contacted: '<span class="badge b-sent">تم التواصل</span>',
+        interested: '<span class="badge b-interested">مهتم / متابعة</span>',
+        booked: '<span class="badge b-booked">تم الحجز ✅</span>',
+        noanswer: '<span class="badge b-noanswer">لم يرد</span>'
+      };
+      return map[st] || map.new;
+    }
+
+    function renderCrmTable() {
+      const q = (document.getElementById('crmSearch')?.value || '').trim().toLowerCase();
+      const fSt = document.getElementById('crmFilterStatus')?.value || 'all';
+      const fTr = document.getElementById('crmFilterTier')?.value || 'all';
+
+      let vipC = 0, intC = 0, bookC = 0;
+      crmRecords.forEach(r => {
+        if (r.tier === 'vip') vipC++;
+        if (r.status === 'interested') intC++;
+        if (r.status === 'booked') bookC++;
+      });
+
+      const elTot = document.getElementById('crmTotal');
+      if (elTot) {
+        elTot.textContent = crmRecords.length.toLocaleString('en-US');
+        document.getElementById('crmVipTotal').textContent = vipC.toLocaleString('en-US');
+        document.getElementById('crmInterestedTotal').textContent = intC.toLocaleString('en-US');
+        document.getElementById('crmBookedTotal').textContent = bookC.toLocaleString('en-US');
+      }
+
+      const list = crmRecords.filter(r => {
+        const matchQ = !q || (r.name || '').toLowerCase().includes(q) || (r.phone || '').includes(q) || (r.note || '').toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (fSt !== 'all' && r.status !== fSt) return false;
+        if (fTr !== 'all' && r.tier !== fTr) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('crmBody');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">لا توجد سجلات عملاء مطابقة حالياً. يمكنك الإضافة يدوياً من الأعلى.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${r.name || '-'}</strong></td>
+          <td dir="ltr" style="text-align:right;">+${r.phone}</td>
+          <td>${r.tier === 'vip' ? '<span class="badge b-vip">⭐ VIP</span>' : '<span class="badge b-regular">عادي</span>'}</td>
+          <td>
+            <select class="crm-select" onchange="updateCrmStatus(${r.id}, this.value)">
+              <option value="new" ${r.status === 'new' ? 'selected' : ''}>جديد</option>
+              <option value="contacted" ${r.status === 'contacted' ? 'selected' : ''}>تم التواصل</option>
+              <option value="interested" ${r.status === 'interested' ? 'selected' : ''}>مهتم / متابعة</option>
+              <option value="booked" ${r.status === 'booked' ? 'selected' : ''}>تم الحجز ✅</option>
+              <option value="noanswer" ${r.status === 'noanswer' ? 'selected' : ''}>لم يرد</option>
+            </select>
+          </td>
+          <td>${r.date || '-'}</td>
+          <td><input class="crm-note-input" value="${(r.note || '').replace(/"/g, '&quot;')}" onchange="updateCrmNote(${r.id}, this.value)" placeholder="أضف ملاحظة..." /></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="wa-link" onclick="openCrmWa(${r.id})">واتساب</button>
+            <button class="danger" onclick="deleteCrmRecord(${r.id})">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateCrmStatus(id, val) {
+      const rec = crmRecords.find(x => x.id === id);
+      if (!rec) return;
+      rec.status = val;
+      saveCrm();
+      renderCrmTable();
+      showToast('تم تحديث حالة التواصل');
+    }
+
+    function updateCrmNote(id, val) {
+      const rec = crmRecords.find(x => x.id === id);
+      if (!rec) return;
+      rec.note = val.trim();
+      saveCrm();
+      showToast('تم حفظ الملاحظة');
+    }
+
+    function openCrmWa(id) {
+      const rec = crmRecords.find(x => x.id === id);
+      if (!rec) return;
+      const url = `https://wa.me/${rec.phone}?text=${encodeURIComponent(composeMessage(rec.name, rec.phone))}`;
+      window.open(url, '_blank');
+      if (rec.status === 'new') {
+        rec.status = 'contacted';
+        rec.date = new Date().toISOString().slice(0, 10);
+        saveCrm();
+        renderCrmTable();
+      }
+    }
+
+    function deleteCrmRecord(id) {
+      crmRecords = crmRecords.filter(x => x.id !== id);
+      saveCrm();
+      renderCrmTable();
+      showToast('تم حذف السجل من الكشف');
+    }
+
+    function exportCrmCSV() {
+      if (!crmRecords.length) return alert('الكشف فارغ حالياً.');
+      let csv = '\uFEFFname,phone,tier,status,date,note\n';
+      crmRecords.forEach(r => {
+        const nm = (r.name || '').replace(/"/g, '""');
+        const nt = (r.note || '').replace(/"/g, '""');
+        csv += `"${nm}",${r.phone},"${r.tier}","${r.status}","${r.date || ''}","${nt}"\n`;
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `hotera_crm_log_${crmRecords.length}.csv`;
+      a.click();
+      showToast(`تم تصدير كشف ${crmRecords.length} عميل`);
+    }
+
+    document.getElementById('crmForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawP = document.getElementById('crmPhone').value;
+      const cc = document.getElementById('countryCode')?.value.replace(/\D/g, '') || '966';
+      const phone = normalizePhone(rawP, cc) || rawP.replace(/\D/g, '');
+      const item = {
+        id: Date.now(),
+        name: document.getElementById('crmName').value.trim(),
+        phone,
+        tier: document.getElementById('crmTier').value,
+        status: document.getElementById('crmStatus').value,
+        date: document.getElementById('crmDate').value || new Date().toISOString().slice(0, 10),
+        note: document.getElementById('crmNote').value.trim()
+      };
+      const existingIdx = crmRecords.findIndex(r => r.phone === phone);
+      if (existingIdx >= 0) {
+        crmRecords[existingIdx] = { ...crmRecords[existingIdx], ...item, id: crmRecords[existingIdx].id };
+        showToast('تم تحديث بيانات العميل في الكشف');
+      } else {
+        crmRecords.unshift(item);
+        showToast('تمت إضافة العميل إلى الكشف');
+      }
+      saveCrm();
+      e.target.reset();
+      renderCrmTable();
+    });
+
+    // Initialise CRM on load
+    renderCrmTable();
 
     updatePreview();
     updateStats();
