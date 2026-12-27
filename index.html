@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v4 | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v5 | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -318,6 +318,21 @@
       background: var(--emerald-100); padding: 5px 12px; border-radius: 999px;
     }
     .hidden-input { display: none; }
+
+    .files-list {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--emerald-50); color: var(--emerald-900);
+      border: 1px solid rgba(5, 150, 105, 0.3);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .file-chip button {
+      background: none; border: none; color: #b91c1c; font-weight: 900;
+      cursor: pointer; padding: 0 2px; font-size: 0.9rem;
+    }
+
     .table-wrap { overflow-x: auto; }
     .footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 22px; padding: 12px; font-weight: 600; }
   </style>
@@ -330,7 +345,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v4 • واجهة 3D أخضر وأبيض</div>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v5 • واجهة 3D أخضر وأبيض</div>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -346,7 +361,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v4.0</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v5.0</span></div>
         </div>
       </div>
     </header>
@@ -384,10 +399,11 @@
             <span class="pill-info">معالجة محلية 100%</span>
           </h2>
           <div class="dropzone" onclick="document.getElementById('excelInput').click()">
-            <div style="font-size:1.15rem; font-weight:800; color:var(--emerald-900); margin-bottom:6px;">اضغط هنا لاختيار ملف الإكسل</div>
-            <div style="font-size:0.85rem; color:var(--muted);">يدعم ملفات .xlsx و .xls و .csv مباشرة دون رفع أرقام العملاء لأي خادم</div>
-            <input id="excelInput" class="hidden-input" type="file" accept=".xlsx,.xls,.csv,.txt" />
+            <div style="font-size:1.15rem; font-weight:800; color:var(--emerald-900); margin-bottom:6px;">اضغط هنا لاختيار ملف أو عدة ملفات إكسل</div>
+            <div style="font-size:0.85rem; color:var(--muted);">يدعم تحديد أكثر من ملف (.xlsx / .xls / .csv) ودمج أرقامها وتنظيف المكررات تلقائياً</div>
+            <input id="excelInput" class="hidden-input" type="file" accept=".xlsx,.xls,.csv,.txt" multiple />
           </div>
+          <div id="uploadedFilesList" class="files-list"></div>
 
           <div id="columnMapper" style="display:none; margin-top:14px;">
             <div class="row-fields">
@@ -576,7 +592,7 @@
       </div>
     </section>
 
-    <div class="footer">HOTERA_SYSTEM v4 • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+    <div class="footer">HOTERA_SYSTEM v5 • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -599,6 +615,7 @@
       btn.classList.add('active');
     }
 
+    let uploadedFiles = []; // [{ id, name, headers, rows }]
     let rawRows = [];
     let headers = [];
     let contacts = [];
@@ -631,59 +648,115 @@
       document.getElementById('messagePreview').textContent = composeMessage('العميل');
     }
 
-    document.getElementById('excelInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
+    function renderUploadedFiles() {
+      const box = document.getElementById('uploadedFilesList');
+      if (!uploadedFiles.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = uploadedFiles.map(f => `
+        <div class="file-chip">
+          <span>${f.name} (${Math.max(0, f.rows.length - 1).toLocaleString('en-US')} صف)</span>
+          <button type="button" title="إزالة الملف" onclick="removeUploadedFile('${f.id}')">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeUploadedFile(id) {
+      uploadedFiles = uploadedFiles.filter(f => f.id !== id);
+      renderUploadedFiles();
+      if (!uploadedFiles.length) {
+        resetAllContacts();
+        return;
+      }
+      rebuildMergedHeadersAndExtract();
+    }
+
+    function rebuildMergedHeadersAndExtract() {
+      const prevPhone = document.getElementById('phoneCol').value;
+      const prevName = document.getElementById('nameCol').value;
+
+      const headerSet = new Set();
+      uploadedFiles.forEach(f => f.headers.forEach(h => headerSet.add(h)));
+      headers = [...headerSet];
+
+      const phoneSel = document.getElementById('phoneCol');
+      const nameSel = document.getElementById('nameCol');
+      phoneSel.innerHTML = headers.map((h, i) => `<option value="${h}">${h}</option>`).join('');
+      nameSel.innerHTML = `<option value="-1">-- بدون اسم --</option>` + headers.map((h, i) => `<option value="${h}">${h}</option>`).join('');
+
+      const pMatch = headers.find(h => /جوال|هاتف|رقم|تلفون|phone|mobile|tel|whatsapp/i.test(h));
+      const nMatch = headers.find(h => /اسم|العميل|name|guest|client/i.test(h));
+
+      if (prevPhone && headers.includes(prevPhone)) phoneSel.value = prevPhone;
+      else if (pMatch) phoneSel.value = pMatch;
+
+      if (prevName && (prevName === '-1' || headers.includes(prevName))) nameSel.value = prevName;
+      else if (nMatch) nameSel.value = nMatch;
+
+      document.getElementById('columnMapper').style.display = 'block';
+      extractFromWorkbook();
+    }
+
+    document.getElementById('excelInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let addedAny = false;
+      for (const file of files) {
         try {
-          const data = new Uint8Array(ev.target.result);
-          const wb = XLSX.read(data, { type: 'array' });
+          const buffer = await file.arrayBuffer();
+          const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
           const firstSheet = wb.Sheets[wb.SheetNames[0]];
-          rawRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-          if (!rawRows.length) return alert('الملف فارغ.');
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+          if (!rows.length) continue;
 
-          headers = rawRows[0].map((h, i) => String(h || '').trim() || `عمود ${i + 1}`);
-          const phoneSel = document.getElementById('phoneCol');
-          const nameSel = document.getElementById('nameCol');
-          phoneSel.innerHTML = headers.map((h, i) => `<option value="${i}">${h}</option>`).join('');
-          nameSel.innerHTML = `<option value="-1">-- بدون اسم --</option>` + headers.map((h, i) => `<option value="${i}">${h}</option>`).join('');
-
-          const pIdx = headers.findIndex(h => /جوال|هاتف|رقم|تلفون|phone|mobile|tel|whatsapp/i.test(h));
-          const nIdx = headers.findIndex(h => /اسم|العميل|name|guest|client/i.test(h));
-          if (pIdx >= 0) phoneSel.value = pIdx;
-          if (nIdx >= 0) nameSel.value = nIdx;
-
-          document.getElementById('columnMapper').style.display = 'block';
-          extractFromWorkbook();
+          const fileHeaders = rows[0].map((h, i) => String(h || '').trim() || `عمود ${i + 1}`);
+          uploadedFiles.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name,
+            headers: fileHeaders,
+            rows
+          });
+          addedAny = true;
         } catch (err) {
-          alert('تعذرت قراءة الملف. تأكد أنه بصيغة .xlsx أو .xls أو .csv.');
+          alert(`تعذرت قراءة الملف: ${file.name}`);
         }
-      };
-      reader.readAsArrayBuffer(file);
+      }
+
+      e.target.value = '';
+      if (!addedAny && !uploadedFiles.length) return;
+      renderUploadedFiles();
+      rebuildMergedHeadersAndExtract();
     });
 
     function extractFromWorkbook() {
       stopBulkQueue();
-      const pCol = Number(document.getElementById('phoneCol').value);
-      const nCol = Number(document.getElementById('nameCol').value);
+      const pHeader = document.getElementById('phoneCol').value;
+      const nHeader = document.getElementById('nameCol').value;
       const cc = document.getElementById('countryCode').value.replace(/\D/g, '') || '966';
 
       const seen = new Set();
       let removed = 0;
       const list = [];
 
-      for (let i = 1; i < rawRows.length; i++) {
-        const row = rawRows[i];
-        const rawPhone = row[pCol];
-        const phone = normalizePhone(rawPhone, cc);
-        if (!phone || seen.has(phone)) {
-          if (String(rawPhone || '').trim() !== '') removed++;
-          continue;
+      for (const fileObj of uploadedFiles) {
+        const pIdx = fileObj.headers.indexOf(pHeader);
+        const nIdx = nHeader === '-1' ? -1 : fileObj.headers.indexOf(nHeader);
+        if (pIdx < 0) continue;
+
+        for (let i = 1; i < fileObj.rows.length; i++) {
+          const row = fileObj.rows[i];
+          const rawPhone = row[pIdx];
+          const phone = normalizePhone(rawPhone, cc);
+          if (!phone || seen.has(phone)) {
+            if (String(rawPhone || '').trim() !== '') removed++;
+            continue;
+          }
+          seen.add(phone);
+          const name = nIdx >= 0 ? String(row[nIdx] || '').trim() : '';
+          list.push({ phone, name, source: fileObj.name });
         }
-        seen.add(phone);
-        const name = nCol >= 0 ? String(row[nCol] || '').trim() : '';
-        list.push({ phone, name });
       }
 
       contacts = list;
@@ -838,7 +911,7 @@
 
     function resetAllContacts() {
       stopBulkQueue();
-      contacts = []; rawRows = []; removedCount = 0;
+      contacts = []; rawRows = []; uploadedFiles = []; removedCount = 0; renderUploadedFiles();
       document.getElementById('excelInput').value = '';
       document.getElementById('columnMapper').style.display = 'none';
       document.getElementById('queueBox').style.display = 'none';
