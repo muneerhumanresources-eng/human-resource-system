@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v5 | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v8 VIP-CRM | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -335,6 +335,210 @@
 
     .table-wrap { overflow-x: auto; }
     .footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 22px; padding: 12px; font-weight: 600; }
+  
+    :root {
+      --gold-400: #eab308;
+      --gold-300: #fde047;
+      --gold-soft: rgba(234, 179, 8, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.65);
+    }
+
+    /* شريط ضوئي علوي فاخر */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, #04281d, #10b981, #eab308, #10b981, #04281d);
+      background-size: 260% 100%;
+      animation: goldFlow 7s linear infinite;
+      z-index: 999;
+    }
+    @keyframes goldFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 260% 50%; }
+    }
+
+    .hero-3d {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.18), transparent 36%),
+        linear-gradient(135deg, #032218 0%, #064e3b 52%, #047857 100%);
+      border: 1px solid rgba(253, 224, 71, 0.32);
+      box-shadow: 0 36px 85px -22px rgba(3, 34, 24, 0.62), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .hero-3d::after {
+      content: "";
+      position: absolute;
+      top: -60%; left: -30%;
+      width: 55%; height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      transform: rotate(22deg);
+      animation: sheenSweep 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sheenSweep {
+      0%, 65% { left: -45%; opacity: 0; }
+      80% { opacity: 1; }
+      100% { left: 135%; opacity: 0; }
+    }
+
+    .gold-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, rgba(234,179,8,0.24), rgba(253,224,71,0.14));
+      border: 1px solid rgba(253,224,71,0.45);
+      color: #fef08a;
+      padding: 5px 13px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .card-3d {
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(246,252,249,0.88));
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 26px 60px -20px rgba(6, 78, 59, 0.24), 0 0 0 1px rgba(5, 150, 105, 0.12);
+    }
+
+    .stat-card::before {
+      height: 5px;
+      background: linear-gradient(90deg, var(--emerald-700), #10b981, var(--gold-400));
+    }
+
+    .cube-face {
+      background: linear-gradient(145deg, rgba(255,255,255,0.26), rgba(16,185,129,0.18), rgba(234,179,8,0.16));
+      border: 1.5px solid rgba(253, 224, 71, 0.55);
+      box-shadow: inset 0 0 28px rgba(255,255,255,0.22), 0 12px 28px rgba(0,0,0,0.2);
+    }
+
+    .source-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--emerald-900);
+      background: var(--emerald-50);
+      border: 1px solid rgba(5,150,105,0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .toast-3d {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 1200;
+      background: linear-gradient(135deg, #04281d, #064e3b);
+      color: #fff;
+      border: 1px solid rgba(253,224,71,0.5);
+      padding: 13px 20px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 20px 45px rgba(3,34,24,0.45);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .toast-3d.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+  
+    .wa-progress-wrap {
+      margin-top: 12px;
+      background: rgba(5, 150, 105, 0.12);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+    .wa-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #059669, #10b981, #eab308);
+      transition: width 0.35s ease;
+    }
+    .tpl-chips {
+      display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 10px;
+    }
+    .tpl-chip {
+      background: var(--emerald-50); color: var(--emerald-900);
+      border: 1px solid rgba(5, 150, 105, 0.28);
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tpl-chip:hover {
+      background: var(--emerald-700); color: #fff; border-color: var(--emerald-700);
+    }
+    .filter-pills {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+      border: 1px solid rgba(5, 150, 105, 0.25); background: #fff; color: var(--emerald-900);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--emerald-900); color: #fff; border-color: var(--emerald-900);
+    }
+    .wa-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .wa-mini-stat {
+      background: #fff;
+      border: 1px solid rgba(5, 150, 105, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .wa-mini-stat strong { display: block; font-size: 1.15rem; color: var(--emerald-900); font-weight: 900; }
+    .wa-mini-stat span { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .b-skip { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+  
+    .b-vip {
+      background: linear-gradient(135deg, #fef08a, #facc15);
+      color: #422006;
+      border: 1px solid #eab308;
+      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.28);
+    }
+    .b-regular {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .vip-toggle-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      border: 1px solid rgba(234, 179, 8, 0.5);
+      background: #fefce8;
+      color: #854d0e;
+      transition: all 0.2s ease;
+    }
+    .vip-toggle-btn:hover {
+      background: #fde047;
+      color: #422006;
+    }
+    .vip-toggle-btn.is-vip {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #fff;
+      border-color: #ca8a04;
+    }
+    .tier-filter-btn.vip-active {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #fff;
+      border-color: #ca8a04;
+    }
+
   </style>
 </head>
 <body>
@@ -345,7 +549,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v5 • واجهة 3D أخضر وأبيض</div>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v8 VIP-CRM • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -361,7 +565,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v5.0</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v8.0 VIP-CRM</span></div>
         </div>
       </div>
     </header>
@@ -440,26 +644,53 @@
             </div>
 
             <div class="bulk-box">
-              <div style="font-weight:900; color:var(--emerald-900); margin-bottom:4px;">الإرسال الجماعي المنظّم (دفعات / API)</div>
+              <div style="font-weight:900; color:var(--emerald-900); margin-bottom:4px;">محرك الإرسال المتطور عبر واتساب (دفعات + تنويع تلقائي + API)</div>
               <div class="row-fields">
                 <div>
-                  <label>حجم الدفعة الجماعية</label>
+                  <label>حجم الدفعة</label>
                   <select id="bulkLimit">
                     <option value="20">20 عميل</option>
                     <option value="50" selected>50 عميل</option>
                     <option value="100">100 عميل</option>
+                    <option value="250">250 عميل</option>
                   </select>
                 </div>
                 <div>
-                  <label>الفاصل الزمني (ثواني)</label>
-                  <input id="bulkDelay" type="number" min="3" value="6" />
+                  <label>أدنى فاصل (ثانية)</label>
+                  <input id="bulkDelayMin" type="number" min="3" value="6" />
+                </div>
+                <div>
+                  <label>أقصى فاصل عشوائي (ثانية)</label>
+                  <input id="bulkDelayMax" type="number" min="5" value="14" />
+                </div>
+                <div>
+                  <label>حالة التنويع</label>
+                  <select id="useRandomGreeting">
+                    <option value="1" selected>تفعيل تحيات متنوعة تلقائياً</option>
+                    <option value="0">النص الثابت كما هو</option>
+                  </select>
                 </div>
               </div>
-              <div class="btn-row">
-                <button class="whatsapp" id="bulkBtn" onclick="toggleBulkQueue()">بدء الدفعة المنظّمة</button>
-                <button class="ghost" onclick="exportBulkJSON()">تصدير الدفعة لـ API (JSON)</button>
+
+              <div class="wa-mini-grid">
+                <div class="wa-mini-stat"><strong id="waPendingCount">0</strong><span>بانتظار الإرسال</span></div>
+                <div class="wa-mini-stat"><strong id="waSentCount">0</strong><span>تم فتح واتساب</span></div>
+                <div class="wa-mini-stat"><strong id="waSkipCount">0</strong><span>تم التخطي</span></div>
+                <div class="wa-mini-stat" style="border-color:rgba(234,179,8,0.5); background:#fefce8;"><strong id="waVipCount" style="color:#854d0e;">0</strong><span style="color:#a16207;">عملاء VIP</span></div>
+                <div class="wa-mini-stat"><strong id="waRegularCount">0</strong><span>عملاء عاديين</span></div>
+                <div class="wa-mini-stat"><strong id="waPercent">0%</strong><span>نسبة الإنجاز</span></div>
               </div>
-              <div style="font-size:0.82rem; color:var(--muted); margin-top:8px;" id="bulkStatus">جاهز لبدء الدفعة.</div>
+
+              <div class="wa-progress-wrap"><div class="wa-progress-bar" id="waProgressBar"></div></div>
+
+              <div class="btn-row">
+                <button class="whatsapp" id="bulkBtn" onclick="toggleBulkQueue()">بدء الإرسال المنظّم</button>
+                <button class="ghost" onclick="copyCurrentMessage()">نسخ الرسالة الحالية</button>
+                <button class="ghost" onclick="exportBulkJSON()">تصدير الدفعة لـ API (JSON)</button>
+                <button class="ghost" onclick="exportSentReportCSV()">تقرير المرسل لهم (CSV)</button>
+                <button class="danger" onclick="resetSentLog()">تصفير سجل الإرسال</button>
+              </div>
+              <div style="font-size:0.83rem; color:var(--emerald-900); font-weight:700; margin-top:10px;" id="bulkStatus">جاهز لبدء الدفعة.</div>
             </div>
           </div>
 
@@ -476,7 +707,14 @@
           <label>رابط موقع الحجز</label>
           <input id="offerUrl" value="https://username.github.io/hotera-system/" oninput="updatePreview()" />
 
-          <label>نص الرسالة (يمكنك استخدام {name} و {brand} و {url})</label>
+          <label>قوالب جاهزة سريعة (اختر قالباً أو عدّل مباشرة)</label>
+          <div class="tpl-chips">
+            <button type="button" class="tpl-chip" onclick="applyWaTemplate('offer')">عرض موسمي مكة</button>
+            <button type="button" class="tpl-chip" onclick="applyWaTemplate('vip')">عرض VIP عائلي</button>
+            <button type="button" class="tpl-chip" onclick="applyWaTemplate('followup')">تذكير حجز</button>
+            <button type="button" class="tpl-chip" onclick="applyWaTemplate('ramadan')">عروض رمضان / العمرة</button>
+          </div>
+          <label>نص الرسالة (المتغيرات المتاحة: {greeting} • {name} • {brand} • {url} • {phone})</label>
           <textarea id="offerTemplate" oninput="updatePreview()">عزيزي {name}،
 تتوفر لدينا حالياً عروض حجوزات فندقية مميزة في مكة المكرمة ضمن {brand} بأسعار تنافسية ومباشرة.
 
@@ -494,6 +732,17 @@
         <h2>
           <span>3. قائمة العملاء جاهزة للتواصل</span>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="filter-pills" id="tierFilterGroup">
+              <button type="button" class="filter-pill tier-filter-btn active" onclick="setTierFilter('all', this)">كل الفئات</button>
+              <button type="button" class="filter-pill tier-filter-btn" onclick="setTierFilter('vip', this)">⭐ عميل VIP</button>
+              <button type="button" class="filter-pill tier-filter-btn" onclick="setTierFilter('regular', this)">عميل عادي</button>
+            </div>
+            <div class="filter-pills" id="statusFilterGroup">
+              <button type="button" class="filter-pill status-filter-btn active" onclick="setStatusFilter('all', this)">الكل</button>
+              <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('pending', this)">بانتظار الإرسال</button>
+              <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('sent', this)">تم الإرسال</button>
+              <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('skipped', this)">متخطى</button>
+            </div>
             <input id="searchBox" placeholder="بحث بالاسم أو الرقم..." style="width:190px; padding:7px 12px;" oninput="renderContactsTable(1)" />
             <select id="pageSizeSelect" style="width:130px; padding:7px 10px;" onchange="changePageSize()">
               <option value="100" selected>100 / صفحة</option>
@@ -512,12 +761,14 @@
                 <th>#</th>
                 <th>الاسم</th>
                 <th>رقم الواتساب</th>
+                <th>الملف المصدر</th>
+                <th>الفئة</th>
                 <th>الحالة</th>
                 <th>تواصل</th>
               </tr>
             </thead>
             <tbody id="contactsBody">
-              <tr><td colspan="5" style="text-align:center; color:var(--muted);">ارفع ملف إكسل من الأعلى لعرض العملاء هنا.</td></tr>
+              <tr><td colspan="7" style="text-align:center; color:var(--muted);">ارفع ملف إكسل من الأعلى لعرض العملاء هنا.</td></tr>
             </tbody>
           </table>
         </div>
@@ -592,7 +843,8 @@
       </div>
     </section>
 
-    <div class="footer">HOTERA_SYSTEM v5 • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+    <div id="toast3d" class="toast-3d"></div>
+  <div class="footer">HOTERA_SYSTEM v8 VIP-CRM • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -627,6 +879,125 @@
     let bulkTimer = null;
     let bulkRemaining = 0;
 
+
+    let skippedSet = new Set(JSON.parse(localStorage.getItem('hotera_skipped_phones_v1') || '[]'));
+    let statusFilter = 'all';
+
+    let vipSet = new Set(JSON.parse(localStorage.getItem('hotera_vip_phones_v1') || '[]'));
+    let tierFilter = 'all';
+
+    function setTierFilter(tier, btn) {
+      tierFilter = tier;
+      document.querySelectorAll('.tier-filter-btn').forEach(p => {
+        p.classList.remove('active', 'vip-active');
+      });
+      if (tier === 'vip') btn.classList.add('vip-active');
+      else btn.classList.add('active');
+      renderContactsTable(1);
+    }
+
+    function toggleVipPhone(phone) {
+      if (vipSet.has(phone)) {
+        vipSet.delete(phone);
+        showToast('تم تحويل العميل إلى عميل عادي');
+      } else {
+        vipSet.add(phone);
+        showToast('⭐ تم تصنيف العميل كـ VIP');
+      }
+      localStorage.setItem('hotera_vip_phones_v1', JSON.stringify([...vipSet]));
+      updateStats();
+      renderContactsTable(currentPage);
+    }
+
+    const greetingsPool = ['مرحباً', 'أهلاً وسهلاً', 'السلام عليكم', 'تحية طيبة'];
+    const waTemplates = {
+      offer: `{greeting} {name}،
+تتوفر لدينا حالياً عروض حجوزات فندقية مميزة في مكة المكرمة ضمن {brand} بأسعار تنافسية ومباشرة.
+
+للاطلاع على الغرف المتاحة وتأكيد الحجز:
+{url}
+
+لإيقاف الرسائل الترويجية، أرسل: إيقاف`,
+      vip: `{greeting} {name}،
+يسعدنا تقديم باقات إقامة عائلية وأجنحة فندقية فاخرة بالقرب من الحرم ضمن {brand} مع خيارات حجز مرنة.
+
+تصفح العروض واحجز الآن:
+{url}`,
+      followup: `{greeting} {name}،
+نذكّركم بإمكانية تأكيد حجزكم الفندقي في مكة المكرمة بكل سهولة عبر رابط {brand} المباشر قبل نفاد الغرف المتاحة:
+{url}`,
+      ramadan: `{greeting} {name}،
+انطلقت عروض موسم العمرة ورمضان لدى {brand} بأسعار خاصة للحجز المبكر للمجموعات والعائلات.
+
+احجز غرفتك مباشرة عبر الرابط:
+{url}`
+    };
+
+    function applyWaTemplate(key) {
+      const tpl = waTemplates[key];
+      if (!tpl) return;
+      document.getElementById('offerTemplate').value = tpl;
+      updatePreview();
+      showToast('تم تطبيق القالب الجاهز');
+    }
+
+    function setStatusFilter(mode, btn) {
+      statusFilter = mode;
+      document.querySelectorAll('.status-filter-btn').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderContactsTable(1);
+    }
+
+    function copyCurrentMessage() {
+      const txt = composeMessage(contacts[queueIndex]?.name || 'العميل', contacts[queueIndex]?.phone || '');
+      navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ نص الرسالة'));
+    }
+
+    function resetSentLog() {
+      if (!confirm('هل تريد تصفير سجل الأرقام المرسلة والمتخطاة للبدء من جديد؟')) return;
+      sentSet.clear();
+      skippedSet.clear();
+      localStorage.setItem('hotera_sent_phones_v2', '[]');
+      localStorage.setItem('hotera_skipped_phones_v1', '[]');
+      queueIndex = 0;
+      updateStats();
+      updateQueueInfo();
+      renderContactsTable(1);
+      showToast('تم تصفير سجل الإرسال');
+    }
+
+    function exportSentReportCSV() {
+      const sentList = contacts.filter(c => sentSet.has(c.phone));
+      if (!sentList.length) return alert('لا توجد أرقام مرسل لها حالياً.');
+      let csv = '\uFEFFname,phone,source,tier,status\n';
+      sentList.forEach(c => {
+        const nm = (c.name || '').replace(/"/g, '""');
+        const src = (c.source || '').replace(/"/g, '""');
+        const tier = vipSet.has(c.phone) ? "VIP" : "عادي";
+        csv += `"${nm}",${c.phone},"${src}","${tier}","تم فتح واتساب"\n`;
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `hotera_sent_report_${sentList.length}.csv`;
+      a.click();
+      showToast(`تم تصدير تقرير ${sentList.length} رقم`);
+    }
+
+    function toggleSkipPhone(phone) {
+      if (skippedSet.has(phone)) skippedSet.delete(phone);
+      else skippedSet.add(phone);
+      localStorage.setItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet]));
+      updateStats();
+      renderContactsTable(currentPage);
+    }
+
+    function getRandomDelayMs() {
+      const minS = Math.max(3, Number(document.getElementById('bulkDelayMin')?.value) || 6);
+      const maxS = Math.max(minS, Number(document.getElementById('bulkDelayMax')?.value) || 14);
+      const picked = minS + Math.random() * (maxS - minS);
+      return Math.round(picked * 1000);
+    }
+
     function normalizePhone(raw, defaultCC) {
       let d = String(raw || '').replace(/\D/g, '');
       if (!d) return null;
@@ -637,11 +1008,18 @@
       return d;
     }
 
-    function composeMessage(name) {
+    function composeMessage(name, phone) {
       const brand = document.getElementById('offerBrand').value.trim() || 'HOTERA_SYSTEM';
       const url = document.getElementById('offerUrl').value.trim();
       const tpl = document.getElementById('offerTemplate').value;
-      return tpl.replaceAll('{name}', name || 'العميل').replaceAll('{brand}', brand).replaceAll('{url}', url);
+      const useRand = document.getElementById('useRandomGreeting')?.value === '1';
+      const greet = useRand ? greetingsPool[Math.floor(Math.random() * greetingsPool.length)] : 'عزيزي';
+      return tpl
+        .replaceAll('{greeting}', greet)
+        .replaceAll('{name}', name || 'العميل')
+        .replaceAll('{brand}', brand)
+        .replaceAll('{url}', url)
+        .replaceAll('{phone}', phone || '');
     }
 
     function updatePreview() {
@@ -696,6 +1074,7 @@
 
       document.getElementById('columnMapper').style.display = 'block';
       extractFromWorkbook();
+      if (contacts.length) showToast(`تم استخراج ${contacts.length.toLocaleString('en-US')} رقم نظيف`);
     }
 
     document.getElementById('excelInput').addEventListener('change', async (e) => {
@@ -774,6 +1153,25 @@
       document.getElementById('stClean').textContent = contacts.length.toLocaleString('en-US');
       document.getElementById('stRemoved').textContent = removedCount.toLocaleString('en-US');
       document.getElementById('stSent').textContent = sentSet.size.toLocaleString('en-US');
+      const total = contacts.length;
+      const sentInList = contacts.filter(c => sentSet.has(c.phone)).length;
+      const skipInList = contacts.filter(c => skippedSet.has(c.phone) && !sentSet.has(c.phone)).length;
+      const pending = Math.max(0, total - sentInList - skipInList);
+      const pct = total ? Math.round(((sentInList + skipInList) / total) * 100) : 0;
+      const elP = document.getElementById('waPendingCount');
+      if (elP) {
+        elP.textContent = pending.toLocaleString('en-US');
+        document.getElementById('waSentCount').textContent = sentInList.toLocaleString('en-US');
+        document.getElementById('waSkipCount').textContent = skipInList.toLocaleString('en-US');
+        const vipCount = contacts.filter(c => vipSet.has(c.phone)).length;
+        const regCount = Math.max(0, total - vipCount);
+        const elVip = document.getElementById('waVipCount');
+        if (elVip) elVip.textContent = vipCount.toLocaleString('en-US');
+        const elReg = document.getElementById('waRegularCount');
+        if (elReg) elReg.textContent = regCount.toLocaleString('en-US');
+        document.getElementById('waPercent').textContent = pct + '%';
+        document.getElementById('waProgressBar').style.width = pct + '%';
+      }
     }
 
     function updateQueueInfo() {
@@ -821,24 +1219,42 @@
       if (st) st.textContent = 'تم إيقاف الدفعة أو اكتمالها.';
     }
 
+    function stopBulkQueue() {
+      if (bulkTimer) { clearTimeout(bulkTimer); bulkTimer = null; }
+      bulkRemaining = 0;
+      const btn = document.getElementById('bulkBtn');
+      const st = document.getElementById('bulkStatus');
+      if (btn) btn.textContent = 'بدء الإرسال المنظّم';
+      if (st) st.textContent = 'تم إيقاف الدفعة أو اكتمالها.';
+    }
+
     function toggleBulkQueue() {
       if (bulkTimer) return stopBulkQueue();
       if (!contacts.length) return alert('ارفع ملف إكسل أولاً.');
       bulkRemaining = Number(document.getElementById('bulkLimit').value) || 50;
-      const delaySec = Math.max(3, Number(document.getElementById('bulkDelay').value) || 6);
       document.getElementById('bulkBtn').textContent = 'إيقاف الدفعة';
-      const step = () => {
-        while (queueIndex < contacts.length && sentSet.has(contacts[queueIndex].phone)) queueIndex++;
-        if (bulkRemaining <= 0 || queueIndex >= contacts.length) return stopBulkQueue();
+      const runNext = () => {
+        while (queueIndex < contacts.length && (sentSet.has(contacts[queueIndex].phone) || skippedSet.has(contacts[queueIndex].phone))) queueIndex++;
+        if (bulkRemaining <= 0 || queueIndex >= contacts.length) {
+          stopBulkQueue();
+          showToast('اكتملت الدفعة بنجاح');
+          return;
+        }
         const c = contacts[queueIndex];
         openWaFor(c.phone, c.name);
         queueIndex++;
         bulkRemaining--;
         updateQueueInfo();
-        document.getElementById('bulkStatus').textContent = `جاري التشغيل — المتبقي في الدفعة: ${bulkRemaining} (الفاصل: ${delaySec} ثوانٍ)`;
+        if (bulkRemaining <= 0) {
+          stopBulkQueue();
+          showToast('اكتملت الدفعة بنجاح');
+          return;
+        }
+        const waitMs = getRandomDelayMs();
+        document.getElementById('bulkStatus').textContent = `جاري الإرسال — المتبقي في الدفعة: ${bulkRemaining} • الرسالة التالية بعد ${(waitMs/1000).toFixed(1)} ثانية`;
+        bulkTimer = setTimeout(runNext, waitMs);
       };
-      step();
-      bulkTimer = setInterval(step, delaySec * 1000);
+      runNext();
     }
 
     function exportBulkJSON() {
@@ -856,8 +1272,17 @@
 
     function getFilteredContacts() {
       const q = document.getElementById('searchBox').value.trim().toLowerCase();
-      if (!q) return contacts;
-      return contacts.filter(c => c.phone.includes(q) || (c.name && c.name.toLowerCase().includes(q)));
+      return contacts.filter(c => {
+        const matchQ = !q || c.phone.includes(q) || (c.name && c.name.toLowerCase().includes(q));
+        if (!matchQ) return false;
+        const isVip = vipSet.has(c.phone);
+        if (tierFilter === 'vip' && !isVip) return false;
+        if (tierFilter === 'regular' && isVip) return false;
+        if (statusFilter === 'sent') return sentSet.has(c.phone);
+        if (statusFilter === 'skipped') return skippedSet.has(c.phone) && !sentSet.has(c.phone);
+        if (statusFilter === 'pending') return !sentSet.has(c.phone) && !skippedSet.has(c.phone);
+        return true;
+      });
     }
 
     function changePageSize() {
@@ -872,21 +1297,35 @@
       document.getElementById('pageMeta').textContent = `صفحة ${currentPage} / ${totalPages}`;
       const tbody = document.getElementById('contactsBody');
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">لا توجد بيانات مطابقة.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد بيانات مطابقة.</td></tr>';
         return;
       }
       const start = (currentPage - 1) * pageSize;
       const slice = list.slice(start, start + pageSize);
       tbody.innerHTML = slice.map((c, idx) => {
         const isSent = sentSet.has(c.phone);
+        const isSkip = skippedSet.has(c.phone);
+        const isVip = vipSet.has(c.phone);
         const safeName = (c.name || '').replace(/'/g, "\'");
+        const tierBadge = isVip
+          ? '<span class="badge b-vip">⭐ VIP</span>'
+          : '<span class="badge b-regular">عادي</span>';
+        const statusBadge = isSent
+          ? '<span class="badge b-sent">تم فتح واتساب</span>'
+          : (isSkip ? '<span class="badge b-skip">متخطى</span>' : '<span class="badge b-ok">جاهز</span>');
         return `
           <tr>
             <td>${start + idx + 1}</td>
             <td>${c.name || '-'}</td>
             <td dir="ltr" style="text-align:right;">+${c.phone}</td>
-            <td>${isSent ? '<span class="badge b-sent">تم فتح واتساب</span>' : '<span class="badge b-ok">جاهز</span>'}</td>
-            <td><button class="wa-link" onclick="openWaFor('${c.phone}', '${safeName}')">إرسال واتساب</button></td>
+            <td><span class="source-tag">${c.source || '-'}</span></td>
+            <td>${tierBadge}</td>
+            <td>${statusBadge}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="wa-link" onclick="openWaFor('${c.phone}', '${safeName}')">إرسال</button>
+              <button class="vip-toggle-btn ${isVip ? 'is-vip' : ''}" onclick="toggleVipPhone('${c.phone}')">${isVip ? 'تحويل لعادي' : '⭐ ترقية VIP'}</button>
+              <button class="ghost" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleSkipPhone('${c.phone}')">${isSkip ? 'إلغاء التخطي' : 'تخطي'}</button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -999,6 +1438,16 @@
         (document.getElementById('bNotes').value.trim() ? `\nملاحظات: ${document.getElementById('bNotes').value.trim()}` : '')
       );
       window.open(`https://wa.me/${target}?text=${text}`, '_blank');
+    }
+
+
+    function showToast(msg) {
+      const t = document.getElementById('toast3d');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     updatePreview();
