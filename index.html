@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM | نظام إدارة العروض وحملات حجوزات الفنادق</title>
+  <title>HOTERA_SYSTEM v2 | رفع إكسل والتواصل عبر واتساب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- مكتبة SheetJS لقراءة ملفات Excel (.xlsx / .xls / .csv) مباشرة داخل المتصفح -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-deep: #050914;
       --bg-navy: #0a1328;
-      --card: rgba(13, 24, 48, 0.72);
-      --card-solid: #0d1830;
+      --card: rgba(13, 24, 48, 0.76);
       --gold: #d4af37;
       --gold-light: #f1d37a;
-      --gold-soft: rgba(212, 175, 55, 0.22);
+      --gold-soft: rgba(212, 175, 55, 0.24);
       --text: #f5f7fc;
       --muted: #9cb0d0;
       --ok: #22c55e;
@@ -23,10 +24,7 @@
       --danger: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
 
     body {
       margin: 0;
@@ -39,10 +37,7 @@
       padding: 20px;
     }
 
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1240px; margin: 0 auto; }
 
     .glass {
       background: var(--card);
@@ -63,66 +58,27 @@
       margin-bottom: 18px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 14px; }
     .logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 48px; height: 48px; border-radius: 14px;
       background: linear-gradient(135deg, var(--gold-light), #9c7615);
-      color: #071022;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.35rem;
+      color: #071022; display: grid; place-items: center;
+      font-weight: 800; font-size: 1.35rem;
       box-shadow: 0 6px 20px rgba(212, 175, 55, 0.32);
     }
+    .brand h1 { margin: 0; font-size: 1.35rem; color: var(--gold-light); }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      color: var(--gold-light);
-      letter-spacing: 0.4px;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab-btn {
-      background: rgba(7, 13, 27, 0.65);
-      color: var(--muted);
+      background: rgba(7, 13, 27, 0.65); color: var(--muted);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 9px 16px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: 0.2s ease;
+      padding: 9px 16px; border-radius: 12px; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: 0.2s;
     }
-
-    .tab-btn:hover {
-      border-color: var(--gold-soft);
-      color: var(--text);
-    }
-
     .tab-btn.active {
       background: linear-gradient(135deg, var(--gold), #a67c14);
-      color: #060d1c;
-      border-color: transparent;
-      font-weight: 800;
+      color: #060d1c; border-color: transparent; font-weight: 800;
     }
 
     .stats {
@@ -131,104 +87,32 @@
       gap: 14px;
       margin-bottom: 18px;
     }
+    .stat-card { padding: 18px 20px; }
+    .stat-label { color: var(--muted); font-size: 0.86rem; }
+    .stat-value { font-size: 1.7rem; font-weight: 800; color: var(--gold-light); margin-top: 4px; }
+    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-    .stat-card {
-      padding: 18px 20px;
-      position: relative;
-      overflow: hidden;
-    }
+    .section { display: none; }
+    .section.active { display: block; }
 
-    .stat-card::after {
-      content: "";
-      position: absolute;
-      inset-inline-end: -20px;
-      bottom: -20px;
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.16), transparent 70%);
-    }
+    .grid-2 { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .stat-label {
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    .stat-value {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--gold-light);
-      margin-top: 4px;
-    }
-
-    .stat-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 900px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .panel {
-      padding: 22px;
-      margin-bottom: 18px;
-    }
-
+    .panel { padding: 22px; margin-bottom: 18px; }
     .panel h2 {
-      margin: 0 0 14px;
-      font-size: 1.12rem;
-      color: var(--gold-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      margin: 0 0 14px; font-size: 1.12rem; color: var(--gold-light);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
 
-    label {
-      display: block;
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin: 10px 0 6px;
-    }
-
+    label { display: block; font-size: 0.86rem; color: var(--muted); margin: 10px 0 6px; }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
+      width: 100%; padding: 11px 14px; border-radius: 12px;
       border: 1px solid var(--gold-soft);
-      background: rgba(5, 9, 20, 0.78);
-      color: var(--text);
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s;
+      background: rgba(5, 9, 20, 0.82); color: var(--text);
+      font-size: 0.92rem; outline: none;
     }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--gold);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 110px;
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 110px; }
 
     .row-fields {
       display: grid;
@@ -236,165 +120,81 @@
       gap: 12px;
     }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     button.primary {
       background: linear-gradient(135deg, var(--gold-light), #a67c14);
-      color: #060d1c;
-      border: none;
-      padding: 11px 20px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: transform 0.15s ease;
+      color: #060d1c; border: none; padding: 11px 20px; border-radius: 12px;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer;
     }
-
-    button.primary:hover {
-      transform: translateY(-1px);
+    button.whatsapp {
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #fff; border: none; padding: 10px 18px; border-radius: 12px;
+      font-weight: 800; font-size: 0.9rem; cursor: pointer;
     }
-
     button.ghost {
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--gold-light);
-      border: 1px solid var(--gold-soft);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.04); color: var(--gold-light);
+      border: 1px solid var(--gold-soft); padding: 9px 15px; border-radius: 12px;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer;
     }
-
     button.danger {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .preview-box {
-      background: #071b16;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      border-radius: 16px;
-      padding: 16px;
-      white-space: pre-wrap;
-      line-height: 1.75;
-      font-size: 0.92rem;
-      color: #e9f9ef;
-      min-height: 170px;
-    }
-
-    .notice {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      font-size: 0.84rem;
-      line-height: 1.6;
+      padding: 7px 12px; border-radius: 10px; font-size: 0.82rem; cursor: pointer;
     }
 
     .dropzone {
-      border: 2px dashed var(--gold-soft);
-      border-radius: 16px;
-      padding: 22px;
-      text-align: center;
-      cursor: pointer;
-      transition: 0.2s;
-      background: rgba(5, 9, 20, 0.45);
+      border: 2px dashed var(--gold-soft); border-radius: 16px;
+      padding: 24px; text-align: center; cursor: pointer;
+      transition: 0.2s; background: rgba(5, 9, 20, 0.45);
+    }
+    .dropzone:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.06); }
+
+    .preview-box {
+      background: #071b16; border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 16px; padding: 16px; white-space: pre-wrap;
+      line-height: 1.75; font-size: 0.92rem; color: #e9f9ef; min-height: 150px;
     }
 
-    .dropzone:hover {
-      border-color: var(--gold);
-      background: rgba(212, 175, 55, 0.06);
+    .notice {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a; font-size: 0.84rem; line-height: 1.6;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
+    .queue-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 16px; border-radius: 14px;
+      background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.3);
+      margin-top: 12px;
     }
 
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td {
-      padding: 11px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      text-align: right;
-      font-size: 0.88rem;
+      padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: right; font-size: 0.88rem;
     }
+    th { color: var(--gold-light); font-weight: 700; background: rgba(255, 255, 255, 0.02); }
 
-    th {
-      color: var(--gold-light);
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .b-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .b-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .b-busy { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-
-    .batch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .batch-card {
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(5, 9, 20, 0.65);
-      border: 1px solid var(--gold-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .b-sent { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
 
     .wa-link {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 9px;
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.82rem;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      display: inline-block; padding: 6px 12px; border-radius: 9px;
+      background: rgba(34, 197, 94, 0.18); color: #86efac;
+      text-decoration: none; font-weight: 700; font-size: 0.82rem;
+      border: 1px solid rgba(34, 197, 94, 0.35); cursor: pointer;
     }
 
-    .footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      margin-top: 20px;
-      padding: 12px;
+    .pill-info {
+      font-size: 0.78rem; color: var(--muted);
+      background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 999px;
     }
-
     .hidden-input { display: none; }
     .table-wrap { overflow-x: auto; }
-    .pill-info {
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: rgba(255,255,255,0.05);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
+    .footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 20px; padding: 12px; }
   </style>
 </head>
 <body>
@@ -404,93 +204,103 @@
         <div class="logo">H</div>
         <div>
           <h1>HOTERA_SYSTEM</h1>
-          <p>نظام إدارة عروض وحجوزات الفنادق وحملات واتساب — معالجة محلية 100%</p>
+          <p>رفع ملفات Excel (.xlsx / .csv) والتواصل المباشر مع العملاء عبر واتساب</p>
         </div>
       </div>
       <nav class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('campaign', this)">حملات واتساب والأرقام</button>
+        <button class="tab-btn active" onclick="switchTab('excel', this)">رفع إكسل وإرسال واتساب</button>
         <button class="tab-btn" onclick="switchTab('rooms', this)">إدارة الغرف والحجوزات</button>
         <button class="tab-btn" onclick="switchTab('booking', this)">صفحة الحجز للعملاء</button>
       </nav>
     </header>
 
-    <!-- إحصائيات عامة -->
     <section class="stats">
       <div class="glass stat-card">
-        <div class="stat-label">إجمالي الأرقام بعد التنظيف</div>
+        <div class="stat-label">إجمالي الأرقام النظيفة</div>
         <div class="stat-value" id="stClean">0</div>
-        <div class="stat-sub">جاهزة للتقسيم والتصدير</div>
+        <div class="stat-sub">مستخرجة من ملف الإكسل</div>
       </div>
       <div class="glass stat-card">
-        <div class="stat-label">مكررات / أرقام غير صالحة أُزيلت</div>
+        <div class="stat-label">مكررات / غير صالحة أُزيلت</div>
         <div class="stat-value" id="stRemoved">0</div>
-        <div class="stat-sub">تنظيف تلقائي بصيغة دولية</div>
+        <div class="stat-sub">تنظيف وتوحيد تلقائي</div>
       </div>
       <div class="glass stat-card">
-        <div class="stat-label">عدد الدفعات الجاهزة</div>
-        <div class="stat-value" id="stBatches">0</div>
-        <div class="stat-sub">مناسبة للإرسال عبر API رسمي</div>
+        <div class="stat-label">تم فتح محادثتهم</div>
+        <div class="stat-value" id="stSent">0</div>
+        <div class="stat-sub">محفوظ في المتصفح</div>
       </div>
       <div class="glass stat-card">
-        <div class="stat-label">إجمالي الحجوزات المسجلة</div>
+        <div class="stat-label">إجمالي الإيرادات المسجلة</div>
         <div class="stat-value" id="stRevenue">0 ر.س</div>
         <div class="stat-sub" id="stRoomsMeta">0 غرفة مسجلة</div>
       </div>
     </section>
 
-    <!-- التبويب 1: حملات واتساب والأرقام -->
-    <section id="tab-campaign" class="section active">
+    <!-- التبويب 1: رفع إكسل وإرسال واتساب -->
+    <section id="tab-excel" class="section active">
       <div class="grid-2">
         <div class="glass panel">
           <h2>
-            <span>1. رفع وتنظيف قاعدة الأرقام (CSV / TXT)</span>
-            <span class="pill-info">يعمل بدون رفع لخادم خارجي</span>
+            <span>1. رفع ملف الإكسل (.xlsx / .xls / .csv)</span>
+            <span class="pill-info">معالجة محلية داخل متصفحك</span>
           </h2>
-          <div class="dropzone" onclick="document.getElementById('fileInput').click()">
-            <div style="font-size:1.1rem; font-weight:700; color:var(--gold-light); margin-bottom:4px;">اضغط لاختيار ملف الأرقام (CSV أو TXT)</div>
-            <div style="font-size:0.84rem; color:var(--muted);">يدعم الملفات الضخمة (حتى 130,000+ رقم) محلياً داخل متصفحك — احفظ الإكسل بصيغة CSV UTF-8</div>
-            <input id="fileInput" class="hidden-input" type="file" accept=".csv,.txt" />
+          <div class="dropzone" onclick="document.getElementById('excelInput').click()">
+            <div style="font-size:1.12rem; font-weight:700; color:var(--gold-light); margin-bottom:6px;">اضغط هنا لاختيار ملف الإكسل</div>
+            <div style="font-size:0.84rem; color:var(--muted);">يدعم ملفات .xlsx و .xls و .csv مباشرة — يتم قراءة الأعمدة تلقائياً دون رفع الأرقام لأي خادم</div>
+            <input id="excelInput" class="hidden-input" type="file" accept=".xlsx,.xls,.csv,.txt" />
           </div>
 
-          <label>أو الصق الأرقام يدوياً (رقم في كل سطر)</label>
-          <textarea id="manualPhones" placeholder="0501234567&#10;966551234567&#10;+966541234567"></textarea>
-
-          <div class="row-fields">
-            <div>
-              <label>كود الدولة الافتراضي</label>
-              <input id="countryCode" value="966" />
+          <div id="columnMapper" style="display:none; margin-top:14px;">
+            <div class="row-fields">
+              <div>
+                <label>اختر عمود رقم الجوال</label>
+                <select id="phoneCol"></select>
+              </div>
+              <div>
+                <label>اختر عمود اسم العميل (اختياري)</label>
+                <select id="nameCol"></select>
+              </div>
+              <div>
+                <label>كود الدولة الافتراضي</label>
+                <input id="countryCode" value="966" />
+              </div>
             </div>
-            <div>
-              <label>حجم الدفعة عند التقسيم</label>
-              <select id="batchSize">
-                <option value="1000">1,000 رقم / دفعة</option>
-                <option value="2500">2,500 رقم / دفعة</option>
-                <option value="5000" selected>5,000 رقم / دفعة</option>
-                <option value="10000">10,000 رقم / دفعة</option>
-              </select>
+            <div class="btn-row">
+              <button class="primary" onclick="extractFromWorkbook()">استخراج وتنظيف الأرقام الآن</button>
+              <button class="ghost" onclick="downloadCleanCSV()">تصدير القائمة النظيفة (CSV)</button>
+              <button class="ghost" onclick="resetAllContacts()">تفريغ القائمة</button>
             </div>
           </div>
 
-          <div class="btn-row">
-            <button class="primary" onclick="processManualPhones()">تنظيف وتوحيد الأرقام</button>
-            <button class="ghost" onclick="downloadAllCleanCSV()">تحميل كامل القائمة النظيفة (CSV)</button>
-            <button class="ghost" onclick="clearPhones()">تفريغ القائمة</button>
+          <div id="queueBox" class="queue-bar" style="display:none;">
+            <div>
+              <div style="font-weight:800; color:#86efac;">التواصل المتسلسل عبر واتساب</div>
+              <div style="font-size:0.84rem; color:var(--muted);" id="queueInfo">العميل التالي: -</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="whatsapp" onclick="openNextWhatsApp()">إرسال واتساب للعميل التالي</button>
+              <button class="ghost" onclick="skipNext()">تخطي</button>
+            </div>
           </div>
+
           <div class="notice">
-            <strong>تنبيه مهم:</strong> لأمان رقمك، لا ترسل 130,000 رسالة دفعة واحدة من واتساب العادي. قسّم الملف هنا إلى دفعات CSV نظيفة وارفعها عبر <strong>WhatsApp Business API</strong> الرسمي باستخدام قوالب رسائل معتمدة.
+            <strong>مهم جداً لقاعدة 130,000 رقم:</strong> المتصفح لا يرسل رسائل واتساب آلياً في الخلفية بدون موافقة لأن واتساب يمنع ذلك ويحظر الرقم. يمكنك هنا:
+            (1) الإرسال اليدوي السريع للعملاء بالترتيب عبر زر <strong>إرسال واتساب للعميل التالي</strong>، أو
+            (2) تحميل ملف <strong>CSV</strong> المنظّف ورفعه لحملة رسمية عبر <strong>WhatsApp Business API</strong>.
           </div>
         </div>
 
         <div class="glass panel">
-          <h2><span>2. صياغة رسالة العرض ومعاينتها</span></h2>
-          <label>اسم المنشأة / العلامة</label>
+          <h2><span>2. رسالة العرض ومعاينتها</span></h2>
+          <label>اسم الفندق / النظام</label>
           <input id="offerBrand" value="HOTERA_SYSTEM" oninput="updatePreview()" />
 
-          <label>رابط موقع الحجز (GitHub Pages أو رابطك الخاص)</label>
+          <label>رابط موقع الحجز</label>
           <input id="offerUrl" value="https://username.github.io/hotera-system/" oninput="updatePreview()" />
 
-          <label>نص الرسالة الترويجية</label>
-          <textarea id="offerTemplate" oninput="updatePreview()">عزيزي العميل،
+          <label>نص الرسالة (يمكنك استخدام {name} و {brand} و {url})</label>
+          <textarea id="offerTemplate" oninput="updatePreview()">عزيزي {name}،
 تتوفر لدينا حالياً عروض حجوزات فندقية مميزة في مكة المكرمة ضمن {brand} بأسعار تنافسية ومباشرة.
 
 للاطلاع على الغرف المتاحة وتأكيد الحجز:
@@ -498,66 +308,49 @@
 
 لإيقاف الرسائل الترويجية، أرسل: إيقاف</textarea>
 
-          <label>معاينة الرسالة النهائية</label>
+          <label>معاينة الرسالة</label>
           <div class="preview-box" id="messagePreview"></div>
-          <div class="btn-row">
-            <button class="ghost" onclick="copyTemplate()">نسخ نص الرسالة</button>
-          </div>
         </div>
       </div>
 
       <div class="glass panel">
         <h2>
-          <span>3. الدفعات الجاهزة للتصدير (CSV)</span>
-          <span class="pill-info" id="batchMeta">لم يتم تحميل أرقام بعد</span>
-        </h2>
-        <div id="batchesContainer" class="batch-grid"></div>
-      </div>
-
-      <div class="glass panel">
-        <h2>
-          <span>4. معاينة سريعة لأول 50 رقماً مع روابط واتساب مباشرة</span>
-          <span class="pill-info">للاختبار والتجربة قبل الإرسال</span>
+          <span>3. قائمة العملاء جاهزة للتواصل (عرض 100 عميل لكل صفحة)</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input id="searchBox" placeholder="بحث بالاسم أو الرقم..." style="width:200px; padding:7px 12px;" oninput="renderContactsTable(1)" />
+            <button class="ghost" onclick="changePage(-1)">السابق</button>
+            <span class="pill-info" id="pageMeta">صفحة 1 / 1</span>
+            <button class="ghost" onclick="changePage(1)">التالي</button>
+          </div>
         </h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>#</th>
-                <th>الرقم الدولي</th>
+                <th>الاسم</th>
+                <th>رقم الواتساب</th>
                 <th>الحالة</th>
-                <th>تجربة الإرسال</th>
+                <th>تواصل</th>
               </tr>
             </thead>
-            <tbody id="phonesPreviewBody">
-              <tr><td colspan="4" style="text-align:center; color:var(--muted);">قم برفع ملف CSV أو لصق الأرقام لعرض المعاينة.</td></tr>
+            <tbody id="contactsBody">
+              <tr><td colspan="5" style="text-align:center; color:var(--muted);">ارفع ملف إكسل من الأعلى لعرض العملاء هنا.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- التبويب 2: إدارة الغرف والحجوزات -->
+    <!-- التبويب 2: إدارة الغرف -->
     <section id="tab-rooms" class="section">
       <div class="glass panel">
         <h2><span>إضافة / تحديث غرفة أو حجز</span></h2>
         <form id="roomForm" class="row-fields">
-          <div>
-            <label>رقم الغرفة</label>
-            <input id="rNo" placeholder="101" required />
-          </div>
-          <div>
-            <label>اسم النزيل / الوصف</label>
-            <input id="rGuest" placeholder="أحمد السالم" required />
-          </div>
-          <div>
-            <label>جوال النزيل</label>
-            <input id="rPhone" placeholder="966501234567" />
-          </div>
-          <div>
-            <label>السعر (ر.س)</label>
-            <input id="rPrice" type="number" min="0" placeholder="450" required />
-          </div>
+          <div><label>رقم الغرفة</label><input id="rNo" placeholder="101" required /></div>
+          <div><label>اسم النزيل</label><input id="rGuest" placeholder="أحمد السالم" required /></div>
+          <div><label>جوال النزيل</label><input id="rPhone" placeholder="966501234567" /></div>
+          <div><label>السعر (ر.س)</label><input id="rPrice" type="number" min="0" placeholder="450" required /></div>
           <div>
             <label>الحالة</label>
             <select id="rStatus">
@@ -574,52 +367,30 @@
 
       <div class="glass panel">
         <h2>
-          <span>سجل الغرف والحجوزات</span>
+          <span>سجل الغرف</span>
           <div style="display:flex; gap:8px;">
-            <button class="ghost" onclick="exportRoomsJSON()">تصدير نسخة JSON</button>
+            <button class="ghost" onclick="exportRoomsJSON()">نسخة JSON</button>
             <button class="ghost" onclick="window.print()">طباعة / PDF</button>
           </div>
         </h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>الغرفة</th>
-                <th>النزيل</th>
-                <th>الجوال</th>
-                <th>الحالة</th>
-                <th>السعر</th>
-                <th>إجراءات</th>
-              </tr>
-            </thead>
+            <thead><tr><th>الغرفة</th><th>النزيل</th><th>الجوال</th><th>الحالة</th><th>السعر</th><th>إجراءات</th></tr></thead>
             <tbody id="roomsBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- التبويب 3: نموذج حجز للعملاء -->
+    <!-- التبويب 3: نموذج الحجز للعملاء -->
     <section id="tab-booking" class="section">
       <div class="glass panel" style="max-width:720px; margin:0 auto;">
         <h2><span>نموذج طلب حجز فندقي مباشر للعملاء</span></h2>
-        <p style="color:var(--muted); font-size:0.9rem; margin-top:-6px;">يمكنك مشاركة رابط هذه الصفحة مع عملائك لإرسال طلب الحجز مباشرة إلى رقم الواتساب الخاص بك.</p>
         <div class="row-fields">
-          <div>
-            <label>رقم واتساب استقبال الحجوزات</label>
-            <input id="hotelWa" placeholder="9665XXXXXXXX" value="966500000000" />
-          </div>
-          <div>
-            <label>اسم العميل</label>
-            <input id="bName" placeholder="الاسم الكامل" />
-          </div>
-          <div>
-            <label>تاريخ الدخول</label>
-            <input id="bIn" type="date" />
-          </div>
-          <div>
-            <label>تاريخ المغادرة</label>
-            <input id="bOut" type="date" />
-          </div>
+          <div><label>رقم واتساب استقبال الحجوزات</label><input id="hotelWa" value="966500000000" /></div>
+          <div><label>اسم العميل</label><input id="bName" placeholder="الاسم الكامل" /></div>
+          <div><label>تاريخ الدخول</label><input id="bIn" type="date" /></div>
+          <div><label>تاريخ المغادرة</label><input id="bOut" type="date" /></div>
           <div>
             <label>نوع الغرفة</label>
             <select id="bType">
@@ -629,26 +400,20 @@
               <option value="جناح عائلي">جناح عائلي</option>
             </select>
           </div>
-          <div>
-            <label>عدد الغرف</label>
-            <input id="bCount" type="number" min="1" value="1" />
-          </div>
+          <div><label>عدد الغرف</label><input id="bCount" type="number" min="1" value="1" /></div>
         </div>
         <label>ملاحظات إضافية</label>
         <textarea id="bNotes" placeholder="قرب الحرم، إطلالة، سرير إضافي..."></textarea>
         <div class="btn-row">
-          <button class="primary" onclick="sendBookingRequest()">إرسال طلب الحجز عبر واتساب</button>
+          <button class="whatsapp" onclick="sendBookingRequest()">إرسال طلب الحجز عبر واتساب</button>
         </div>
       </div>
     </section>
 
-    <div class="footer">
-      HOTERA_SYSTEM • واجهة فاخرة مستقلة بدون اشتراك شهري • جاهزة للنشر المباشر على GitHub Pages
-    </div>
+    <div class="footer">HOTERA_SYSTEM v2 • يعمل محلياً بالكامل • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
-    // ---------- التبديل بين التبويبات ----------
     function switchTab(name, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -656,191 +421,219 @@
       btn.classList.add('active');
     }
 
-    // ---------- إدارة الأرقام والحملات ----------
-    let cleanNumbers = [];
+    // ---------- قراءة ملفات Excel (.xlsx / .xls / .csv) ----------
+    let rawRows = [];
+    let headers = [];
+    let contacts = [];
     let removedCount = 0;
+    let sentSet = new Set(JSON.parse(localStorage.getItem('hotera_sent_phones_v2') || '[]'));
+    let currentPage = 1;
+    const PAGE_SIZE = 100;
+    let queueIndex = 0;
 
     function normalizePhone(raw, defaultCC) {
-      let digits = String(raw || '').replace(/\D/g, '');
-      if (!digits) return null;
-      if (digits.startsWith('00')) digits = digits.slice(2);
-      if (digits.startsWith('0') && digits.length === 10) {
-        digits = defaultCC + digits.slice(1);
-      } else if (digits.length === 9 && digits.startsWith('5')) {
-        digits = defaultCC + digits;
-      }
-      if (digits.length < 10 || digits.length > 15) return null;
-      return digits;
+      let d = String(raw || '').replace(/\D/g, '');
+      if (!d) return null;
+      if (d.startsWith('00')) d = d.slice(2);
+      if (d.startsWith('0') && d.length === 10) d = defaultCC + d.slice(1);
+      else if (d.length === 9 && d.startsWith('5')) d = defaultCC + d;
+      if (d.length < 10 || d.length > 15) return null;
+      return d;
     }
 
-    function getComposedMessage() {
+    function composeMessage(name) {
       const brand = document.getElementById('offerBrand').value.trim() || 'HOTERA_SYSTEM';
       const url = document.getElementById('offerUrl').value.trim();
       const tpl = document.getElementById('offerTemplate').value;
-      return tpl.replaceAll('{brand}', brand).replaceAll('{url}', url);
+      return tpl
+        .replaceAll('{name}', name || 'العميل')
+        .replaceAll('{brand}', brand)
+        .replaceAll('{url}', url);
     }
 
     function updatePreview() {
-      document.getElementById('messagePreview').textContent = getComposedMessage();
-      renderPhonePreview();
+      document.getElementById('messagePreview').textContent = composeMessage('العميل');
     }
 
-    function copyTemplate() {
-      navigator.clipboard.writeText(getComposedMessage()).then(() => {
-        alert('تم نسخ نص الرسالة بنجاح.');
-      });
-    }
-
-    function ingestRawTokens(tokens) {
-      const cc = document.getElementById('countryCode').value.replace(/\D/g, '') || '966';
-      const seen = new Set();
-      let removed = 0;
-      const out = [];
-
-      for (let i = 0; i < tokens.length; i++) {
-        const cleaned = normalizePhone(tokens[i], cc);
-        if (!cleaned || seen.has(cleaned)) {
-          if (tokens[i].trim() !== '') removed++;
-          continue;
-        }
-        seen.add(cleaned);
-        out.push(cleaned);
-      }
-
-      cleanNumbers = out;
-      removedCount = removed;
-      renderCampaignStats();
-      renderBatches();
-      renderPhonePreview();
-    }
-
-    function processManualPhones() {
-      const text = document.getElementById('manualPhones').value;
-      const tokens = text.split(/[\r\n,;\t]+/);
-      ingestRawTokens(tokens);
-    }
-
-    document.getElementById('fileInput').addEventListener('change', (e) => {
+    document.getElementById('excelInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const content = ev.target.result || '';
-        const tokens = content.split(/[\r\n,;\t]+/);
-        ingestRawTokens(tokens);
+        try {
+          const data = new Uint8Array(ev.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          rawRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+          if (!rawRows.length) return alert('الملف فارغ.');
+
+          headers = rawRows[0].map((h, i) => String(h || '').trim() || `عمود ${i + 1}`);
+          const phoneSel = document.getElementById('phoneCol');
+          const nameSel = document.getElementById('nameCol');
+          phoneSel.innerHTML = headers.map((h, i) => `<option value="${i}">${h}</option>`).join('');
+          nameSel.innerHTML = `<option value="-1">-- بدون اسم --</option>` + headers.map((h, i) => `<option value="${i}">${h}</option>`).join('');
+
+          // تخمين ذكي لعمود الجوال والاسم
+          const pIdx = headers.findIndex(h => /جوال|هاتف|رقم|تلفون|phone|mobile|tel|whatsapp/i.test(h));
+          const nIdx = headers.findIndex(h => /اسم|العميل|name|guest|client/i.test(h));
+          if (pIdx >= 0) phoneSel.value = pIdx;
+          if (nIdx >= 0) nameSel.value = nIdx;
+
+          document.getElementById('columnMapper').style.display = 'block';
+          extractFromWorkbook();
+        } catch (err) {
+          alert('تعذرت قراءة الملف. تأكد أنه بصيغة .xlsx أو .xls أو .csv.');
+        }
       };
-      reader.readAsText(file, 'utf-8');
+      reader.readAsArrayBuffer(file);
     });
 
-    function clearPhones() {
-      cleanNumbers = [];
-      removedCount = 0;
-      document.getElementById('manualPhones').value = '';
-      document.getElementById('fileInput').value = '';
-      renderCampaignStats();
-      renderBatches();
-      renderPhonePreview();
+    function extractFromWorkbook() {
+      const pCol = Number(document.getElementById('phoneCol').value);
+      const nCol = Number(document.getElementById('nameCol').value);
+      const cc = document.getElementById('countryCode').value.replace(/\D/g, '') || '966';
+
+      const seen = new Set();
+      let removed = 0;
+      const list = [];
+
+      // البدء من الصف 1 لتجاوز العناوين
+      for (let i = 1; i < rawRows.length; i++) {
+        const row = rawRows[i];
+        const rawPhone = row[pCol];
+        const phone = normalizePhone(rawPhone, cc);
+        if (!phone || seen.has(phone)) {
+          if (String(rawPhone || '').trim() !== '') removed++;
+          continue;
+        }
+        seen.add(phone);
+        const name = nCol >= 0 ? String(row[nCol] || '').trim() : '';
+        list.push({ phone, name });
+      }
+
+      contacts = list;
+      removedCount = removed;
+      queueIndex = contacts.findIndex(c => !sentSet.has(c.phone));
+      if (queueIndex < 0) queueIndex = 0;
+
+      document.getElementById('queueBox').style.display = contacts.length ? 'flex' : 'none';
+      updateStats();
+      updateQueueInfo();
+      renderContactsTable(1);
     }
 
-    function renderCampaignStats() {
-      const size = Number(document.getElementById('batchSize').value) || 5000;
-      const batches = cleanNumbers.length ? Math.ceil(cleanNumbers.length / size) : 0;
-      document.getElementById('stClean').textContent = cleanNumbers.length.toLocaleString('en-US');
+    function updateStats() {
+      document.getElementById('stClean').textContent = contacts.length.toLocaleString('en-US');
       document.getElementById('stRemoved').textContent = removedCount.toLocaleString('en-US');
-      document.getElementById('stBatches').textContent = batches.toLocaleString('en-US');
-      document.getElementById('batchMeta').textContent = cleanNumbers.length
-        ? `${cleanNumbers.length.toLocaleString('en-US')} رقم موزّعة على ${batches} دفعة`
-        : 'لم يتم تحميل أرقام بعد';
+      document.getElementById('stSent').textContent = sentSet.size.toLocaleString('en-US');
     }
 
-    document.getElementById('batchSize').addEventListener('change', () => {
-      renderCampaignStats();
-      renderBatches();
-    });
+    function updateQueueInfo() {
+      const info = document.getElementById('queueInfo');
+      if (!contacts.length) { info.textContent = 'العميل التالي: -'; return; }
+      const c = contacts[queueIndex];
+      if (!c) { info.textContent = 'تم الوصول لنهاية القائمة!'; return; }
+      info.textContent = `العميل (${queueIndex + 1} / ${contacts.length}): ${c.name || 'العميل'} — +${c.phone}`;
+    }
 
-    function downloadCSV(rows, filename) {
-      const msg = getComposedMessage().replace(/"/g, '""');
-      let csv = '\uFEFFphone,message\n';
-      for (let i = 0; i < rows.length; i++) {
-        csv += `${rows[i]},"${msg}"\n`;
+    function markSent(phone) {
+      sentSet.add(phone);
+      localStorage.setItem('hotera_sent_phones_v2', JSON.stringify([...sentSet]));
+      updateStats();
+    }
+
+    function openWaFor(phone, name) {
+      markSent(phone);
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(composeMessage(name))}`;
+      window.open(url, '_blank');
+      renderContactsTable(currentPage);
+    }
+
+    function openNextWhatsApp() {
+      if (!contacts.length || !contacts[queueIndex]) return alert('انتهت القائمة.');
+      const c = contacts[queueIndex];
+      openWaFor(c.phone, c.name);
+      queueIndex++;
+      while (queueIndex < contacts.length && sentSet.has(contacts[queueIndex].phone)) queueIndex++;
+      updateQueueInfo();
+    }
+
+    function skipNext() {
+      if (!contacts.length) return;
+      queueIndex = Math.min(queueIndex + 1, contacts.length - 1);
+      updateQueueInfo();
+    }
+
+    function getFilteredContacts() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      if (!q) return contacts;
+      return contacts.filter(c => c.phone.includes(q) || (c.name && c.name.toLowerCase().includes(q)));
+    }
+
+    function renderContactsTable(page) {
+      const list = getFilteredContacts();
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, page), totalPages);
+      document.getElementById('pageMeta').textContent = `صفحة ${currentPage} / ${totalPages}`;
+
+      const tbody = document.getElementById('contactsBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">لا توجد بيانات مطابقة.</td></tr>';
+        return;
+      }
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const slice = list.slice(start, start + PAGE_SIZE);
+      tbody.innerHTML = slice.map((c, idx) => {
+        const isSent = sentSet.has(c.phone);
+        const safeName = (c.name || '').replace(/'/g, "\'");
+        return `
+          <tr>
+            <td>${start + idx + 1}</td>
+            <td>${c.name || '-'}</td>
+            <td dir="ltr" style="text-align:right;">+${c.phone}</td>
+            <td>${isSent ? '<span class="badge b-sent">تم فتح واتساب</span>' : '<span class="badge b-ok">جاهز</span>'}</td>
+            <td><button class="wa-link" onclick="openWaFor('${c.phone}', '${safeName}')">إرسال واتساب</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function changePage(delta) { renderContactsTable(currentPage + delta); }
+
+    function downloadCleanCSV() {
+      if (!contacts.length) return alert('لا توجد أرقام لتصديرها.');
+      let csv = '\uFEFFname,phone,message\n';
+      for (let i = 0; i < contacts.length; i++) {
+        const c = contacts[i];
+        const msg = composeMessage(c.name).replace(/"/g, '""');
+        const nm = (c.name || '').replace(/"/g, '""');
+        csv += `"${nm}",${c.phone},"${msg}"\n`;
       }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
+      a.href = URL.createObjectURL(blob);
+      a.download = `hotera_whatsapp_${contacts.length}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
     }
 
-    function downloadAllCleanCSV() {
-      if (!cleanNumbers.length) return alert('لا توجد أرقام لتصديرها.');
-      downloadCSV(cleanNumbers, `hotera_all_${cleanNumbers.length}.csv`);
+    function resetAllContacts() {
+      contacts = []; rawRows = []; removedCount = 0;
+      document.getElementById('excelInput').value = '';
+      document.getElementById('columnMapper').style.display = 'none';
+      document.getElementById('queueBox').style.display = 'none';
+      updateStats();
+      renderContactsTable(1);
     }
 
-    function downloadBatch(idx) {
-      const size = Number(document.getElementById('batchSize').value) || 5000;
-      const start = idx * size;
-      const slice = cleanNumbers.slice(start, start + size);
-      downloadCSV(slice, `hotera_batch_${idx + 1}_${slice.length}.csv`);
-    }
-
-    function renderBatches() {
-      const box = document.getElementById('batchesContainer');
-      if (!cleanNumbers.length) {
-        box.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">ستظهر الدفعات الجاهزة للتحميل هنا بعد رفع ملف الأرقام أو لصقها.</div>';
-        return;
-      }
-      const size = Number(document.getElementById('batchSize').value) || 5000;
-      const total = Math.ceil(cleanNumbers.length / size);
-      let html = '';
-      for (let i = 0; i < total; i++) {
-        const start = i * size;
-        const end = Math.min(start + size, cleanNumbers.length);
-        html += `
-          <div class="batch-card">
-            <div style="font-weight:700; color:var(--gold-light);">الدفعة #${i + 1}</div>
-            <div style="font-size:0.84rem; color:var(--muted);">من ${start + 1} إلى ${end} (${end - start} رقم)</div>
-            <button class="ghost" onclick="downloadBatch(${i})">تحميل CSV للدفعة</button>
-          </div>
-        `;
-      }
-      box.innerHTML = html;
-    }
-
-    function renderPhonePreview() {
-      const tbody = document.getElementById('phonesPreviewBody');
-      if (!cleanNumbers.length) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted);">قم برفع ملف CSV أو لصق الأرقام لعرض المعاينة.</td></tr>';
-        return;
-      }
-      const encodedMsg = encodeURIComponent(getComposedMessage());
-      const sample = cleanNumbers.slice(0, 50);
-      tbody.innerHTML = sample.map((phone, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td dir="ltr" style="text-align:right;">+${phone}</td>
-          <td><span class="badge b-ok">جاهز</span></td>
-          <td><a class="wa-link" target="_blank" href="https://wa.me/${phone}?text=${encodedMsg}">تجربة واتساب</a></td>
-        </tr>
-      `).join('');
-    }
-
-    // ---------- إدارة الغرف والحجوزات ----------
+    // ---------- إدارة الغرف ----------
     const ROOM_KEY = 'hotera_pro_rooms_v1';
     let rooms = JSON.parse(localStorage.getItem(ROOM_KEY) || '[]');
     if (!rooms.length) {
       rooms = [
         { id: 1, room: '101', guest: 'سعيد الحربي', phone: '966500000001', price: 480, status: 'occupied' },
-        { id: 2, room: '102', guest: 'متاحة للحجز', phone: '', price: 420, status: 'available' },
-        { id: 3, room: '103', guest: 'صيانة تكييف', phone: '', price: 0, status: 'maintenance' }
+        { id: 2, room: '102', guest: 'متاحة للحجز', phone: '', price: 420, status: 'available' }
       ];
-      saveRooms();
-    }
-
-    function saveRooms() {
       localStorage.setItem(ROOM_KEY, JSON.stringify(rooms));
-      renderRooms();
     }
 
     function badgeFor(st) {
@@ -853,28 +646,24 @@
       const r = rooms.find(x => x.id === id);
       if (!r) return;
       const msg = encodeURIComponent(`تأكيد حجز - HOTERA_SYSTEM\nالغرفة: ${r.room}\nالنزيل: ${r.guest}\nالمبلغ: ${r.price} ر.س`);
-      const target = r.phone ? `https://wa.me/${r.phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
-      window.open(target, '_blank');
+      window.open(r.phone ? `https://wa.me/${r.phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
     }
 
     function deleteRoom(id) {
       rooms = rooms.filter(x => x.id !== id);
-      saveRooms();
+      localStorage.setItem(ROOM_KEY, JSON.stringify(rooms));
+      renderRooms();
     }
 
     function exportRoomsJSON() {
-      const blob = new Blob([JSON.stringify(rooms, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(rooms, null, 2)], { type: 'application/json' }));
       a.download = 'hotera-rooms-backup.json';
       a.click();
-      URL.revokeObjectURL(url);
     }
 
     function renderRooms() {
-      const body = document.getElementById('roomsBody');
-      body.innerHTML = rooms.map(r => `
+      document.getElementById('roomsBody').innerHTML = rooms.map(r => `
         <tr>
           <td><strong>${r.room}</strong></td>
           <td>${r.guest}</td>
@@ -887,7 +676,6 @@
           </td>
         </tr>
       `).join('');
-
       const rev = rooms.reduce((s, r) => s + Number(r.price || 0), 0);
       document.getElementById('stRevenue').textContent = rev.toLocaleString('en-US') + ' ر.س';
       document.getElementById('stRoomsMeta').textContent = `${rooms.length} غرفة مسجلة`;
@@ -906,29 +694,22 @@
         status: document.getElementById('rStatus').value
       };
       if (idx >= 0) rooms[idx] = item; else rooms.push(item);
+      localStorage.setItem(ROOM_KEY, JSON.stringify(rooms));
       e.target.reset();
-      saveRooms();
+      renderRooms();
     });
 
-    // ---------- طلب حجز للعملاء ----------
     function sendBookingRequest() {
       const target = document.getElementById('hotelWa').value.replace(/\D/g, '');
-      const name = document.getElementById('bName').value.trim() || 'عميل جديد';
-      const dIn = document.getElementById('bIn').value || '-';
-      const dOut = document.getElementById('bOut').value || '-';
-      const type = document.getElementById('bType').value;
-      const count = document.getElementById('bCount').value || '1';
-      const notes = document.getElementById('bNotes').value.trim();
       const text = encodeURIComponent(
-        `طلب حجز فندقي جديد\nالاسم: ${name}\nنوع الغرفة: ${type}\nالعدد: ${count}\nالدخول: ${dIn}\nالمغادرة: ${dOut}` +
-        (notes ? `\nملاحظات: ${notes}` : '')
+        `طلب حجز فندقي جديد\nالاسم: ${document.getElementById('bName').value.trim() || 'عميل جديد'}\nنوع الغرفة: ${document.getElementById('bType').value}\nالعدد: ${document.getElementById('bCount').value || 1}\nالدخول: ${document.getElementById('bIn').value || '-'}\nالمغادرة: ${document.getElementById('bOut').value || '-'}` +
+        (document.getElementById('bNotes').value.trim() ? `\nملاحظات: ${document.getElementById('bNotes').value.trim()}` : '')
       );
       window.open(`https://wa.me/${target}?text=${text}`, '_blank');
     }
 
-    // تشغيل أولي
     updatePreview();
-    renderBatches();
+    updateStats();
     renderRooms();
   </script>
 </body>
