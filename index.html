@@ -657,6 +657,11 @@
             <input id="excelInput" class="hidden-input" type="file" accept=".xlsx,.xls,.csv,.txt" multiple />
           </div>
           <div id="uploadedFilesList" class="files-list"></div>
+          <div class="btn-row" id="excelSaveBar" style="display:none; margin-top:8px;">
+            <button type="button" class="primary" onclick="saveExcelFilesPermanent()">💾 حفظ الملفات المرفوعة (عدم الحذف بعد التحديث)</button>
+            <button type="button" class="ghost" onclick="clearSavedExcelFiles()">حذف الملفات المحفوظة من الجهاز</button>
+            <span class="pill-info" id="excelSaveStatus">غير محفوظة بعد التحديث</span>
+          </div>
 
           <div id="columnMapper" style="display:none; margin-top:14px;">
             <div class="row-fields">
@@ -1226,12 +1231,104 @@
       document.getElementById('messagePreview').textContent = composeMessage('العميل');
     }
 
+    const EXCEL_DB_NAME = 'hotera_excel_vault_v1';
+    const EXCEL_STORE = 'files';
+
+    function openExcelVaultDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB غير مدعوم'));
+        const req = indexedDB.open(EXCEL_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(EXCEL_STORE)) {
+            db.createObjectStore(EXCEL_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveExcelFilesPermanent() {
+      if (!uploadedFiles.length) return alert('ارفع ملف إكسل أولاً قبل الحفظ.');
+      try {
+        const db = await openExcelVaultDB();
+        const tx = db.transaction(EXCEL_STORE, 'readwrite');
+        const store = tx.objectStore(EXCEL_STORE);
+        store.clear();
+        for (const f of uploadedFiles) {
+          store.put({
+            id: f.id,
+            name: f.name,
+            headers: f.headers,
+            rows: f.rows,
+            savedAt: new Date().toISOString()
+          });
+        }
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+        localStorage.setItem('hotera_excel_mapper_v1', JSON.stringify({
+          phoneCol: document.getElementById('phoneCol')?.value || '',
+          nameCol: document.getElementById('nameCol')?.value || '-1',
+          countryCode: document.getElementById('countryCode')?.value || '966',
+          removedCount
+        }));
+        updateImportedFilesMeta();
+        const st = document.getElementById('excelSaveStatus');
+        if (st) st.textContent = `محفوظة محلياً (${uploadedFiles.length} ملف)`;
+        showToast('تم حفظ ملفات الإكسل — لن تُحذف بعد التحديث ✅');
+      } catch (err) {
+        console.error(err);
+        alert('تعذر حفظ الملفات في المتصفح: ' + err.message);
+      }
+    }
+
+    async function clearSavedExcelFiles() {
+      if (!confirm('هل تريد حذف ملفات الإكسل المحفوظة من المتصفح؟')) return;
+      try {
+        const db = await openExcelVaultDB();
+        const tx = db.transaction(EXCEL_STORE, 'readwrite');
+        tx.objectStore(EXCEL_STORE).clear();
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+        localStorage.removeItem('hotera_excel_mapper_v1');
+        resetAllContacts();
+        showToast('تم حذف الملفات المحفوظة');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function restoreSavedExcelFiles() {
+      try {
+        const db = await openExcelVaultDB();
+        const tx = db.transaction(EXCEL_STORE, 'readonly');
+        const req = tx.objectStore(EXCEL_STORE).getAll();
+        const items = await new Promise((res, rej) => { req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error); });
+        if (!items.length) return;
+        uploadedFiles = items.map(it => ({
+          id: it.id,
+          name: it.name,
+          headers: it.headers || [],
+          rows: it.rows || []
+        }));
+        renderUploadedFiles();
+        const savedMapper = JSON.parse(localStorage.getItem('hotera_excel_mapper_v1') || 'null');
+        rebuildMergedHeadersAndExtract(savedMapper);
+        const st = document.getElementById('excelSaveStatus');
+        if (st) st.textContent = `محفوظة محلياً (${uploadedFiles.length} ملف)`;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
     function renderUploadedFiles() {
       const box = document.getElementById('uploadedFilesList');
+      const bar = document.getElementById('excelSaveBar');
       if (!uploadedFiles.length) {
         box.innerHTML = '';
+        if (bar) bar.style.display = 'none';
         return;
       }
+      if (bar) bar.style.display = 'flex';
       updateImportedFilesMeta();
       box.innerHTML = uploadedFiles.map(f => `
         <div class="file-chip">
@@ -1251,7 +1348,7 @@
       rebuildMergedHeadersAndExtract();
     }
 
-    function rebuildMergedHeadersAndExtract() {
+    function rebuildMergedHeadersAndExtract(savedMapper) {
       const prevPhone = document.getElementById('phoneCol').value;
       const prevName = document.getElementById('nameCol').value;
 
@@ -1267,10 +1364,16 @@
       const pMatch = headers.find(h => /جوال|هاتف|رقم|تلفون|phone|mobile|tel|whatsapp/i.test(h));
       const nMatch = headers.find(h => /اسم|العميل|name|guest|client/i.test(h));
 
-      if (prevPhone && headers.includes(prevPhone)) phoneSel.value = prevPhone;
+      const prefPhone = (savedMapper && savedMapper.phoneCol) || prevPhone;
+      const prefName = (savedMapper && savedMapper.nameCol) || prevName;
+      if (savedMapper && savedMapper.countryCode) {
+        const ccEl = document.getElementById('countryCode');
+        if (ccEl) ccEl.value = savedMapper.countryCode;
+      }
+      if (prefPhone && headers.includes(prefPhone)) phoneSel.value = prefPhone;
       else if (pMatch) phoneSel.value = pMatch;
 
-      if (prevName && (prevName === '-1' || headers.includes(prevName))) nameSel.value = prevName;
+      if (prefName && (prefName === '-1' || headers.includes(prefName))) nameSel.value = prefName;
       else if (nMatch) nameSel.value = nMatch;
 
       document.getElementById('columnMapper').style.display = 'block';
@@ -1798,8 +1901,9 @@
       renderCrmTable();
     });
 
-    // Initialise CRM on load
+    // Initialise CRM & restore saved Excel files on load
     renderCrmTable();
+    restoreSavedExcelFiles();
 
     updatePreview();
     updateStats();
