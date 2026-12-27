@@ -2007,33 +2007,32 @@
       isRemoteUpdate = true;
       try {
         const remoteUpdated = p.updatedAt ? Date.parse(p.updatedAt) : 0;
-        const localUpdated = Number(localStorage.getItem('hotera_cloud_last_sync_ts') || '0');
-        const localHasRooms = Array.isArray(rooms) && rooms.length > 0;
-        const localHasCrm = Array.isArray(crmRecords) && crmRecords.length > 0;
+        const localUpdated = Number(_origGetItem ? _origGetItem('hotera_cloud_last_sync_ts') : localStorage.getItem('hotera_cloud_last_sync_ts') || '0');
+        const hasAnyLocalSync = localUpdated > 0;
 
-        if (Array.isArray(p.rooms) && (p.rooms.length > 0 || !localHasRooms || remoteUpdated >= localUpdated)) {
+        if (Array.isArray(p.rooms) && (!hasAnyLocalSync || remoteUpdated >= localUpdated || p.rooms.length > 0)) {
           rooms = p.rooms;
           _origSetItem(ROOM_KEY, JSON.stringify(rooms));
           renderRooms();
         }
-        if (Array.isArray(p.crmRecords) && (p.crmRecords.length > 0 || !localHasCrm || remoteUpdated >= localUpdated)) {
+        if (Array.isArray(p.crmRecords) && (!hasAnyLocalSync || remoteUpdated >= localUpdated || p.crmRecords.length > 0)) {
           crmRecords = p.crmRecords;
           _origSetItem(CRM_KEY, JSON.stringify(crmRecords));
           renderCrmTable();
         }
-        if (Array.isArray(p.importedFilesMeta) && p.importedFilesMeta.length > 0) {
+        if (Array.isArray(p.importedFilesMeta)) {
           importedFilesMeta = p.importedFilesMeta;
           _origSetItem('hotera_imported_files_meta_v1', JSON.stringify(importedFilesMeta));
         }
-        if (Array.isArray(p.sent) && (p.sent.length > 0 || sentSet.size === 0)) {
+        if (Array.isArray(p.sent)) {
           sentSet = new Set(p.sent);
           _origSetItem('hotera_sent_phones_v2', JSON.stringify([...sentSet]));
         }
-        if (Array.isArray(p.skipped) && (p.skipped.length > 0 || skippedSet.size === 0)) {
+        if (Array.isArray(p.skipped)) {
           skippedSet = new Set(p.skipped);
           _origSetItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet]));
         }
-        if (Array.isArray(p.vip) && (p.vip.length > 0 || vipSet.size === 0)) {
+        if (Array.isArray(p.vip)) {
           vipSet = new Set(p.vip);
           _origSetItem('hotera_vip_phones_v1', JSON.stringify([...vipSet]));
         }
@@ -2103,16 +2102,40 @@
         if (!firebase.apps.length) firebase.initializeApp(cfg);
         fbDb = firebase.firestore();
         if (fbUnsub) { fbUnsub(); fbUnsub = null; }
-        fbDocRef = fbDb.collection('hotera_system').doc(docId || 'main_data');
+        const targetDocId = (docId || 'main_data').trim();
+        fbDocRef = fbDb.collection('hotera_system').doc(targetDocId);
 
-        setCloudBadge('syncing', '☁️ جاري الاتصال...');
-        fbUnsub = fbDocRef.onSnapshot((snap) => {
-          if (snap.exists && !snap.metadata.hasPendingWrites) {
+        setCloudBadge('syncing', '☁️ جاري السحب التلقائي...');
+
+        // سحب فوري أولي لضمان جلب البيانات حتى لو تأخر snapshot
+        fbDocRef.get().then(async (snap) => {
+          if (snap.exists) {
             applyCloudPayload(snap.data());
             setCloudBadge('ok', '☁️ متزامن تلقائياً');
-          } else if (!snap.exists && (rooms.length > 0 || crmRecords.length > 0 || sentSet.size > 0 || vipSet.size > 0)) {
-            // أول اتصال فقط إذا كانت هناك بيانات محلية فعلية
+            return;
+          }
+          // إذا لم يوجد المستند المطلوب، ابحث تلقائياً عن أي مستند آخر في hotera_system
+          const colSnap = await fbDb.collection('hotera_system').limit(1).get();
+          if (!colSnap.empty) {
+            const firstDoc = colSnap.docs[0];
+            fbDocRef = firstDoc.ref;
+            localStorage.setItem(FB_DOC_KEY, firstDoc.id);
+            applyCloudPayload(firstDoc.data());
+            setCloudBadge('ok', '☁️ متزامن تلقائياً (' + firstDoc.id + ')');
+          } else if (rooms.length > 0 || crmRecords.length > 0 || sentSet.size > 0 || vipSet.size > 0) {
             forcePushCloud();
+          } else {
+            setCloudBadge('ok', '☁️ متصل (لا توجد بيانات بعد)');
+          }
+        }).catch((err) => {
+          console.error(err);
+          setCloudBadge('err', '☁️ خطأ صلاحيات / اتصال');
+        });
+
+        fbUnsub = fbDocRef.onSnapshot({ includeMetadataChanges: true }, (snap) => {
+          if (snap.exists && !snap.metadata.fromCache) {
+            applyCloudPayload(snap.data());
+            setCloudBadge('ok', '☁️ متزامن تلقائياً');
           }
         }, (err) => {
           console.error(err);
@@ -2167,6 +2190,7 @@
     };
 
     // ربط تحديث الغرف بالمزامنة التلقائية عبر مراقبة localStorage.setItem
+    const _origGetItem = localStorage.getItem.bind(localStorage);
     const _origSetItem = localStorage.setItem.bind(localStorage);
     localStorage.setItem = function(k, v) {
       _origSetItem(k, v);
