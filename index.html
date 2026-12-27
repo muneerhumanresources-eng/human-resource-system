@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v8 VIP-CRM | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v8.1 FAST | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -45,10 +45,10 @@
     .ambient-orb {
       position: fixed;
       border-radius: 50%;
-      filter: blur(70px);
+      filter: blur(36px);
       pointer-events: none;
       z-index: 0;
-      animation: floatOrb 11s ease-in-out infinite alternate;
+      animation: none;
     }
     .orb-1 {
       width: 360px; height: 360px;
@@ -151,7 +151,7 @@
       border-radius: 24px;
       background: linear-gradient(145deg, rgba(255,255,255,0.28), rgba(16,185,129,0.22));
       border: 1.5px solid rgba(255,255,255,0.48);
-      backdrop-filter: blur(8px);
+      
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       box-shadow: inset 0 0 24px rgba(255,255,255,0.2);
     }
@@ -178,7 +178,7 @@
     }
     .card-3d {
       background: var(--surface);
-      backdrop-filter: blur(16px);
+      
       border: 1px solid var(--border);
       border-radius: 22px;
       box-shadow: var(--shadow-3d);
@@ -375,7 +375,7 @@
       width: 55%; height: 220%;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
       transform: rotate(22deg);
-      animation: sheenSweep 8s ease-in-out infinite;
+      animation: none; display: none;
       pointer-events: none;
     }
     @keyframes sheenSweep {
@@ -549,7 +549,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v8 VIP-CRM • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v8.1 FAST • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -565,7 +565,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v8.0 VIP-CRM</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v8.1 FAST</span></div>
         </div>
       </div>
     </header>
@@ -743,9 +743,10 @@
               <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('sent', this)">تم الإرسال</button>
               <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('skipped', this)">متخطى</button>
             </div>
-            <input id="searchBox" placeholder="بحث بالاسم أو الرقم..." style="width:190px; padding:7px 12px;" oninput="renderContactsTable(1)" />
+            <input id="searchBox" placeholder="بحث بالاسم أو الرقم..." style="width:190px; padding:7px 12px;" oninput="debouncedSearch()" />
             <select id="pageSizeSelect" style="width:130px; padding:7px 10px;" onchange="changePageSize()">
-              <option value="100" selected>100 / صفحة</option>
+              <option value="50" selected>50 / صفحة (سريع)</option>
+              <option value="100">100 / صفحة</option>
               <option value="500">500 / صفحة</option>
               <option value="1000">1000 / صفحة</option>
             </select>
@@ -844,7 +845,7 @@
     </section>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v8 VIP-CRM • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v8.1 FAST • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -874,7 +875,7 @@
     let removedCount = 0;
     let sentSet = new Set(JSON.parse(localStorage.getItem('hotera_sent_phones_v2') || '[]'));
     let currentPage = 1;
-    let pageSize = 100;
+    let pageSize = 50;
     let queueIndex = 0;
     let bulkTimer = null;
     let bulkRemaining = 0;
@@ -904,7 +905,7 @@
         vipSet.add(phone);
         showToast('⭐ تم تصنيف العميل كـ VIP');
       }
-      localStorage.setItem('hotera_vip_phones_v1', JSON.stringify([...vipSet]));
+      saveSetDebounced('hotera_vip_phones_v1', vipSet);
       updateStats();
       renderContactsTable(currentPage);
     }
@@ -986,7 +987,7 @@
     function toggleSkipPhone(phone) {
       if (skippedSet.has(phone)) skippedSet.delete(phone);
       else skippedSet.add(phone);
-      localStorage.setItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet]));
+      saveSetDebounced('hotera_skipped_phones_v1', skippedSet);
       updateStats();
       renderContactsTable(currentPage);
     }
@@ -996,6 +997,35 @@
       const maxS = Math.max(minS, Number(document.getElementById('bulkDelayMax')?.value) || 14);
       const picked = minS + Math.random() * (maxS - minS);
       return Math.round(picked * 1000);
+    }
+
+
+    let searchTimer = null;
+    function debouncedSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderContactsTable(1), 220);
+    }
+
+    let statsCache = { total: 0, sent: 0, skip: 0, vip: 0 };
+    function rebuildStatsCache() {
+      const total = contacts.length;
+      let sent = 0, skip = 0, vip = 0;
+      for (let i = 0; i < total; i++) {
+        const p = contacts[i].phone;
+        const isS = sentSet.has(p);
+        const isK = skippedSet.has(p);
+        if (isS) sent++;
+        else if (isK) skip++;
+        if (vipSet.has(p)) vip++;
+      }
+      statsCache = { total, sent, skip, vip };
+    }
+
+    function saveSetDebounced(key, setObj) {
+      clearTimeout(window['__save_' + key]);
+      window['__save_' + key] = setTimeout(() => {
+        localStorage.setItem(key, JSON.stringify([...setObj]));
+      }, 400);
     }
 
     function normalizePhone(raw, defaultCC) {
@@ -1150,25 +1180,22 @@
     }
 
     function updateStats() {
-      document.getElementById('stClean').textContent = contacts.length.toLocaleString('en-US');
+      rebuildStatsCache();
+      const { total, sent, skip, vip } = statsCache;
+      const pending = Math.max(0, total - sent - skip);
+      const pct = total ? Math.round(((sent + skip) / total) * 100) : 0;
+      document.getElementById('stClean').textContent = total.toLocaleString('en-US');
       document.getElementById('stRemoved').textContent = removedCount.toLocaleString('en-US');
       document.getElementById('stSent').textContent = sentSet.size.toLocaleString('en-US');
-      const total = contacts.length;
-      const sentInList = contacts.filter(c => sentSet.has(c.phone)).length;
-      const skipInList = contacts.filter(c => skippedSet.has(c.phone) && !sentSet.has(c.phone)).length;
-      const pending = Math.max(0, total - sentInList - skipInList);
-      const pct = total ? Math.round(((sentInList + skipInList) / total) * 100) : 0;
       const elP = document.getElementById('waPendingCount');
       if (elP) {
         elP.textContent = pending.toLocaleString('en-US');
-        document.getElementById('waSentCount').textContent = sentInList.toLocaleString('en-US');
-        document.getElementById('waSkipCount').textContent = skipInList.toLocaleString('en-US');
-        const vipCount = contacts.filter(c => vipSet.has(c.phone)).length;
-        const regCount = Math.max(0, total - vipCount);
+        document.getElementById('waSentCount').textContent = sent.toLocaleString('en-US');
+        document.getElementById('waSkipCount').textContent = skip.toLocaleString('en-US');
         const elVip = document.getElementById('waVipCount');
-        if (elVip) elVip.textContent = vipCount.toLocaleString('en-US');
+        if (elVip) elVip.textContent = vip.toLocaleString('en-US');
         const elReg = document.getElementById('waRegularCount');
-        if (elReg) elReg.textContent = regCount.toLocaleString('en-US');
+        if (elReg) elReg.textContent = Math.max(0, total - vip).toLocaleString('en-US');
         document.getElementById('waPercent').textContent = pct + '%';
         document.getElementById('waProgressBar').style.width = pct + '%';
       }
@@ -1184,7 +1211,7 @@
 
     function markSent(phone) {
       sentSet.add(phone);
-      localStorage.setItem('hotera_sent_phones_v2', JSON.stringify([...sentSet]));
+      saveSetDebounced('hotera_sent_phones_v2', sentSet);
       updateStats();
     }
 
@@ -1208,15 +1235,6 @@
       if (!contacts.length) return;
       queueIndex = Math.min(queueIndex + 1, contacts.length - 1);
       updateQueueInfo();
-    }
-
-    function stopBulkQueue() {
-      if (bulkTimer) { clearInterval(bulkTimer); bulkTimer = null; }
-      bulkRemaining = 0;
-      const btn = document.getElementById('bulkBtn');
-      const st = document.getElementById('bulkStatus');
-      if (btn) btn.textContent = 'بدء الدفعة المنظّمة';
-      if (st) st.textContent = 'تم إيقاف الدفعة أو اكتمالها.';
     }
 
     function stopBulkQueue() {
