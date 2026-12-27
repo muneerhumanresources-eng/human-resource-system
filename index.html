@@ -737,6 +737,7 @@
                 <button class="ghost" onclick="copyCurrentMessage()">نسخ الرسالة الحالية</button>
                 <button class="ghost" onclick="exportBulkJSON()">تصدير الدفعة لـ API (JSON)</button>
                 <button class="ghost" onclick="exportSentReportCSV()">تقرير المرسل لهم (CSV)</button>
+                <button class="primary" onclick="transferContactsToCrm()">نقل القائمة إلى كشف CRM</button>
                 <button class="danger" onclick="resetSentLog()">تصفير سجل الإرسال</button>
               </div>
               <div style="font-size:0.83rem; color:var(--emerald-900); font-weight:700; margin-top:10px;" id="bulkStatus">جاهز لبدء الدفعة.</div>
@@ -1004,6 +1005,7 @@
       <div class="btn-row">
         <button class="primary" onclick="saveCloudConfigAndConnect()">حفظ وبدء المزامنة التلقائية</button>
         <button class="ghost" onclick="forcePushCloud()">رفع الآن</button>
+        <button class="ghost" onclick="testCloudConnection()">اختبار الاتصال</button>
         <button class="danger" onclick="disconnectCloud()">فصل</button>
         <button class="ghost" onclick="closeCloudSettings()">إغلاق</button>
       </div>
@@ -1230,6 +1232,7 @@
         box.innerHTML = '';
         return;
       }
+      updateImportedFilesMeta();
       box.innerHTML = uploadedFiles.map(f => `
         <div class="file-chip">
           <span>${f.name} (${Math.max(0, f.rows.length - 1).toLocaleString('en-US')} صف)</span>
@@ -1833,10 +1836,61 @@
       document.getElementById('cloudModal').classList.remove('open');
     }
 
+    let importedFilesMeta = JSON.parse(localStorage.getItem('hotera_imported_files_meta_v1') || '[]');
+
+    function updateImportedFilesMeta() {
+      importedFilesMeta = uploadedFiles.map(f => ({
+        name: f.name,
+        rowsCount: Math.max(0, (f.rows ? f.rows.length - 1 : 0)),
+        importedAt: new Date().toISOString()
+      }));
+      localStorage.setItem('hotera_imported_files_meta_v1', JSON.stringify(importedFilesMeta));
+      scheduleAutoSync();
+    }
+
+    function transferContactsToCrm() {
+      if (!contacts.length) return alert('ارفع ملف إكسل واستخرج الأرقام أولاً.');
+      const targetList = contacts.slice(0, 500);
+      let added = 0, updated = 0;
+      const today = new Date().toISOString().slice(0, 10);
+      for (const c of targetList) {
+        const isVip = vipSet.has(c.phone);
+        const isSent = sentSet.has(c.phone);
+        const idx = crmRecords.findIndex(r => r.phone === c.phone);
+        const noteText = `مستورد من ملف: ${c.source || 'Excel'}`;
+        if (idx >= 0) {
+          crmRecords[idx] = {
+            ...crmRecords[idx],
+            name: crmRecords[idx].name || c.name || 'عميل',
+            tier: isVip ? 'vip' : crmRecords[idx].tier,
+            status: isSent && crmRecords[idx].status === 'new' ? 'contacted' : crmRecords[idx].status,
+            note: crmRecords[idx].note || noteText
+          };
+          updated++;
+        } else {
+          crmRecords.unshift({
+            id: Date.now() + added,
+            name: c.name || 'عميل',
+            phone: c.phone,
+            tier: isVip ? 'vip' : 'regular',
+            status: isSent ? 'contacted' : 'new',
+            date: today,
+            note: noteText
+          });
+          added++;
+        }
+      }
+      saveCrm();
+      renderCrmTable();
+      showToast(`تم نقل ${added} جديد وتحديث ${updated} في كشف CRM (المزامنة السحابية جارية)`);
+    }
+
     function buildCloudPayload() {
       return {
         rooms: Array.isArray(rooms) ? rooms : [],
         crmRecords: Array.isArray(crmRecords) ? crmRecords : [],
+        importedFilesMeta: Array.isArray(importedFilesMeta) ? importedFilesMeta : [],
+        contactsCount: Array.isArray(contacts) ? contacts.length : 0,
         sent: [...sentSet],
         skipped: [...skippedSet],
         vip: [...vipSet],
@@ -1857,6 +1911,10 @@
           crmRecords = p.crmRecords;
           localStorage.setItem(CRM_KEY, JSON.stringify(crmRecords));
           renderCrmTable();
+        }
+        if (Array.isArray(p.importedFilesMeta)) {
+          importedFilesMeta = p.importedFilesMeta;
+          localStorage.setItem('hotera_imported_files_meta_v1', JSON.stringify(importedFilesMeta));
         }
         if (Array.isArray(p.sent)) {
           sentSet = new Set(p.sent);
@@ -1892,15 +1950,35 @@
       }, 900);
     }
 
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label || 'انتهت مهلة الاتصال بـ Firestore')), ms))
+      ]);
+    }
+
     async function forcePushCloud() {
       if (!fbDocRef) return showToast('اربط مشروع Firebase أولاً');
       setCloudBadge('syncing', '☁️ جاري الرفع...');
       try {
-        await fbDocRef.set(buildCloudPayload(), { merge: true });
+        await withTimeout(fbDocRef.set(buildCloudPayload(), { merge: true }), 12000, 'انتهت مهلة الرفع — تحقق من إنشاء Firestore وقواعد Rules');
         setCloudBadge('ok', '☁️ تم الرفع بنجاح');
         showToast('تم رفع البيانات إلى Firestore بنجاح ☁️');
       } catch (err) {
+        console.error(err);
         setCloudBadge('err', 'خطأ في الرفع: ' + err.message);
+      }
+    }
+
+    async function testCloudConnection() {
+      if (!fbDocRef) return showToast('اربط مشروع Firebase أولاً');
+      setCloudBadge('syncing', '☁️ جاري فحص الاتصال...');
+      try {
+        const snap = await withTimeout(fbDocRef.get(), 10000, 'تعذر الوصول إلى Firestore — تحقق من قواعد Rules');
+        setCloudBadge('ok', snap.exists ? '☁️ الاتصال سليم والمستند موجود' : '☁️ الاتصال سليم (جاهز للرفع)');
+      } catch (err) {
+        console.error(err);
+        setCloudBadge('err', 'فشل الفحص: ' + err.message);
       }
     }
 
