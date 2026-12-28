@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v11.5 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v11.6 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -674,7 +674,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.5 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.6 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -694,7 +694,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.5 ROYAL-PRO</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.6 ROYAL-PRO</span></div>
         </div>
       </div>
     </header>
@@ -1183,7 +1183,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v11.5 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v11.6 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -2862,7 +2862,7 @@
 
     function exportFullSystemBackup() {
       const backup = {
-        system: 'HOTERA_SYSTEM v11.5 ROYAL-PRO',
+        system: 'HOTERA_SYSTEM v11.6 ROYAL-PRO',
         exportedAt: new Date().toISOString(),
         rooms,
         crmRecords,
@@ -2921,6 +2921,145 @@
       _origRenderCrmV11();
       updateExecutiveKpis();
     };
+
+
+    // === محرك الحفظ التلقائي الشامل لجميع البيانات (IndexedDB + localStorage + Cloud) ===
+    let __autoSaveExcelTimer = null;
+    let __isSavingExcelVault = false;
+
+    async function persistExcelVaultNow(silent = true) {
+      if (__isSavingExcelVault) return;
+      __isSavingExcelVault = true;
+      try {
+        const db = await openExcelVaultDB();
+        const tx = db.transaction(EXCEL_STORE, 'readwrite');
+        const store = tx.objectStore(EXCEL_STORE);
+        store.clear();
+        for (const f of uploadedFiles) {
+          store.put({
+            id: f.id,
+            name: f.name,
+            headers: f.headers,
+            rows: f.rows,
+            savedAt: new Date().toISOString()
+          });
+        }
+        await new Promise((res, rej) => {
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+        _origSetItem('hotera_excel_mapper_v1', JSON.stringify({
+          phoneCol: document.getElementById('phoneCol')?.value || '',
+          nameCol: document.getElementById('nameCol')?.value || '-1',
+          countryCode: document.getElementById('countryCode')?.value || '966',
+          removedCount
+        }));
+        updateImportedFilesMeta();
+        const st = document.getElementById('excelSaveStatus');
+        const nowStr = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        if (st) {
+          st.textContent = uploadedFiles.length
+            ? `✓ محفوظ تلقائياً (${uploadedFiles.length} ملف • ${nowStr})`
+            : 'غير محفوظة بعد التحديث';
+        }
+        if (!silent) showToast('تم حفظ ملفات الإكسل تلقائياً ✅');
+      } catch (e) {
+        console.warn('Auto-save Excel vault failed:', e);
+      } finally {
+        __isSavingExcelVault = false;
+      }
+    }
+
+    function scheduleAutoSaveAll(includeExcel = true) {
+      if (isRemoteUpdate) return;
+      _origSetItem('hotera_cloud_last_sync_ts', String(Date.now()));
+      if (typeof saveOfferSettings === 'function') {
+        try { saveOfferSettings(true); } catch (e) {}
+      }
+      if (includeExcel) {
+        clearTimeout(__autoSaveExcelTimer);
+        __autoSaveExcelTimer = setTimeout(() => {
+          persistExcelVaultNow(true);
+        }, 350);
+      }
+      if (typeof scheduleAutoSync === 'function') {
+        scheduleAutoSync();
+      }
+    }
+
+    // حفظ تلقائي فوري عند الكتابة أو تغيير إعدادات العرض والربط والنماذج
+    ['offerBrand', 'offerUrl', 'offerTemplate', 'countryCode', 'phoneCol', 'nameCol', 'hotelWa'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => scheduleAutoSaveAll(false));
+      el.addEventListener('change', () => scheduleAutoSaveAll(true));
+    });
+
+    // تغليف دوال الإضافة والحذف والاستخراج لضمان الحفظ التلقائي الفوري
+    const _origAddManualContact = addManualContact;
+    addManualContact = function() {
+      _origAddManualContact();
+      scheduleAutoSaveAll(false);
+    };
+
+    const _origAddManualBulkContacts = addManualBulkContacts;
+    addManualBulkContacts = function() {
+      _origAddManualBulkContacts();
+      scheduleAutoSaveAll(false);
+    };
+
+    const _origDeleteContactPhone = deleteContactPhone;
+    deleteContactPhone = function(phone) {
+      _origDeleteContactPhone(phone);
+      scheduleAutoSaveAll(false);
+    };
+
+    const _origExtractFromWorkbook = extractFromWorkbook;
+    extractFromWorkbook = function() {
+      _origExtractFromWorkbook();
+      if (uploadedFiles.length) scheduleAutoSaveAll(true);
+    };
+
+    const _origRemoveUploadedFile = removeUploadedFile;
+    removeUploadedFile = function(id) {
+      _origRemoveUploadedFile(id);
+      scheduleAutoSaveAll(true);
+    };
+
+    const _origResetAllContacts = resetAllContacts;
+    resetAllContacts = function() {
+      _origResetAllContacts();
+      scheduleAutoSaveAll(true);
+    };
+
+    const _origDeleteRoom = deleteRoom;
+    deleteRoom = function(id) {
+      _origDeleteRoom(id);
+      scheduleAutoSaveAll(false);
+    };
+
+    // حفظ تلقائي لملفات الإكسل فور رفعها بدون انتظار ضغط زر الحفظ
+    const _excelInputEl = document.getElementById('excelInput');
+    if (_excelInputEl) {
+      _excelInputEl.addEventListener('change', () => {
+        setTimeout(() => {
+          if (uploadedFiles.length) persistExcelVaultNow(true);
+        }, 450);
+      });
+    }
+
+    // حفظ تلقائي أخير قبل إغلاق أو تحديث الصفحة
+    window.addEventListener('beforeunload', () => {
+      try { saveOfferSettings(true); } catch (e) {}
+      try { _origSetItem(ROOM_KEY, JSON.stringify(rooms)); } catch (e) {}
+      try { _origSetItem(CRM_KEY, JSON.stringify(crmRecords)); } catch (e) {}
+      if (uploadedFiles.length) {
+        persistExcelVaultNow(true);
+      }
+      if (rtdbRef && !isRemoteUpdate) {
+        try { rtdbRef.set(buildCloudPayload()); } catch (e) {}
+      }
+    });
 
     if (localStorage.getItem('hotera_theme_mode') === 'royal') {
       document.body.classList.add('theme-royal');
