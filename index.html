@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v11.1 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v11.2 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -178,16 +178,16 @@
     }
     .card-3d {
       background: var(--surface);
-      
       border: 1px solid var(--border);
       border-radius: 22px;
       box-shadow: var(--shadow-3d);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      transform-style: preserve-3d;
+      transition: box-shadow 0.22s ease;
     }
     .card-3d:hover {
-      transform: translateY(-6px) rotateX(2deg);
-      box-shadow: 0 30px 62px -18px rgba(6, 78, 59, 0.32);
+      box-shadow: 0 28px 58px -18px rgba(6, 78, 59, 0.28);
+    }
+    .stat-card.card-3d:hover {
+      transform: translateY(-4px);
     }
     .stat-card { padding: 20px 22px; position: relative; overflow: hidden; }
     .stat-card::before {
@@ -201,8 +201,8 @@
     .section { display: none; animation: fadeUp 0.35s ease; }
     .section.active { display: block; }
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
+      from { opacity: 0.7; }
+      to   { opacity: 1; }
     }
 
     .grid-2 { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px; }
@@ -674,7 +674,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.1 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.2 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -694,7 +694,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.1 ROYAL-PRO</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.2 ROYAL-PRO</span></div>
         </div>
       </div>
     </header>
@@ -963,7 +963,10 @@
       <div class="card-3d panel">
         <h2>
           <span>كشف إدارة العملاء والتواصل مع العملاء</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="ghost" onclick="changeCrmPage(-1)">السابق</button>
+            <span class="pill-info" id="crmPageMeta">صفحة 1 / 1</span>
+            <button class="ghost" onclick="changeCrmPage(1)">التالي</button>
             <button class="ghost" onclick="exportCrmCSV()">تصدير كشف العملاء (CSV)</button>
             <button class="ghost" onclick="window.print()">طباعة الكشف / PDF</button>
           </div>
@@ -1141,7 +1144,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v11.1 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v11.2 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1921,17 +1924,25 @@
       return map[st] || map.new;
     }
 
+    let crmCurrentPage = 1;
+    const CRM_PAGE_SIZE = 50;
+    function changeCrmPage(delta) {
+      crmCurrentPage = Math.max(1, crmCurrentPage + delta);
+      renderCrmTable();
+    }
+
     function renderCrmTable() {
       const q = (document.getElementById('crmSearch')?.value || '').trim().toLowerCase();
       const fSt = document.getElementById('crmFilterStatus')?.value || 'all';
       const fTr = document.getElementById('crmFilterTier')?.value || 'all';
 
       let vipC = 0, intC = 0, bookC = 0;
-      crmRecords.forEach(r => {
+      for (let i = 0; i < crmRecords.length; i++) {
+        const r = crmRecords[i];
         if (r.tier === 'vip') vipC++;
         if (r.status === 'interested') intC++;
         if (r.status === 'booked') bookC++;
-      });
+      }
 
       const elTot = document.getElementById('crmTotal');
       if (elTot) {
@@ -1949,6 +1960,11 @@
         return true;
       });
 
+      const totalPages = Math.max(1, Math.ceil(list.length / CRM_PAGE_SIZE));
+      crmCurrentPage = Math.min(Math.max(1, crmCurrentPage), totalPages);
+      const pageMeta = document.getElementById('crmPageMeta');
+      if (pageMeta) pageMeta.textContent = `صفحة ${crmCurrentPage} / ${totalPages}`;
+
       const tbody = document.getElementById('crmBody');
       if (!tbody) return;
       if (!list.length) {
@@ -1956,9 +1972,12 @@
         return;
       }
 
-      tbody.innerHTML = list.map((r, idx) => `
+      const start = (crmCurrentPage - 1) * CRM_PAGE_SIZE;
+      const slice = list.slice(start, start + CRM_PAGE_SIZE);
+
+      tbody.innerHTML = slice.map((r, idx) => `
         <tr>
-          <td>${idx + 1}</td>
+          <td>${start + idx + 1}</td>
           <td><strong>${r.name || '-'}</strong></td>
           <td dir="ltr" style="text-align:right;">+${r.phone}</td>
           <td>${r.tier === 'vip' ? '<span class="badge b-vip">⭐ VIP</span>' : '<span class="badge b-regular">عادي</span>'}</td>
@@ -2686,7 +2705,7 @@
 
     function exportFullSystemBackup() {
       const backup = {
-        system: 'HOTERA_SYSTEM v11.1 ROYAL-PRO',
+        system: 'HOTERA_SYSTEM v11.2 ROYAL-PRO',
         exportedAt: new Date().toISOString(),
         rooms,
         crmRecords,
