@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v10.5 VAULT-BTN-FIX | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v11.0 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -583,6 +583,83 @@
     .cloud-dot.syncing { background: #eab308; box-shadow: 0 0 8px #eab308; }
     .cloud-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
+  
+    body.theme-royal {
+      --emerald-950: #0b1628;
+      --emerald-900: #112240;
+      --emerald-700: #1d3557;
+      --emerald-600: #23426b;
+      --emerald-500: #d4af37;
+      --emerald-100: #fef3c7;
+      --emerald-50: #f8fafc;
+      --surface: rgba(15, 28, 46, 0.92);
+      --border: rgba(212, 175, 55, 0.28);
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 16%, rgba(30, 64, 175, 0.22), transparent 45%),
+        linear-gradient(155deg, #070f1c 0%, #0d1b2a 55%, #13263a 100%);
+    }
+    body.theme-royal .card-3d {
+      background: linear-gradient(180deg, rgba(16, 30, 50, 0.95), rgba(11, 22, 38, 0.92));
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      color: #f8fafc;
+    }
+    body.theme-royal .panel h2,
+    body.theme-royal .stat-value { color: #fde68a; }
+    body.theme-royal th { background: rgba(212, 175, 55, 0.14); color: #fde68a; }
+    body.theme-royal td { border-bottom-color: rgba(212, 175, 55, 0.14); color: #e2e8f0; }
+    body.theme-royal input,
+    body.theme-royal select,
+    body.theme-royal textarea {
+      background: rgba(9, 19, 34, 0.88);
+      color: #f8fafc;
+      border-color: rgba(212, 175, 55, 0.35);
+    }
+    body.theme-royal .wa-mini-stat,
+    body.theme-royal .bulk-box,
+    body.theme-royal .queue-bar {
+      background: rgba(12, 24, 42, 0.85);
+      border-color: rgba(212, 175, 55, 0.25);
+    }
+    body.theme-royal .cloud-modal {
+      background: #0d1b2a;
+      color: #f8fafc;
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+    body.theme-royal .cloud-modal h3 { color: #fde68a; }
+    .theme-switch-btn {
+      border-color: rgba(253, 224, 71, 0.65) !important;
+      background: linear-gradient(135deg, rgba(234,179,8,0.28), rgba(255,255,255,0.12)) !important;
+    }
+    .invoice-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 10, 20, 0.72);
+      z-index: 2500; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .invoice-modal-backdrop.open { display: flex; }
+    .invoice-card {
+      background: #ffffff; color: #0f172a; border-radius: 22px;
+      max-width: 640px; width: 100%; padding: 28px;
+      border: 2px solid #d4af37; box-shadow: 0 30px 70px rgba(0,0,0,0.45);
+    }
+    .invoice-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 16px;
+    }
+    .invoice-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;
+    }
+    .invoice-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #invoiceModal.open, #invoiceModal.open * { visibility: visible; }
+      #invoiceModal.open { position: fixed; inset: 0; background: #fff; }
+      .no-print { display: none !important; }
+    }
+
   </style>
   <!-- مكتبات Firebase Firestore للحفظ والمزامنة السحابية التلقائية -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -597,7 +674,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v10.5 VAULT-BTN-FIX • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.0 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -606,6 +683,8 @@
           <button class="tab-btn" onclick="switchTab('crm', this)">كشف إدارة العملاء والتواصل</button>
           <button class="tab-btn" onclick="switchTab('booking', this)">صفحة الحجز للعملاء</button>
           <button class="tab-btn" style="border-color:rgba(253,224,71,0.55); background:rgba(234,179,8,0.18);" onclick="openCloudSettings()" id="cloudStatusBtn">☁️ السحابة: إعداد الربط</button>
+          <button class="tab-btn theme-switch-btn" onclick="toggleRoyalTheme()" id="themeToggleBtn">✦ ثيم كحلي/ذهبي</button>
+          <button class="tab-btn" onclick="exportFullSystemBackup()">💾 نسخة شاملة</button>
         </nav>
       </div>
       <div class="stage-3d">
@@ -615,7 +694,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v10.5 VAULT-BTN-FIX</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.0 ROYAL-PRO</span></div>
         </div>
       </div>
     </header>
@@ -641,6 +720,11 @@
         <div class="stat-label">إجمالي الإيرادات المسجلة</div>
         <div class="stat-value" id="stRevenue">0 ر.س</div>
         <div class="stat-sub" id="stRoomsMeta">0 غرفة مسجلة</div>
+      </div>
+      <div class="card-3d stat-card">
+        <div class="stat-label">نسبة الإشغال والتحويل</div>
+        <div class="stat-value" id="stOccupancy">0%</div>
+        <div class="stat-sub" id="stConversion">تحويل CRM: 0%</div>
       </div>
     </section>
 
@@ -1025,8 +1109,39 @@
     </div>
   </div>
 
+    
+  <div id="invoiceModal" class="invoice-modal-backdrop" onclick="if(event.target===this) closeRoomInvoice()">
+    <div class="invoice-card">
+      <div class="invoice-head">
+        <div>
+          <h3 style="margin:0; font-size:1.25rem; font-weight:900; color:#0f172a;">فاتورة / تأكيد حجز فندقي</h3>
+          <div style="font-size:0.84rem; color:#475569;" id="invBrandLine">HOTERA_SYSTEM • إدارة تشغيل وفنادق</div>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-weight:900; color:#b45309;" id="invCode">#INV-000</div>
+          <div style="font-size:0.8rem; color:#64748b;" id="invDate">-</div>
+        </div>
+      </div>
+      <div class="invoice-grid">
+        <div class="invoice-box"><strong>رقم الغرفة:</strong> <span id="invRoom">-</span></div>
+        <div class="invoice-box"><strong>الحالة:</strong> <span id="invStatus">-</span></div>
+        <div class="invoice-box"><strong>اسم النزيل:</strong> <span id="invGuest">-</span></div>
+        <div class="invoice-box"><strong>الجوال:</strong> <span id="invPhone">-</span></div>
+      </div>
+      <div class="invoice-box" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:800;">الإجمالي (شامل الضريبة 15%):</span>
+        <strong style="font-size:1.2rem; color:#065f46;" id="invTotal">0.00 ر.س</strong>
+      </div>
+      <div class="btn-row no-print">
+        <button type="button" class="primary" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        <button type="button" class="whatsapp" onclick="shareInvoiceWhatsApp()">مشاركة الفاتورة واتساب</button>
+        <button type="button" class="ghost" onclick="closeRoomInvoice()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v10.5 VAULT-BTN-FIX • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v11.0 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1702,6 +1817,7 @@
           <td>${badgeFor(r.status)}</td>
           <td>${Number(r.price).toLocaleString('en-US')} ر.س</td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="primary" style="padding:7px 12px; font-size:0.8rem;" onclick="openRoomInvoice(${r.id})">فاتورة PDF</button>
             <button class="ghost" onclick="shareRoomWa(${r.id})">واتساب</button>
             <button class="danger" onclick="deleteRoom(${r.id})">حذف</button>
           </td>
@@ -2508,6 +2624,98 @@
         if (!uploadedFiles.length) pullExcelVaultFromCloud(true);
       }, 1600);
     })();
+
+
+    let currentInvoiceRoom = null;
+
+    function toggleRoyalTheme() {
+      const isRoyal = document.body.classList.toggle('theme-royal');
+      localStorage.setItem('hotera_theme_mode', isRoyal ? 'royal' : 'emerald');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isRoyal ? '✦ ثيم زمردي' : '✦ ثيم كحلي/ذهبي';
+      showToast(isRoyal ? 'تم تفعيل الثيم الكحلي والذهبي الملكي' : 'تم تفعيل الثيم الزمردي');
+    }
+
+    function updateExecutiveKpis() {
+      const totalRooms = rooms.length || 0;
+      const occupied = rooms.filter(r => r.status === 'occupied').length;
+      const occPct = totalRooms ? Math.round((occupied / totalRooms) * 100) : 0;
+      const booked = crmRecords.filter(r => r.status === 'booked').length;
+      const convPct = crmRecords.length ? Math.round((booked / crmRecords.length) * 100) : 0;
+      const elOcc = document.getElementById('stOccupancy');
+      const elConv = document.getElementById('stConversion');
+      if (elOcc) elOcc.textContent = occPct + '%';
+      if (elConv) elConv.textContent = `تحويل CRM: ${convPct}% (${booked}/${crmRecords.length})`;
+    }
+
+    function exportFullSystemBackup() {
+      const backup = {
+        system: 'HOTERA_SYSTEM v11.0 ROYAL-PRO',
+        exportedAt: new Date().toISOString(),
+        rooms,
+        crmRecords,
+        sent: [...sentSet],
+        skipped: [...skippedSet],
+        vip: [...vipSet],
+        excelFilesCount: uploadedFiles.length
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hotera_full_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('تم تصدير النسخة الاحتياطية الشاملة ✅');
+    }
+
+    function openRoomInvoice(id) {
+      const r = rooms.find(x => x.id === id);
+      if (!r) return;
+      currentInvoiceRoom = r;
+      const base = Number(r.price || 0);
+      const total = (base * 1.15).toFixed(2);
+      document.getElementById('invBrandLine').textContent = (document.getElementById('offerBrand')?.value || 'HOTERA_SYSTEM') + ' • فاتورة ضريبية مبسطة';
+      document.getElementById('invCode').textContent = '#INV-' + String(r.id).slice(-5);
+      document.getElementById('invDate').textContent = new Date().toLocaleDateString('ar-SA');
+      document.getElementById('invRoom').textContent = r.room;
+      document.getElementById('invStatus').textContent = r.status === 'occupied' ? 'مشغولة' : (r.status === 'maintenance' ? 'صيانة' : 'متاحة');
+      document.getElementById('invGuest').textContent = r.guest || '-';
+      document.getElementById('invPhone').textContent = r.phone ? '+' + r.phone : '-';
+      document.getElementById('invTotal').textContent = Number(total).toLocaleString('en-US') + ' ر.س';
+      document.getElementById('invoiceModal').classList.add('open');
+    }
+
+    function closeRoomInvoice() {
+      document.getElementById('invoiceModal').classList.remove('open');
+    }
+
+    function shareInvoiceWhatsApp() {
+      const r = currentInvoiceRoom;
+      if (!r) return;
+      const total = (Number(r.price || 0) * 1.15).toFixed(2);
+      const msg = encodeURIComponent(
+        `فاتورة / تأكيد حجز - ${document.getElementById('offerBrand')?.value || 'HOTERA_SYSTEM'}\n` +
+        `الغرفة: ${r.room}\nالنزيل: ${r.guest}\nالإجمالي (شامل 15%): ${total} ر.س`
+      );
+      window.open(r.phone ? `https://wa.me/${r.phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    const _origRenderRoomsV11 = renderRooms;
+    renderRooms = function() {
+      _origRenderRoomsV11();
+      updateExecutiveKpis();
+    };
+    const _origRenderCrmV11 = renderCrmTable;
+    renderCrmTable = function() {
+      _origRenderCrmV11();
+      updateExecutiveKpis();
+    };
+
+    if (localStorage.getItem('hotera_theme_mode') === 'royal') {
+      document.body.classList.add('theme-royal');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = '✦ ثيم زمردي';
+    }
+    updateExecutiveKpis();
 
   </script>
 </body>
