@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v11.3 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v11.4 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -674,7 +674,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.3 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.4 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -694,7 +694,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.3 ROYAL-PRO</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.4 ROYAL-PRO</span></div>
         </div>
       </div>
     </header>
@@ -864,6 +864,12 @@
 {url}
 
 لإيقاف الرسائل الترويجية، أرسل: إيقاف</textarea>
+
+          <div class="btn-row" style="margin-top:10px; align-items:center;">
+            <button type="button" class="primary" onclick="saveOfferSettings()">💾 حفظ رسالة العرض</button>
+            <button type="button" class="ghost" onclick="resetOfferSettings()">استعادة الافتراضي</button>
+            <span class="pill-info" id="offerSaveStatus">غير محفوظة يدوياً بعد</span>
+          </div>
 
           <label>معاينة الرسالة</label>
           <div class="preview-box" id="messagePreview"></div>
@@ -1177,7 +1183,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v11.3 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v11.4 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1494,6 +1500,44 @@
         .replaceAll('{brand}', brand)
         .replaceAll('{url}', url)
         .replaceAll('{phone}', phone || '');
+    }
+
+    const OFFER_SETTINGS_KEY = 'hotera_offer_settings_v1';
+
+    function saveOfferSettings(silent = false) {
+      const payload = {
+        brand: document.getElementById('offerBrand')?.value || 'HOTERA_SYSTEM',
+        url: document.getElementById('offerUrl')?.value || '',
+        template: document.getElementById('offerTemplate')?.value || '',
+        savedAt: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      };
+      localStorage.setItem(OFFER_SETTINGS_KEY, JSON.stringify(payload));
+      const st = document.getElementById('offerSaveStatus');
+      if (st) st.textContent = `✓ تم الحفظ (${payload.savedAt})`;
+      if (!silent) showToast('تم حفظ رسالة العرض وإعداداتها ✅');
+    }
+
+    function restoreOfferSettings() {
+      try {
+        const raw = localStorage.getItem(OFFER_SETTINGS_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.brand && document.getElementById('offerBrand')) document.getElementById('offerBrand').value = data.brand;
+        if (typeof data.url === 'string' && document.getElementById('offerUrl')) document.getElementById('offerUrl').value = data.url;
+        if (typeof data.template === 'string' && document.getElementById('offerTemplate')) document.getElementById('offerTemplate').value = data.template;
+        const st = document.getElementById('offerSaveStatus');
+        if (st && data.savedAt) st.textContent = `✓ محفوظة (${data.savedAt})`;
+      } catch (e) {}
+    }
+
+    function resetOfferSettings() {
+      if (!confirm('هل تريد استعادة النص الافتراضي لرسالة العرض؟')) return;
+      localStorage.removeItem(OFFER_SETTINGS_KEY);
+      document.getElementById('offerBrand').value = 'HOTERA_SYSTEM';
+      document.getElementById('offerUrl').value = 'https://username.github.io/hotera-system/';
+      applyWaTemplate('offer');
+      const st = document.getElementById('offerSaveStatus');
+      if (st) st.textContent = 'تمت استعادة الافتراضي';
     }
 
     function updatePreview() {
@@ -2191,6 +2235,7 @@
     // Initialise CRM & restore saved Excel files on load
     renderCrmTable();
     restoreSavedExcelFiles();
+    restoreOfferSettings();
 
     updatePreview();
     updateStats();
@@ -2814,7 +2859,7 @@
 
     function exportFullSystemBackup() {
       const backup = {
-        system: 'HOTERA_SYSTEM v11.3 ROYAL-PRO',
+        system: 'HOTERA_SYSTEM v11.4 ROYAL-PRO',
         exportedAt: new Date().toISOString(),
         rooms,
         crmRecords,
