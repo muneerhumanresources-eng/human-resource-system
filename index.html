@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v11.0 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v11.1 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -674,7 +674,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.0 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.1 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -694,7 +694,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.0 ROYAL-PRO</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.1 ROYAL-PRO</span></div>
         </div>
       </div>
     </header>
@@ -1141,7 +1141,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v11.0 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v11.1 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1279,6 +1279,41 @@
       a.download = `hotera_sent_report_${sentList.length}.csv`;
       a.click();
       showToast(`تم تصدير تقرير ${sentList.length} رقم`);
+    }
+
+
+    function deleteContactPhone(phone) {
+      if (!phone) return;
+      const target = contacts.find(c => c.phone === phone);
+      const label = target?.name ? `${target.name} (+${phone})` : `+${phone}`;
+      if (!confirm(`هل تريد حذف العميل ${label} من القائمة؟`)) return;
+
+      const idx = contacts.findIndex(c => c.phone === phone);
+      contacts = contacts.filter(c => c.phone !== phone);
+      if (idx >= 0 && idx < queueIndex) {
+        queueIndex = Math.max(0, queueIndex - 1);
+      }
+
+      const hadSent = sentSet.delete(phone);
+      const hadSkip = skippedSet.delete(phone);
+      const hadVip = vipSet.delete(phone);
+
+      if (hadSent) saveSetDebounced('hotera_sent_phones_v2', sentSet);
+      if (hadSkip) saveSetDebounced('hotera_skipped_phones_v1', skippedSet);
+      if (hadVip) saveSetDebounced('hotera_vip_phones_v1', vipSet);
+
+      if (queueIndex >= contacts.length) {
+        queueIndex = Math.max(0, contacts.length - 1);
+      }
+      if (!contacts.length) {
+        stopBulkQueue();
+        document.getElementById('queueBox').style.display = 'none';
+      }
+
+      updateStats();
+      updateQueueInfo();
+      renderContactsTable(currentPage);
+      showToast('تم حذف العميل من القائمة');
     }
 
     function toggleSkipPhone(phone) {
@@ -1739,6 +1774,7 @@
               <button class="wa-link" onclick="openWaFor('${c.phone}', '${safeName}')">إرسال</button>
               <button class="vip-toggle-btn ${isVip ? 'is-vip' : ''}" onclick="toggleVipPhone('${c.phone}')">${isVip ? 'تحويل لعادي' : '⭐ ترقية VIP'}</button>
               <button class="ghost" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleSkipPhone('${c.phone}')">${isSkip ? 'إلغاء التخطي' : 'تخطي'}</button>
+              <button class="danger" style="padding:5px 10px; font-size:0.78rem;" onclick="deleteContactPhone('${c.phone}')">حذف</button>
             </td>
           </tr>
         `;
@@ -2650,7 +2686,7 @@
 
     function exportFullSystemBackup() {
       const backup = {
-        system: 'HOTERA_SYSTEM v11.0 ROYAL-PRO',
+        system: 'HOTERA_SYSTEM v11.1 ROYAL-PRO',
         exportedAt: new Date().toISOString(),
         rooms,
         crmRecords,
