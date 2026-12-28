@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v11.4 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v11.5 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -674,7 +674,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.4 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.5 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -694,7 +694,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.4 ROYAL-PRO</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.5 ROYAL-PRO</span></div>
         </div>
       </div>
     </header>
@@ -844,10 +844,10 @@
         <div class="card-3d panel">
           <h2><span>2. رسالة العرض ومعاينتها</span></h2>
           <label>اسم الفندق / النظام</label>
-          <input id="offerBrand" value="HOTERA_SYSTEM" oninput="updatePreview()" />
+          <input id="offerBrand" value="ضيوف التوحيد" oninput="updatePreview()" />
 
           <label>رابط موقع الحجز</label>
-          <input id="offerUrl" value="https://username.github.io/hotera-system/" oninput="updatePreview()" />
+          <input id="offerUrl" value="https://dioufalmaqam.com/" oninput="updatePreview()" />
 
           <label>قوالب جاهزة سريعة (اختر قالباً أو عدّل مباشرة)</label>
           <div class="tpl-chips">
@@ -857,10 +857,10 @@
             <button type="button" class="tpl-chip" onclick="applyWaTemplate('ramadan')">عروض رمضان / العمرة</button>
           </div>
           <label>نص الرسالة (المتغيرات المتاحة: {greeting} • {name} • {brand} • {url} • {phone})</label>
-          <textarea id="offerTemplate" oninput="updatePreview()">عزيزي {name}،
-تتوفر لدينا حالياً عروض حجوزات فندقية مميزة في مكة المكرمة ضمن {brand} بأسعار تنافسية ومباشرة.
+          <textarea id="offerTemplate" oninput="updatePreview()">{greeting} {name}،
+تتشرف شركة {brand} بدعوتكم للاطلاع على باقات الإقامة الفندقية المختارة في مكة المكرمة، حيث نجمع بين القرب من الحرم، وسلاسة الحجز، وراحة الضيافة التي تليق بضيوف الرحمن.
 
-للاطلاع على الغرف المتاحة وتأكيد الحجز:
+استعرض الغرف المتاحة وأكد حجزك مباشرة عبر المنصة الرسمية:
 {url}
 
 لإيقاف الرسائل الترويجية، أرسل: إيقاف</textarea>
@@ -1183,7 +1183,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v11.4 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v11.5 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1251,9 +1251,9 @@
     const greetingsPool = ['مرحباً', 'أهلاً وسهلاً', 'السلام عليكم', 'تحية طيبة'];
     const waTemplates = {
       offer: `{greeting} {name}،
-تتوفر لدينا حالياً عروض حجوزات فندقية مميزة في مكة المكرمة ضمن {brand} بأسعار تنافسية ومباشرة.
+تتشرف شركة {brand} بدعوتكم للاطلاع على باقات الإقامة الفندقية المختارة في مكة المكرمة، حيث نجمع بين القرب من الحرم، وسلاسة الحجز، وراحة الضيافة التي تليق بضيوف الرحمن.
 
-للاطلاع على الغرف المتاحة وتأكيد الحجز:
+استعرض الغرف المتاحة وأكد حجزك مباشرة عبر المنصة الرسمية:
 {url}
 
 لإيقاف الرسائل الترويجية، أرسل: إيقاف`,
@@ -1522,9 +1522,12 @@
         const raw = localStorage.getItem(OFFER_SETTINGS_KEY);
         if (!raw) return;
         const data = JSON.parse(raw);
-        if (data.brand && document.getElementById('offerBrand')) document.getElementById('offerBrand').value = data.brand;
-        if (typeof data.url === 'string' && document.getElementById('offerUrl')) document.getElementById('offerUrl').value = data.url;
-        if (typeof data.template === 'string' && document.getElementById('offerTemplate')) document.getElementById('offerTemplate').value = data.template;
+        const brandVal = (!data.brand || data.brand === 'HOTERA_SYSTEM') ? 'ضيوف التوحيد' : data.brand;
+        const urlVal = (!data.url || data.url.includes('username.github.io/hotera-system')) ? 'https://dioufalmaqam.com/' : data.url;
+        const tplVal = (!data.template || data.template.includes('username.github.io/hotera-system')) ? waTemplates.offer : data.template;
+        if (document.getElementById('offerBrand')) document.getElementById('offerBrand').value = brandVal;
+        if (document.getElementById('offerUrl')) document.getElementById('offerUrl').value = urlVal;
+        if (document.getElementById('offerTemplate')) document.getElementById('offerTemplate').value = tplVal;
         const st = document.getElementById('offerSaveStatus');
         if (st && data.savedAt) st.textContent = `✓ محفوظة (${data.savedAt})`;
       } catch (e) {}
@@ -1533,8 +1536,8 @@
     function resetOfferSettings() {
       if (!confirm('هل تريد استعادة النص الافتراضي لرسالة العرض؟')) return;
       localStorage.removeItem(OFFER_SETTINGS_KEY);
-      document.getElementById('offerBrand').value = 'HOTERA_SYSTEM';
-      document.getElementById('offerUrl').value = 'https://username.github.io/hotera-system/';
+      document.getElementById('offerBrand').value = 'ضيوف التوحيد';
+      document.getElementById('offerUrl').value = 'https://dioufalmaqam.com/';
       applyWaTemplate('offer');
       const st = document.getElementById('offerSaveStatus');
       if (st) st.textContent = 'تمت استعادة الافتراضي';
@@ -2859,7 +2862,7 @@
 
     function exportFullSystemBackup() {
       const backup = {
-        system: 'HOTERA_SYSTEM v11.4 ROYAL-PRO',
+        system: 'HOTERA_SYSTEM v11.5 ROYAL-PRO',
         exportedAt: new Date().toISOString(),
         rooms,
         crmRecords,
@@ -2882,7 +2885,7 @@
       currentInvoiceRoom = r;
       const base = Number(r.price || 0);
       const total = (base * 1.15).toFixed(2);
-      document.getElementById('invBrandLine').textContent = (document.getElementById('offerBrand')?.value || 'HOTERA_SYSTEM') + ' • فاتورة ضريبية مبسطة';
+      document.getElementById('invBrandLine').textContent = (document.getElementById('offerBrand')?.value || 'ضيوف التوحيد') + ' • فاتورة ضريبية مبسطة';
       document.getElementById('invCode').textContent = '#INV-' + String(r.id).slice(-5);
       document.getElementById('invDate').textContent = new Date().toLocaleDateString('ar-SA');
       document.getElementById('invRoom').textContent = r.room;
