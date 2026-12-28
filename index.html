@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v11.2 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v11.3 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -674,7 +674,7 @@
     <!-- شاشة ترحيب فندقية 3D -->
     <header class="hero-3d" id="heroTilt">
       <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.2 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
+        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.3 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
         <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
         <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
         <nav class="nav-tabs">
@@ -694,7 +694,7 @@
           <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
           <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
           <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.2 ROYAL-PRO</span></div>
+          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.3 ROYAL-PRO</span></div>
         </div>
       </div>
     </header>
@@ -867,6 +867,39 @@
 
           <label>معاينة الرسالة</label>
           <div class="preview-box" id="messagePreview"></div>
+        </div>
+      </div>
+
+      <div class="card-3d panel">
+        <h2>
+          <span>إضافة أرقام فردية أو قائمة سريعة للإرسال الجماعي</span>
+          <span class="pill-info">يدمج مباشرة مع الطابور والدفعات</span>
+        </h2>
+        <div class="row-fields" style="align-items:end;">
+          <div>
+            <label>الاسم (اختياري)</label>
+            <input id="manualName" placeholder="مثال: أبو محمد" />
+          </div>
+          <div>
+            <label>رقم الجوال (واتساب)</label>
+            <input id="manualPhone" placeholder="0501234567 أو 966501234567" />
+          </div>
+          <div>
+            <label>الفئة</label>
+            <select id="manualTier">
+              <option value="regular">عادي</option>
+              <option value="vip">⭐ VIP</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="primary" style="width:100%;" onclick="addManualContact()">+ إضافة للقائمة</button>
+          </div>
+        </div>
+        <label style="margin-top:12px;">أو لصق عدة أرقام دفعة واحدة (سطر لكل رقم، أو الاسم ثم الرقم مفصول بفاصلة)</label>
+        <textarea id="manualBulkText" style="min-height:78px;" placeholder="أبو خالد, 0551112233&#10;966509998877&#10;فاطمة - 0543332211"></textarea>
+        <div class="btn-row">
+          <button type="button" class="whatsapp" onclick="addManualBulkContacts()">إضافة الأرقام الملصقة وبدء الدفعة</button>
+          <button type="button" class="ghost" onclick="document.getElementById('manualBulkText').value=''">مسح النص</button>
         </div>
       </div>
 
@@ -1144,7 +1177,7 @@
   </div>
 
     <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v11.2 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
+  <div class="footer">HOTERA_SYSTEM v11.3 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
   </div>
 
   <script>
@@ -1284,6 +1317,82 @@
       showToast(`تم تصدير تقرير ${sentList.length} رقم`);
     }
 
+
+    function ensureQueueVisibleForManual() {
+      const qBox = document.getElementById('queueBox');
+      if (qBox && contacts.length) qBox.style.display = 'block';
+      if (queueIndex < 0 || queueIndex >= contacts.length) {
+        queueIndex = contacts.findIndex(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
+        if (queueIndex < 0) queueIndex = 0;
+      }
+      updateStats();
+      updateQueueInfo();
+      renderContactsTable(1);
+    }
+
+    function addManualContact() {
+      const cc = (document.getElementById('countryCode')?.value || '966').replace(/\D/g, '') || '966';
+      const name = (document.getElementById('manualName')?.value || '').trim();
+      const rawPhone = document.getElementById('manualPhone')?.value || '';
+      const tier = document.getElementById('manualTier')?.value || 'regular';
+      const phone = normalizePhone(rawPhone, cc);
+      if (!phone) return alert('أدخل رقم جوال صحيح (مثال: 0501234567 أو 966501234567).');
+
+      const existsIdx = contacts.findIndex(c => c.phone === phone);
+      if (existsIdx >= 0) {
+        if (name) contacts[existsIdx].name = name;
+        queueIndex = existsIdx;
+        showToast('الرقم موجود مسبقاً وتم تحديده كالتالي في الطابور');
+      } else {
+        contacts.unshift({ phone, name, source: 'إضافة يدوية' });
+        queueIndex = 0;
+        showToast('تمت إضافة الرقم إلى قائمة الإرسال الجماعي ✅');
+      }
+
+      if (tier === 'vip') {
+        vipSet.add(phone);
+        saveSetDebounced('hotera_vip_phones_v1', vipSet);
+      }
+      document.getElementById('manualName').value = '';
+      document.getElementById('manualPhone').value = '';
+      ensureQueueVisibleForManual();
+    }
+
+    function addManualBulkContacts() {
+      const cc = (document.getElementById('countryCode')?.value || '966').replace(/\D/g, '') || '966';
+      const tier = document.getElementById('manualTier')?.value || 'regular';
+      const rawText = (document.getElementById('manualBulkText')?.value || '').trim();
+      if (!rawText) return alert('الصق رقماً واحداً أو أكثر في الخانة أولاً.');
+
+      const lines = rawText.split(/\r?\n/);
+      const existingPhones = new Set(contacts.map(c => c.phone));
+      let added = 0;
+      let skipped = 0;
+
+      for (const line of lines) {
+        const cleanLine = line.trim();
+        if (!cleanLine) continue;
+        const phoneMatch = cleanLine.match(/(?:\+?\d[\d\s\-()]{7,16}\d)/);
+        if (!phoneMatch) { skipped++; continue; }
+        const phone = normalizePhone(phoneMatch[0], cc);
+        if (!phone) { skipped++; continue; }
+        const namePart = cleanLine.replace(phoneMatch[0], '').replace(/[,|\-–—:]+/g, ' ').trim();
+
+        if (tier === 'vip') vipSet.add(phone);
+        if (!existingPhones.has(phone)) {
+          existingPhones.add(phone);
+          contacts.unshift({ phone, name: namePart, source: 'إضافة يدوية جماعية' });
+          added++;
+        } else {
+          skipped++;
+        }
+      }
+
+      if (tier === 'vip') saveSetDebounced('hotera_vip_phones_v1', vipSet);
+      queueIndex = 0;
+      ensureQueueVisibleForManual();
+      showToast(`تمت إضافة ${added} رقم جديد (${skipped} مكرر/غير صالح)`);
+    }
 
     function deleteContactPhone(phone) {
       if (!phone) return;
@@ -2705,7 +2814,7 @@
 
     function exportFullSystemBackup() {
       const backup = {
-        system: 'HOTERA_SYSTEM v11.2 ROYAL-PRO',
+        system: 'HOTERA_SYSTEM v11.3 ROYAL-PRO',
         exportedAt: new Date().toISOString(),
         rooms,
         crmRecords,
