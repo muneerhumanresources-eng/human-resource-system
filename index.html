@@ -473,6 +473,7 @@
 
       <div class="nav-group-label">العمليات الرئيسية</div>
       <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 لوحة التحكم</button>
+      <button class="nav-item" data-tab="comm" onclick="switchTab('comm', this)" style="border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12);">💬 مركز التواصل والمجموعات</button>
       <button class="nav-item" data-tab="crm" onclick="switchTab('crm', this)">👥 كشف العملاء CRM</button>
       <button class="nav-item" data-tab="excel" onclick="switchTab('excel', this)">📲 إكسل وحملات واتساب</button>
       <button class="nav-item" data-tab="vip" onclick="switchTab('vip', this)">⭐ حملات VIP</button>
@@ -530,6 +531,139 @@
                 <button class="primary" onclick="switchTab('excel', document.querySelector('[data-tab=excel]'))">بدء حملة واتساب</button>
                 <button class="ghost" onclick="exportFullSystemBackup()">💾 تصدير نسخة JSON</button>
                 <button class="ghost" onclick="window.print()">🖨️ طباعة تقرير</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 1b. مركز التواصل والمجموعات (واجهة موحدة وسلسة للواتساب) -->
+        <section id="tab-comm" class="section">
+          <div class="card" style="border:1.5px solid var(--emerald);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">💬 مركز التواصل مع العملاء والمجموعات (واتساب)</h2>
+                <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">اختر المجموعة، راجع الرسالة، وأرسل للعملاء واحداً تلو الآخر أو بدفعات منظمة بكل سلاسة.</div>
+              </div>
+              <div class="btn-row" style="margin:0;">
+                <span class="pill-info" id="commTotalBadge">إجمالي الأرقام: 0</span>
+                <button type="button" class="ghost" onclick="switchTab('excel', document.querySelector('[data-tab=excel]'))">📥 استيراد إكسل جديد</button>
+              </div>
+            </div>
+
+            <!-- 1) شريط المجموعات السريع -->
+            <div style="margin-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:0.9rem;">1. اختر أو فعّل المجموعة المستهدفة:</strong>
+                <button type="button" class="ghost" style="padding:5px 10px; font-size:0.78rem;" onclick="createCustomCommGroup()">+ إنشاء مجموعة جديدة</button>
+              </div>
+              <div id="commGroupsBar" class="filter-pills" style="gap:8px;"></div>
+            </div>
+
+            <div class="grid-2">
+              <!-- 2) الرسالة والمعاينة -->
+              <div style="background:var(--bg-card-2); border:1px solid var(--border); border-radius:16px; padding:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong style="font-size:0.92rem;">2. نص الرسالة للمجموعة المختارة</strong>
+                  <span class="pill-info" id="commActiveGroupLabel">الكل</span>
+                </div>
+                <div class="row-fields" style="margin-bottom:8px;">
+                  <div>
+                    <label>اسم الجهة / الفندق</label>
+                    <input id="commBrand" value="ضيوف التوحيد" oninput="updateCommPreview()" />
+                  </div>
+                  <div>
+                    <label>رابط العرض / الحجز</label>
+                    <input id="commUrl" value="https://dioufalmaqam.com/" oninput="updateCommPreview()" />
+                  </div>
+                </div>
+                <div class="tpl-chips">
+                  <button type="button" class="tpl-chip" onclick="applyCommTemplate('offer')">موسمي مكة</button>
+                  <button type="button" class="tpl-chip" onclick="applyCommTemplate('vip')">VIP خاص</button>
+                  <button type="button" class="tpl-chip" onclick="applyCommTemplate('followup')">تذكير حجز</button>
+                  <button type="button" class="tpl-chip" onclick="applyCommTemplate('ramadan')">رمضان / العمرة</button>
+                </div>
+                <textarea id="commTemplate" style="min-height:115px;" oninput="updateCommPreview()">{greeting} {name}،
+تتشرف {brand} بدعوتكم للاطلاع على باقات الإقامة الفندقية المختارة في مكة المكرمة بأسعار مميزة وحجز مباشر.
+
+احجز عبر الرابط:
+{url}
+
+لإيقاف الرسائل، أرسل: إيقاف</textarea>
+                <div class="btn-row">
+                  <button type="button" class="primary" onclick="saveCommSettings()">💾 حفظ الرسالة</button>
+                  <button type="button" class="ghost" onclick="copyCommMessage()">نسخ الرسالة</button>
+                </div>
+                <label style="margin-top:10px;">معاينة سريعة للرسالة</label>
+                <div class="preview-box" id="commPreview" style="min-height:95px;"></div>
+              </div>
+
+              <!-- 3) لوحة الإرسال السلس -->
+              <div style="background:var(--bg-card-2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+                <strong style="font-size:0.92rem;">3. طابور الإرسال السلس على واتساب</strong>
+                <div class="wa-mini-grid" style="margin-top:0;">
+                  <div class="wa-mini-stat"><strong id="commStatTotal">0</strong><span>إجمالي المجموعة</span></div>
+                  <div class="wa-mini-stat"><strong id="commStatPending">0</strong><span>بانتظار الإرسال</span></div>
+                  <div class="wa-mini-stat"><strong id="commStatSent">0</strong><span>تم الإرسال</span></div>
+                  <div class="wa-mini-stat"><strong id="commStatPct">0%</strong><span>الإنجاز</span></div>
+                </div>
+                <div class="wa-progress-wrap" style="margin-top:0;"><div class="wa-progress-bar" id="commProgressBar"></div></div>
+
+                <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:12px;">
+                  <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">العميل التالي في الطابور:</div>
+                  <div id="commNextInfo" style="font-size:1rem; font-weight:900; margin:4px 0;">لا يوجد عملاء بانتظار الإرسال</div>
+                  <div class="btn-row" style="margin-top:8px;">
+                    <button type="button" class="whatsapp" style="flex:1;" onclick="commSendNext()">📲 إرسال للعميل التالي</button>
+                    <button type="button" class="ghost" onclick="commSkipNext()">تخطي</button>
+                  </div>
+                </div>
+
+                <div class="row-fields">
+                  <div>
+                    <label>عدد الدفعة التلقائية</label>
+                    <select id="commBatchSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select>
+                  </div>
+                  <div>
+                    <label>الفاصل الزمني (ث)</label>
+                    <input id="commDelaySec" type="number" min="4" value="8" />
+                  </div>
+                </div>
+                <div class="btn-row" style="margin-top:0;">
+                  <button type="button" class="gold-btn" id="commBulkBtn" onclick="toggleCommBulk()" style="flex:1;">▶️ بدء الإرسال المتتابع للدفعة</button>
+                  <button type="button" class="ghost" onclick="commResetGroupSent()">تصفير المرسل</button>
+                </div>
+                <div id="commBulkStatus" style="font-size:0.8rem; font-weight:700; color:var(--muted);">جاهز للإرسال.</div>
+              </div>
+            </div>
+
+            <!-- 4) جدول عملاء المجموعة المختارة -->
+            <div style="margin-top:18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                <strong style="font-size:0.92rem;">4. قائمة عملاء المجموعة المختارة</strong>
+                <div class="btn-row" style="margin:0;">
+                  <input id="commSearch" placeholder="بحث بالاسم أو الجوال..." style="width:200px; padding:7px 11px;" oninput="renderCommCenter()" />
+                  <select id="commStatusFilter" style="width:130px; padding:7px 10px;" onchange="renderCommCenter()">
+                    <option value="all">الكل</option>
+                    <option value="pending">بانتظار</option>
+                    <option value="sent">تم الإرسال</option>
+                    <option value="skipped">متخطى</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>الاسم</th>
+                      <th>رقم الواتساب</th>
+                      <th>المجموعة / المصدر</th>
+                      <th>الحالة</th>
+                      <th>إجراء سريع</th>
+                    </tr>
+                  </thead>
+                  <tbody id="commTableBody"></tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -998,6 +1132,7 @@
       try { if (name === 'shops' && typeof renderShops === 'function') renderShops(); } catch (e) {}
       try { if (name === 'vip' && typeof renderTierTable === 'function') renderTierTable('vip'); } catch (e) {}
       try { if (name === 'regular' && typeof renderTierTable === 'function') renderTierTable('regular'); } catch (e) {}
+      try { if (name === 'comm' && typeof renderCommCenter === 'function') renderCommCenter(); } catch (e) {}
     }
 
     function handleGlobalSearch(val) {
@@ -3502,5 +3637,278 @@
     renderTierTable('vip');
     renderTierTable('regular');
   </script>
+
+  <script>
+    const COMM_GROUPS_KEY = 'hotera_comm_groups_v1';
+    const COMM_SETTINGS_KEY = 'hotera_comm_settings_v1';
+    let commActiveGroup = 'all';
+    let commCustomGroups = JSON.parse(localStorage.getItem(COMM_GROUPS_KEY) || '[]'); // [{id, name}]
+    let commBulkTimer = null;
+    let commBulkLeft = 0;
+
+    function getCommGroupList() {
+      const base = [
+        { id: 'all', name: 'الكل', icon: '🌐' },
+        { id: 'vip', name: 'عملاء VIP', icon: '⭐' },
+        { id: 'regular', name: 'العملاء العاديين', icon: '👤' }
+      ];
+      return base.concat(commCustomGroups.map(g => ({ ...g, icon: '📁' })));
+    }
+
+    function createCustomCommGroup() {
+      const name = prompt('اكتب اسم المجموعة الجديدة (مثال: شركات سياحة، عوائل مكة، متابعة):');
+      if (!name || !name.trim()) return;
+      const id = 'grp_' + Date.now();
+      commCustomGroups.push({ id, name: name.trim() });
+      localStorage.setItem(COMM_GROUPS_KEY, JSON.stringify(commCustomGroups));
+      commActiveGroup = id;
+      renderCommCenter();
+      showToast(`تم إنشاء المجموعة: ${name.trim()} ✅`);
+    }
+
+    function selectCommGroup(id) {
+      stopCommBulk();
+      commActiveGroup = id;
+      renderCommCenter();
+    }
+
+    function getCommContacts(groupId = commActiveGroup) {
+      if (groupId === 'vip') return contacts.filter(c => vipSet.has(c.phone));
+      if (groupId === 'regular') return contacts.filter(c => !vipSet.has(c.phone));
+      if (groupId === 'all') return contacts.slice();
+      return contacts.filter(c => c.groupId === groupId);
+    }
+
+    function assignPhoneToGroup(phone, groupId) {
+      const c = contacts.find(x => x.phone === phone);
+      if (!c) return;
+      if (groupId === 'vip') {
+        vipSet.add(phone);
+        saveSetDebounced('hotera_vip_phones_v1', vipSet);
+      } else if (groupId === 'regular') {
+        vipSet.delete(phone);
+        saveSetDebounced('hotera_vip_phones_v1', vipSet);
+      } else {
+        c.groupId = groupId;
+      }
+      renderCommCenter();
+      showToast('تم تحديث مجموعة العميل ✅');
+    }
+
+    function composeCommMessage(name, phone) {
+      const brand = (document.getElementById('commBrand')?.value || 'ضيوف التوحيد').trim();
+      const url = (document.getElementById('commUrl')?.value || '').trim();
+      const tpl = document.getElementById('commTemplate')?.value || '';
+      const greet = greetingsPool[Math.floor(Math.random() * greetingsPool.length)];
+      return tpl
+        .replaceAll('{greeting}', greet)
+        .replaceAll('{name}', name || 'العميل')
+        .replaceAll('{brand}', brand)
+        .replaceAll('{url}', url)
+        .replaceAll('{phone}', phone || '');
+    }
+
+    function updateCommPreview() {
+      const el = document.getElementById('commPreview');
+      if (el) el.textContent = composeCommMessage('العميل', '');
+    }
+
+    function applyCommTemplate(key) {
+      const map = {
+        offer: waTemplates.offer,
+        vip: vipTemplates?.royal || waTemplates.vip,
+        followup: waTemplates.followup,
+        ramadan: waTemplates.ramadan
+      };
+      if (map[key]) {
+        document.getElementById('commTemplate').value = map[key];
+        updateCommPreview();
+        saveCommSettings(true);
+      }
+    }
+
+    function saveCommSettings(silent = false) {
+      const payload = {
+        brand: document.getElementById('commBrand')?.value || 'ضيوف التوحيد',
+        url: document.getElementById('commUrl')?.value || '',
+        template: document.getElementById('commTemplate')?.value || ''
+      };
+      localStorage.setItem(COMM_SETTINGS_KEY, JSON.stringify(payload));
+      if (!silent) showToast('تم حفظ رسالة التواصل بنجاح ✅');
+    }
+
+    function restoreCommSettings() {
+      try {
+        const raw = localStorage.getItem(COMM_SETTINGS_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.brand && document.getElementById('commBrand')) document.getElementById('commBrand').value = d.brand;
+        if (d.url && document.getElementById('commUrl')) document.getElementById('commUrl').value = d.url;
+        if (d.template && document.getElementById('commTemplate')) document.getElementById('commTemplate').value = d.template;
+      } catch (e) {}
+      updateCommPreview();
+    }
+
+    function copyCommMessage() {
+      navigator.clipboard.writeText(composeCommMessage('العميل', '')).then(() => showToast('تم نسخ الرسالة ✅'));
+    }
+
+    function commOpenWa(phone, name) {
+      markSent(phone);
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(composeCommMessage(name, phone))}`;
+      window.open(url, '_blank');
+      renderCommCenter();
+    }
+
+    function commSendNext() {
+      const list = getCommContacts();
+      const next = list.find(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
+      if (!next) return showToast('تم الإرسال لجميع عملاء هذه المجموعة ✅');
+      commOpenWa(next.phone, next.name);
+    }
+
+    function commSkipNext() {
+      const list = getCommContacts();
+      const next = list.find(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
+      if (!next) return;
+      skippedSet.add(next.phone);
+      saveSetDebounced('hotera_skipped_phones_v1', skippedSet);
+      renderCommCenter();
+    }
+
+    function stopCommBulk() {
+      if (commBulkTimer) { clearTimeout(commBulkTimer); commBulkTimer = null; }
+      commBulkLeft = 0;
+      const btn = document.getElementById('commBulkBtn');
+      const st = document.getElementById('commBulkStatus');
+      if (btn) btn.textContent = '▶️ بدء الإرسال المتتابع للدفعة';
+      if (st) st.textContent = 'متوقف / جاهز للإرسال.';
+    }
+
+    function toggleCommBulk() {
+      if (commBulkTimer) return stopCommBulk();
+      const pending = getCommContacts().filter(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
+      if (!pending.length) return alert('لا يوجد عملاء بانتظار الإرسال في هذه المجموعة.');
+      commBulkLeft = Number(document.getElementById('commBatchSize')?.value) || 20;
+      const delayMs = Math.max(4, Number(document.getElementById('commDelaySec')?.value) || 8) * 1000;
+      const btn = document.getElementById('commBulkBtn');
+      if (btn) btn.textContent = '⏸ إيقاف الدفعة';
+
+      const step = () => {
+        const next = getCommContacts().find(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
+        if (!next || commBulkLeft <= 0) {
+          stopCommBulk();
+          showToast('اكتملت دفعة الإرسال بنجاح ✅');
+          return;
+        }
+        commOpenWa(next.phone, next.name);
+        commBulkLeft--;
+        const st = document.getElementById('commBulkStatus');
+        if (st) st.textContent = `جاري الإرسال... المتبقي في الدفعة: ${commBulkLeft} (التالي بعد ${delayMs/1000}ث)`;
+        if (commBulkLeft <= 0) {
+          stopCommBulk();
+          showToast('اكتملت دفعة الإرسال بنجاح ✅');
+          return;
+        }
+        commBulkTimer = setTimeout(step, delayMs);
+      };
+      step();
+    }
+
+    function commResetGroupSent() {
+      const list = getCommContacts();
+      if (!list.length) return;
+      if (!confirm('تصفير حالة الإرسال لعملاء هذه المجموعة فقط؟')) return;
+      for (const c of list) {
+        sentSet.delete(c.phone);
+        skippedSet.delete(c.phone);
+      }
+      saveSetDebounced('hotera_sent_phones_v2', sentSet);
+      saveSetDebounced('hotera_skipped_phones_v1', skippedSet);
+      renderCommCenter();
+      showToast('تم تصفير سجل المجموعة ✅');
+    }
+
+    function renderCommCenter() {
+      const groups = getCommGroupList();
+      const bar = document.getElementById('commGroupsBar');
+      if (bar) {
+        bar.innerHTML = groups.map(g => {
+          const count = getCommContacts(g.id).length;
+          const active = g.id === commActiveGroup;
+          return `<button type="button" class="filter-pill ${active ? 'active' : ''}" onclick="selectCommGroup('${g.id}')">${g.icon} ${g.name} (${count})</button>`;
+        }).join('');
+      }
+      const activeObj = groups.find(g => g.id === commActiveGroup) || groups[0];
+      const lbl = document.getElementById('commActiveGroupLabel');
+      if (lbl) lbl.textContent = activeObj.name;
+      const totBadge = document.getElementById('commTotalBadge');
+      if (totBadge) totBadge.textContent = `إجمالي الأرقام: ${contacts.length.toLocaleString('en-US')}`;
+
+      const groupList = getCommContacts();
+      let sent = 0, skip = 0;
+      for (const c of groupList) {
+        if (sentSet.has(c.phone)) sent++;
+        else if (skippedSet.has(c.phone)) skip++;
+      }
+      const pending = Math.max(0, groupList.length - sent - skip);
+      const pct = groupList.length ? Math.round(((sent + skip) / groupList.length) * 100) : 0;
+
+      const sEl = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      sEl('commStatTotal', groupList.length.toLocaleString('en-US'));
+      sEl('commStatPending', pending.toLocaleString('en-US'));
+      sEl('commStatSent', sent.toLocaleString('en-US'));
+      sEl('commStatPct', pct + '%');
+      const pBar = document.getElementById('commProgressBar');
+      if (pBar) pBar.style.width = pct + '%';
+
+      const next = groupList.find(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
+      const nextEl = document.getElementById('commNextInfo');
+      if (nextEl) {
+        nextEl.textContent = next ? `${next.name || 'عميل'} — +${next.phone}` : 'لا يوجد عملاء بانتظار الإرسال';
+      }
+
+      const q = (document.getElementById('commSearch')?.value || '').trim().toLowerCase();
+      const stF = document.getElementById('commStatusFilter')?.value || 'all';
+      const filtered = groupList.filter(c => {
+        const mQ = !q || c.phone.includes(q) || (c.name && c.name.toLowerCase().includes(q));
+        if (!mQ) return false;
+        if (stF === 'sent') return sentSet.has(c.phone);
+        if (stF === 'skipped') return skippedSet.has(c.phone) && !sentSet.has(c.phone);
+        if (stF === 'pending') return !sentSet.has(c.phone) && !skippedSet.has(c.phone);
+        return true;
+      });
+
+      const tbody = document.getElementById('commTableBody');
+      if (!tbody) return;
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">لا توجد بيانات مطابقة في هذه المجموعة.</td></tr>';
+        return;
+      }
+      const groupOpts = groups.filter(g => g.id !== 'all');
+      tbody.innerHTML = filtered.slice(0, 100).map((c, idx) => {
+        const isS = sentSet.has(c.phone);
+        const isK = skippedSet.has(c.phone);
+        const safeName = (c.name || '').replace(/'/g, "\'");
+        const badge = isS ? '<span class="badge b-sent">تم الإرسال</span>' : (isK ? '<span class="badge b-skip">متخطى</span>' : '<span class="badge b-ok">بانتظار</span>');
+        const curGrp = vipSet.has(c.phone) ? 'vip' : (c.groupId || 'regular');
+        const selHtml = `<select style="padding:4px 6px; font-size:0.78rem; width:auto;" onchange="assignPhoneToGroup('${c.phone}', this.value)">` +
+          groupOpts.map(g => `<option value="${g.id}" ${g.id === curGrp ? 'selected' : ''}>${g.name}</option>`).join('') +
+          `</select>`;
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${c.name || '-'}</strong></td>
+          <td dir="ltr" style="text-align:right;">+${c.phone}</td>
+          <td>${selHtml}</td>
+          <td>${badge}</td>
+          <td><button type="button" class="whatsapp" style="padding:5px 12px; font-size:0.78rem;" onclick="commOpenWa('${c.phone}', '${safeName}')">إرسال واتساب</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    restoreCommSettings();
+    renderCommCenter();
+  </script>
+
 </body>
 </html>
