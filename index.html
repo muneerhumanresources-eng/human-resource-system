@@ -1765,6 +1765,17 @@
           removedCount
         }));
         updateImportedFilesMeta();
+        try {
+          const savedNames = JSON.parse(localStorage.getItem('hotera_contact_names_v1') || '{}');
+          if (savedNames && typeof savedNames === 'object') {
+            for (const c of contacts) {
+              if (!c.name && savedNames[c.phone]) c.name = savedNames[c.phone];
+            }
+            renderContactsTable(1);
+            if (typeof renderTierTable === 'function') { renderTierTable('vip'); renderTierTable('regular'); }
+            if (typeof renderCommCenter === 'function') renderCommCenter();
+          }
+        } catch (e) {}
         const st = document.getElementById('excelSaveStatus');
         if (st) st.textContent = `محفوظة محلياً (${uploadedFiles.length} ملف)`;
         showToast('تم حفظ ملفات الإكسل — لن تُحذف بعد التحديث ✅');
@@ -1865,7 +1876,9 @@
       if (prefPhone && headers.includes(prefPhone)) phoneSel.value = prefPhone;
       else if (pMatch) phoneSel.value = pMatch;
 
-      if (prefName && (prefName === '-1' || headers.includes(prefName))) nameSel.value = prefName;
+      if (prefName && prefName !== '-1' && headers.includes(prefName)) nameSel.value = prefName;
+      else if (nMatch) nameSel.value = nMatch;
+      else if (prefName === '-1') nameSel.value = '-1';
       else if (nMatch) nameSel.value = nMatch;
 
       document.getElementById('columnMapper').style.display = 'block';
@@ -1924,6 +1937,33 @@
       rebuildMergedHeadersAndExtract();
     });
 
+    
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function resolveContactName(c) {
+      if (!c) return '';
+      const direct = c.name ? String(c.name).trim() : '';
+      if (direct && direct !== '-' && direct !== 'عميل') return direct;
+      const pDigits = String(c.phone || '').replace(/\D/g, '');
+      const tail = pDigits.slice(-9);
+      if (Array.isArray(crmRecords) && pDigits) {
+        const hit = crmRecords.find(r => {
+          const rp = String(r.phone || '').replace(/\D/g, '');
+          return (rp === pDigits || (tail.length >= 8 && rp.endsWith(tail))) && r.name && String(r.name).trim();
+        });
+        if (hit) return String(hit.name).trim();
+      }
+      if (Array.isArray(rooms) && pDigits) {
+        const rHit = rooms.find(r => {
+          const rp = String(r.phone || '').replace(/\D/g, '');
+          return (rp === pDigits || (tail.length >= 8 && rp.endsWith(tail))) && r.guest && String(r.guest).trim();
+        });
+        if (rHit) return String(rHit.guest).trim();
+      }
+      return direct;
+    }
+
     function extractFromWorkbook() {
       stopBulkQueue();
       const pHeader = document.getElementById('phoneCol').value;
@@ -1952,7 +1992,25 @@
             continue;
           }
           seen.add(phone);
-          const name = nIdx >= 0 ? String(row[nIdx] || '').trim() : '';
+          let name = nIdx >= 0 ? String(row[nIdx] || '').trim() : '';
+          if (!name) {
+            const nameCols = fileObj.headers
+              .map((h, hi) => ({ h: String(h || ''), hi }))
+              .filter(x => x.hi !== pIdx && /اسم|نزيل|ضيف|عميل|اللقب|العائلة|name|guest|client|full|first|last/i.test(x.h));
+            if (nameCols.length) {
+              name = nameCols.map(x => String(row[x.hi] || '').trim()).filter(Boolean).join(' ').trim();
+            }
+          }
+          if (!name) {
+            const firstTextIdx = fileObj.headers.findIndex((h, hi) => {
+              if (hi === pIdx) return false;
+              const val = String(row[hi] || '').trim();
+              if (!val) return false;
+              const digits = val.replace(/\D/g, '');
+              return digits.length < 7 && !/^(vip|عادي|جاهز|مرسل|متخطى|xlsx|csv)$/i.test(val);
+            });
+            if (firstTextIdx >= 0) name = String(row[firstTextIdx] || '').trim();
+          }
           list.push({ phone, name, source: fileObj.name });
         }
       }
@@ -1963,6 +2021,13 @@
       if (queueIndex < 0) queueIndex = 0;
 
       document.getElementById('queueBox').style.display = contacts.length ? 'block' : 'none';
+      try {
+        const nameMap = JSON.parse(localStorage.getItem('hotera_contact_names_v1') || '{}');
+        for (const c of contacts) {
+          if (c.name) nameMap[c.phone] = c.name;
+        }
+        localStorage.setItem('hotera_contact_names_v1', JSON.stringify(nameMap));
+      } catch (e) {}
       updateStats();
       updateQueueInfo();
       renderContactsTable(1);
@@ -2113,7 +2178,7 @@
         const isSent = sentSet.has(c.phone);
         const isSkip = skippedSet.has(c.phone);
         const isVip = vipSet.has(c.phone);
-        const safeName = (c.name || '').replace(/'/g, "\'");
+        const displayName = resolveContactName(c); const safeName = displayName.replace(/'/g, "\\'");
         const tierBadge = isVip
           ? '<span class="badge b-vip">⭐ VIP</span>'
           : '<span class="badge b-regular">عادي</span>';
@@ -2123,7 +2188,7 @@
         return `
           <tr>
             <td>${start + idx + 1}</td>
-            <td>${c.name || '-'}</td>
+            <td>${escapeHtml(resolveContactName(c) || '-')}</td>
             <td dir="ltr" style="text-align:right;">+${c.phone}</td>
             <td><span class="source-tag">${c.source || '-'}</span></td>
             <td>${tierBadge}</td>
@@ -3519,11 +3584,11 @@
       tbody.innerHTML = list.slice(0, 100).map((c, idx) => {
         const isS = sentSet.has(c.phone);
         const isK = skippedSet.has(c.phone);
-        const safeName = (c.name || '').replace(/'/g, "\'");
+        const displayName = resolveContactName(c); const safeName = displayName.replace(/'/g, "\\'");
         const stBadge = isS ? '<span class="badge b-sent">تم فتح واتساب</span>' : (isK ? '<span class="badge b-skip">متخطى</span>' : '<span class="badge b-ok">بانتظار</span>');
         return `<tr>
           <td>${idx + 1}</td>
-          <td>${c.name || '-'}</td>
+          <td>${escapeHtml(resolveContactName(c) || '-')}</td>
           <td dir="ltr" style="text-align:right;">+${c.phone}</td>
           <td>${c.source || '-'}</td>
           <td>${stBadge}</td>
@@ -3590,12 +3655,12 @@
       tbody.innerHTML = list.slice(0, 100).map((c, idx) => {
         const isS = sentSet.has(c.phone);
         const isK = skippedSet.has(c.phone);
-        const safeName = (c.name || '').replace(/'/g, "\'");
+        const displayName = resolveContactName(c); const safeName = displayName.replace(/'/g, "\\'");
         const stBadge = isS ? '<span class="badge b-sent">تم فتح واتساب</span>' : (isK ? '<span class="badge b-skip">متخطى</span>' : '<span class="badge b-ok">بانتظار</span>');
         return `<tr>
           <td><input type="checkbox" class="${chkCls}" value="${c.phone}" /></td>
           <td>${idx + 1}</td>
-          <td>${c.name || '-'}</td>
+          <td>${escapeHtml(resolveContactName(c) || '-')}</td>
           <td dir="ltr" style="text-align:right;">+${c.phone}</td>
           <td>${c.source || '-'}</td>
           <td>${stBadge}</td>
@@ -3889,7 +3954,7 @@
       tbody.innerHTML = filtered.slice(0, 100).map((c, idx) => {
         const isS = sentSet.has(c.phone);
         const isK = skippedSet.has(c.phone);
-        const safeName = (c.name || '').replace(/'/g, "\'");
+        const displayName = resolveContactName(c); const safeName = displayName.replace(/'/g, "\\'");
         const badge = isS ? '<span class="badge b-sent">تم الإرسال</span>' : (isK ? '<span class="badge b-skip">متخطى</span>' : '<span class="badge b-ok">بانتظار</span>');
         const curGrp = vipSet.has(c.phone) ? 'vip' : (c.groupId || 'regular');
         const selHtml = `<select style="padding:4px 6px; font-size:0.78rem; width:auto;" onchange="assignPhoneToGroup('${c.phone}', this.value)">` +
@@ -3897,7 +3962,7 @@
           `</select>`;
         return `<tr>
           <td>${idx + 1}</td>
-          <td><strong>${c.name || '-'}</strong></td>
+          <td><strong>${escapeHtml(resolveContactName(c) || '-')}</strong></td>
           <td dir="ltr" style="text-align:right;">+${c.phone}</td>
           <td>${selHtml}</td>
           <td>${badge}</td>
