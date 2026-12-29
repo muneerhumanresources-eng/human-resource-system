@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v12.2 ROYAL-PRO | منصة إدارة الفنادق والمحلات والعملاء</title>
+  <title>HOTERA_SYSTEM v12.3 ROYAL-PRO | منصة إدارة الفنادق والمحلات والعملاء</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -461,7 +461,7 @@
     <!-- الشريط الجانبي الثابت -->
     <aside class="sidebar" id="sidebar">
       <div class="brand-box">
-        <div class="brand-title">✦ HOTERA_SYSTEM v12.2</div>
+        <div class="brand-title">✦ HOTERA_SYSTEM v12.3</div>
         <div class="brand-sub">ROYAL-PRO • إدارة الفنادق والمحلات والعملاء</div>
       </div>
 
@@ -777,6 +777,8 @@
               <input id="offerBrand" value="ضيوف التوحيد" oninput="updatePreview()" />
               <label>رابط الحجز</label>
               <input id="offerUrl" value="https://dioufalmaqam.com/" oninput="updatePreview()" />
+              <label>موقع الفندق (رابط خرائط جوجل)</label>
+              <input id="offerLocation" placeholder="https://maps.google.com/?q=..." oninput="updatePreview()" />
               <div class="tpl-chips">
                 <button type="button" class="tpl-chip" onclick="applyWaTemplate('offer')">موسمي مكة</button>
                 <button type="button" class="tpl-chip" onclick="applyWaTemplate('vip')">VIP عائلي</button>
@@ -855,6 +857,8 @@
               <input id="vipOfferBrand" value="ضيوف التوحيد" oninput="updateVipPreview()" />
               <label>رابط الحجز / العرض الخاص</label>
               <input id="vipOfferUrl" value="https://dioufalmaqam.com/" oninput="updateVipPreview()" />
+              <label>موقع الفندق (رابط خرائط جوجل)</label>
+              <input id="vipOfferLocation" placeholder="https://maps.google.com/?q=..." oninput="updateVipPreview()" />
               <div class="tpl-chips">
                 <button type="button" class="tpl-chip" onclick="applyVipTemplate('royal')">أجنحة ملكية</button>
                 <button type="button" class="tpl-chip" onclick="applyVipTemplate('family')">VIP عائلي</button>
@@ -917,6 +921,8 @@
               <input id="regOfferBrand" value="ضيوف التوحيد" oninput="updateRegPreview()" />
               <label>رابط الحجز المباشر</label>
               <input id="regOfferUrl" value="https://dioufalmaqam.com/" oninput="updateRegPreview()" />
+              <label>موقع الفندق (رابط خرائط جوجل)</label>
+              <input id="regOfferLocation" placeholder="https://maps.google.com/?q=..." oninput="updateRegPreview()" />
               <div class="tpl-chips">
                 <button type="button" class="tpl-chip" onclick="applyRegTemplate('offer')">موسمي مكة</button>
                 <button type="button" class="tpl-chip" onclick="applyRegTemplate('ramadan')">رمضان / العمرة</button>
@@ -1490,15 +1496,21 @@
     function composeMessage(name, phone) {
       const brand = document.getElementById('offerBrand').value.trim() || 'HOTERA_SYSTEM';
       const url = document.getElementById('offerUrl').value.trim();
+      const location = (document.getElementById('offerLocation')?.value || '').trim();
       const tpl = document.getElementById('offerTemplate').value;
       const useRand = document.getElementById('useRandomGreeting')?.value === '1';
       const greet = useRand ? greetingsPool[Math.floor(Math.random() * greetingsPool.length)] : 'عزيزي';
-      return tpl
+      let msg = tpl
         .replaceAll('{greeting}', greet)
         .replaceAll('{name}', name || 'العميل')
         .replaceAll('{brand}', brand)
         .replaceAll('{url}', url)
+        .replaceAll('{location}', location)
         .replaceAll('{phone}', phone || '');
+      if (location && !tpl.includes('{location}')) {
+        msg += `\n\n📍 موقع الفندق:\n${location}`;
+      }
+      return msg;
     }
 
     const OFFER_SETTINGS_KEY = 'hotera_offer_settings_v1';
@@ -1507,6 +1519,7 @@
       const payload = {
         brand: document.getElementById('offerBrand')?.value || 'HOTERA_SYSTEM',
         url: document.getElementById('offerUrl')?.value || '',
+        location: document.getElementById('offerLocation')?.value || '',
         template: document.getElementById('offerTemplate')?.value || '',
         savedAt: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
       };
@@ -1526,6 +1539,7 @@
         const tplVal = (!data.template || data.template.includes('username.github.io/hotera-system')) ? waTemplates.offer : data.template;
         if (document.getElementById('offerBrand')) document.getElementById('offerBrand').value = brandVal;
         if (document.getElementById('offerUrl')) document.getElementById('offerUrl').value = urlVal;
+        if (document.getElementById('offerLocation') && data.location) document.getElementById('offerLocation').value = data.location;
         if (document.getElementById('offerTemplate')) document.getElementById('offerTemplate').value = tplVal;
         const st = document.getElementById('offerSaveStatus');
         if (st && data.savedAt) st.textContent = `✓ محفوظة (${data.savedAt})`;
@@ -2992,7 +3006,7 @@
     }
 
     // حفظ تلقائي فوري عند الكتابة أو تغيير إعدادات العرض والربط والنماذج
-    ['offerBrand', 'offerUrl', 'offerTemplate', 'countryCode', 'phoneCol', 'nameCol', 'hotelWa'].forEach((id) => {
+    ['offerBrand', 'offerUrl', 'offerLocation', 'offerTemplate', 'vipOfferLocation', 'regOfferLocation', 'countryCode', 'phoneCol', 'nameCol', 'hotelWa'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => scheduleAutoSaveAll(false));
@@ -3172,15 +3186,21 @@
       const pfx = tier === 'vip' ? 'vip' : 'reg';
       const brand = (document.getElementById(pfx + 'OfferBrand')?.value || 'ضيوف التوحيد').trim();
       const url = (document.getElementById(pfx + 'OfferUrl')?.value || '').trim();
+      const location = (document.getElementById(pfx + 'OfferLocation')?.value || '').trim();
       const tpl = document.getElementById(pfx + 'OfferTemplate')?.value || '';
       const useRand = document.getElementById('useRandomGreeting')?.value === '1';
       const greet = useRand ? greetingsPool[Math.floor(Math.random() * greetingsPool.length)] : 'مرحباً';
-      return tpl
+      let msg = tpl
         .replaceAll('{greeting}', greet)
         .replaceAll('{name}', name || 'العميل')
         .replaceAll('{brand}', brand)
         .replaceAll('{url}', url)
+        .replaceAll('{location}', location)
         .replaceAll('{phone}', phone || '');
+      if (location && !tpl.includes('{location}')) {
+        msg += `\n\n📍 موقع الفندق:\n${location}`;
+      }
+      return msg;
     }
 
     function updateVipPreview() {
@@ -3213,6 +3233,7 @@
       const payload = {
         brand: document.getElementById(pfx + 'OfferBrand')?.value || 'ضيوف التوحيد',
         url: document.getElementById(pfx + 'OfferUrl')?.value || '',
+        location: document.getElementById(pfx + 'OfferLocation')?.value || '',
         template: document.getElementById(pfx + 'OfferTemplate')?.value || '',
         savedAt: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
       };
@@ -3230,6 +3251,7 @@
           const d = JSON.parse(raw);
           if (d.brand && document.getElementById(pfx + 'OfferBrand')) document.getElementById(pfx + 'OfferBrand').value = d.brand;
           if (d.url && document.getElementById(pfx + 'OfferUrl')) document.getElementById(pfx + 'OfferUrl').value = d.url;
+          if (d.location && document.getElementById(pfx + 'OfferLocation')) document.getElementById(pfx + 'OfferLocation').value = d.location;
           if (d.template && document.getElementById(pfx + 'OfferTemplate')) document.getElementById(pfx + 'OfferTemplate').value = d.template;
           const st = document.getElementById(pfx + 'OfferSaveStatus');
           if (st && d.savedAt) st.textContent = `✓ محفوظة (${d.savedAt})`;
