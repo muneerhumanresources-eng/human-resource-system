@@ -462,13 +462,11 @@
     <aside class="sidebar" id="sidebar">
       <div class="brand-box">
         <div class="brand-title">✦ HOTERA_SYSTEM v12.3</div>
-        <div class="brand-sub">ROYAL-PRO • إدارة الفنادق والمحلات والعملاء</div>
+        <div class="brand-sub">ROYAL-PRO • منصة التواصل مع العملاء وحملات واتساب</div>
       </div>
 
       <div class="nav-group-label">العمليات الرئيسية</div>
       <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 لوحة التحكم</button>
-      <button class="nav-item" data-tab="rooms" onclick="switchTab('rooms', this)">🏨 الغرف والحجوزات</button>
-      <button class="nav-item" data-tab="shops" onclick="switchTab('shops', this)">🏪 المحلات التجارية</button>
       <button class="nav-item" data-tab="crm" onclick="switchTab('crm', this)">👥 كشف العملاء CRM</button>
       <button class="nav-item" data-tab="excel" onclick="switchTab('excel', this)">📲 إكسل وحملات واتساب</button>
       <button class="nav-item" data-tab="vip" onclick="switchTab('vip', this)">⭐ حملات VIP</button>
@@ -485,7 +483,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <button class="menu-toggle" onclick="toggleSidebar()">☰ القائمة</button>
-          <input id="globalSearch" class="global-search" placeholder="بحث شامل (غرفة، عميل، جوال)..." oninput="handleGlobalSearch(this.value)" />
+          <input id="globalSearch" class="global-search" placeholder="بحث شامل (عميل، جوال)..." oninput="handleGlobalSearch(this.value)" />
         </div>
         <div class="topbar-right">
           <button class="ghost" id="cloudStatusBtn" onclick="openCloudSettings()"><span class="cloud-dot"></span>السحابة: إعداد الربط</button>
@@ -499,19 +497,9 @@
         <section id="tab-dashboard" class="section active">
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-label">إيرادات الغرف المسجلة</div>
-              <div class="kpi-val" id="stRevenue">0 ر.س</div>
-              <div class="kpi-sub" id="stRoomsMeta">0 غرفة مسجلة</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">نسبة الإشغال والتحويل</div>
-              <div class="kpi-val" id="stOccupancy">0%</div>
+              <div class="kpi-label">معدل تحويل العملاء (CRM)</div>
+              <div class="kpi-val" id="stConversionRate">0%</div>
               <div class="kpi-sub" id="stConversion">تحويل CRM: 0%</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">صافي إيرادات المحلات اليوم</div>
-              <div class="kpi-val" id="stShopNet">0 ر.س</div>
-              <div class="kpi-sub" id="stShopMeta">0 محل مسجل</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">الأرقام النظيفة / المرسلة</div>
@@ -521,14 +509,6 @@
           </div>
 
           <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <h2 class="card-title">مخطط الغرف البصري السريع</h2>
-                <button class="ghost" onclick="switchTab('rooms', document.querySelector('[data-tab=rooms]'))">إدارة الغرف</button>
-              </div>
-              <div class="room-grid" id="dashRoomGrid"></div>
-            </div>
-
             <div class="card">
               <div class="card-header">
                 <h2 class="card-title">ملخص الأداء والحملات</h2>
@@ -545,75 +525,6 @@
                 <button class="ghost" onclick="exportFullSystemBackup()">💾 تصدير نسخة JSON</button>
                 <button class="ghost" onclick="window.print()">🖨️ طباعة تقرير</button>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. الغرف والحجوزات -->
-        <section id="tab-rooms" class="section">
-          <div class="card">
-            <div class="card-header"><h2 class="card-title">إضافة / تحديث غرفة أو حجز</h2></div>
-            <form id="roomForm" class="row-fields">
-              <div><label>رقم الغرفة</label><input id="rNo" placeholder="101" required /></div>
-              <div><label>اسم النزيل</label><input id="rGuest" placeholder="أحمد السالم" required /></div>
-              <div><label>جوال النزيل</label><input id="rPhone" placeholder="966501234567" /></div>
-              <div><label>السعر (ر.س)</label><input id="rPrice" type="number" min="0" placeholder="450" required /></div>
-              <div>
-                <label>الحالة</label>
-                <select id="rStatus">
-                  <option value="occupied">مشغولة</option>
-                  <option value="available">متاحة</option>
-                  <option value="maintenance">صيانة</option>
-                </select>
-              </div>
-              <div style="display:flex; align-items:flex-end;">
-                <button type="submit" class="primary" style="width:100%;">حفظ السجل</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">سجل الغرف</h2>
-              <div class="btn-row" style="margin:0;">
-                <button class="ghost" onclick="exportRoomsJSON()">نسخة JSON</button>
-                <button class="ghost" onclick="window.print()">طباعة / PDF</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>الغرفة</th><th>النزيل</th><th>الجوال</th><th>الحالة</th><th>السعر</th><th>إجراءات</th></tr></thead>
-                <tbody id="roomsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 3. المحلات التجارية المستقلة (مبيعات / مصروفات / إيرادات) -->
-        <section id="tab-shops" class="section">
-          <div class="card">
-            <div class="card-header"><h2 class="card-title">تسجيل حركة يومية لمحل تجاري مستقل</h2></div>
-            <form id="shopForm" class="row-fields">
-              <div><label>اسم المحل</label><input id="sName" placeholder="مثال: عطور المسفلة" required /></div>
-              <div><label>التاريخ</label><input id="sDate" type="date" /></div>
-              <div><label>مبيعات اليوم (ر.س)</label><input id="sSales" type="number" min="0" placeholder="1200" required /></div>
-              <div><label>مصروفات اليوم (ر.س)</label><input id="sExpense" type="number" min="0" placeholder="250" required /></div>
-              <div style="display:flex; align-items:flex-end;">
-                <button type="submit" class="primary" style="width:100%;">حفظ الحركة</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">كشف المحلات التجارية</h2>
-              <button class="ghost" onclick="exportShopsCSV()">تصدير CSV</button>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>#</th><th>المحل</th><th>التاريخ</th><th>المبيعات</th><th>المصروفات</th><th>صافي الإيراد</th><th>إجراء</th></tr></thead>
-                <tbody id="shopsBody"></tbody>
-              </table>
             </div>
           </div>
         </section>
@@ -2149,8 +2060,8 @@
         </tr>
       `).join('');
       const rev = rooms.reduce((s, r) => s + Number(r.price || 0), 0);
-      document.getElementById('stRevenue').textContent = rev.toLocaleString('en-US') + ' ر.س';
-      document.getElementById('stRoomsMeta').textContent = `${rooms.length} غرفة مسجلة`;
+      const _elRev = document.getElementById('stRevenue'); if (_elRev) _elRev.textContent = rev.toLocaleString('en-US') + ' ر.س';
+      const _elRm = document.getElementById('stRoomsMeta'); if (_elRm) _elRm.textContent = `${rooms.length} غرفة مسجلة`;
     }
 
     document.getElementById('roomForm').addEventListener('submit', (e) => {
@@ -2988,7 +2899,7 @@
       const convPct = crmRecords.length ? Math.round((booked / crmRecords.length) * 100) : 0;
       const elOcc = document.getElementById('stOccupancy');
       const elConv = document.getElementById('stConversion');
-      if (elOcc) elOcc.textContent = occPct + '%';
+      if (elOcc) elOcc.textContent = occPct + '%'; const _elCr = document.getElementById('stConversionRate'); if (_elCr) _elCr.textContent = convPct + '%';
       if (elConv) elConv.textContent = `تحويل CRM: ${convPct}% (${booked}/${crmRecords.length})`;
     }
 
