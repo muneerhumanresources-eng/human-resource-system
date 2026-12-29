@@ -821,8 +821,8 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-                </tbody>
+                <thead><tr><th><input type="checkbox" id="vipSelectAll" onchange="toggleSelectAllTier('vip', this.checked)" /></th><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                <tbody id="vipContactsBody"></tbody>
               </table>
             </div>
           </div>
@@ -1800,7 +1800,11 @@
       const list = [];
 
       for (const fileObj of uploadedFiles) {
-        const pIdx = fileObj.headers.indexOf(pHeader);
+        let pIdx = fileObj.headers.indexOf(pHeader);
+        if (pIdx < 0) {
+          pIdx = fileObj.headers.findIndex(h => /جوال|هاتف|رقم|تلفون|phone|mobile|tel|whatsapp/i.test(h));
+        }
+        if (pIdx < 0 && fileObj.headers.length > 0) pIdx = 0;
         const nIdx = nHeader === '-1' ? -1 : fileObj.headers.indexOf(nHeader);
         if (pIdx < 0) continue;
 
@@ -2064,7 +2068,7 @@
     }
 
     function renderRooms() {
-      document.getElementById('roomsBody').innerHTML = rooms.map(r => `
+      const _rb = document.getElementById('roomsBody'); if (_rb) _rb.innerHTML = rooms.map(r => `
         <tr>
           <td><strong>${r.room}</strong></td>
           <td>${r.guest}</td>
@@ -2083,7 +2087,7 @@
       const _elRm = document.getElementById('stRoomsMeta'); if (_elRm) _elRm.textContent = `${rooms.length} غرفة مسجلة`;
     }
 
-    document.getElementById('roomForm').addEventListener('submit', (e) => {
+    document.getElementById('roomForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const room = document.getElementById('rNo').value.trim();
       const idx = rooms.findIndex(r => r.room === room);
