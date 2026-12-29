@@ -729,6 +729,7 @@
                 <div class="btn-row">
                   <button class="primary" onclick="extractFromWorkbook()">استخراج وتنظيف</button>
                   <button class="ghost" onclick="downloadCleanCSV()">تصدير CSV</button>
+                  <button class="gold-btn" onclick="deduplicateAllNumbers()">🧹 حذف المكرر</button>
                   <button class="danger" onclick="resetAllContacts()">تفريغ</button>
                 </div>
               </div>
@@ -1198,6 +1199,7 @@
         if (Array.isArray(data.sent)) { sentSet = new Set(data.sent); _origSetItem('hotera_sent_phones_v2', JSON.stringify([...sentSet])); }
         if (Array.isArray(data.skipped)) { skippedSet = new Set(data.skipped); _origSetItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet])); }
         if (Array.isArray(data.vip)) { vipSet = new Set(data.vip); _origSetItem('hotera_vip_phones_v1', JSON.stringify([...vipSet])); }
+        deduplicateAllNumbers(true);
         updateStats();
         renderDashboard();
         pushActivity('تم استيراد نسخة احتياطية كاملة');
@@ -1329,6 +1331,79 @@
     }
 
 
+    function dedupePhoneList(list, cc = '966') {
+      const seen = new Set();
+      let removed = 0;
+      const out = [];
+      for (const item of (list || [])) {
+        const norm = normalizePhone(item.phone, cc) || String(item.phone || '').replace(/\D/g, '');
+        if (!norm || seen.has(norm)) {
+          removed++;
+          continue;
+        }
+        seen.add(norm);
+        out.push({ ...item, phone: norm });
+      }
+      return { items: out, removed };
+    }
+
+    function deduplicateAllNumbers(silent = false) {
+      const cc = (document.getElementById('countryCode')?.value || '966').replace(/\D/g, '') || '966';
+      let totalRemoved = 0;
+
+      // 1) قائمة حملات واتساب (contacts)
+      const cRes = dedupePhoneList(contacts, cc);
+      contacts = cRes.items;
+      totalRemoved += cRes.removed;
+
+      // 2) سجل CRM
+      const crmRes = dedupePhoneList(crmRecords, cc);
+      crmRecords = crmRes.items;
+      totalRemoved += crmRes.removed;
+      saveCrm();
+
+      // 3) الغرف (الاحتفاظ بأول سجل لكل رقم جوال غير فارغ)
+      const seenRoomPhones = new Set();
+      const cleanRooms = [];
+      for (const r of (rooms || [])) {
+        const rp = r.phone ? (normalizePhone(r.phone, cc) || String(r.phone).replace(/\D/g, '')) : '';
+        if (rp) {
+          if (seenRoomPhones.has(rp)) { totalRemoved++; continue; }
+          seenRoomPhones.add(rp);
+        }
+        cleanRooms.push(rp ? { ...r, phone: rp } : r);
+      }
+      rooms = cleanRooms;
+      try { _origSetItem(ROOM_KEY, JSON.stringify(rooms)); } catch (e) {}
+
+      // 4) تنظيف مجموعات الإرسال والتخطي وVIP
+      sentSet = new Set([...sentSet].map(p => normalizePhone(p, cc) || String(p).replace(/\D/g, '')).filter(Boolean));
+      skippedSet = new Set([...skippedSet].map(p => normalizePhone(p, cc) || String(p).replace(/\D/g, '')).filter(Boolean));
+      vipSet = new Set([...vipSet].map(p => normalizePhone(p, cc) || String(p).replace(/\D/g, '')).filter(Boolean));
+      saveSetDebounced('hotera_sent_phones_v2', sentSet);
+      saveSetDebounced('hotera_skipped_phones_v1', skippedSet);
+      saveSetDebounced('hotera_vip_phones_v1', vipSet);
+
+      removedCount += totalRemoved;
+      queueIndex = Math.min(queueIndex, Math.max(0, contacts.length - 1));
+      updateStats();
+      updateQueueInfo();
+      renderContactsTable(currentPage);
+      renderCrmTable();
+      renderRooms();
+      if (typeof renderTierTable === 'function') {
+        renderTierTable('vip');
+        renderTierTable('regular');
+      }
+      if (typeof pushActivity === 'function' && totalRemoved > 0) {
+        pushActivity(`تم حذف ${totalRemoved} رقم مكرر من النظام`);
+      }
+      if (!silent) {
+        showToast(totalRemoved > 0 ? `تم حذف ${totalRemoved} رقم مكرر ✅` : 'لا توجد أرقام مكررة حالياً');
+      }
+      return totalRemoved;
+    }
+
     function ensureQueueVisibleForManual() {
       const qBox = document.getElementById('queueBox');
       if (qBox && contacts.length) qBox.style.display = 'block';
@@ -1336,6 +1411,7 @@
         queueIndex = contacts.findIndex(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
         if (queueIndex < 0) queueIndex = 0;
       }
+      deduplicateAllNumbers(true);
       updateStats();
       updateQueueInfo();
       renderContactsTable(1);
