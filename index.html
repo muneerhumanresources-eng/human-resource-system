@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v12.0 ROYAL-PRO | منصة إدارة الفنادق والمحلات والعملاء</title>
+  <title>HOTERA_SYSTEM v12.2 ROYAL-PRO | منصة إدارة الفنادق والمحلات والعملاء</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -461,7 +461,7 @@
     <!-- الشريط الجانبي الثابت -->
     <aside class="sidebar" id="sidebar">
       <div class="brand-box">
-        <div class="brand-title">✦ HOTERA_SYSTEM v12.0</div>
+        <div class="brand-title">✦ HOTERA_SYSTEM v12.2</div>
         <div class="brand-sub">ROYAL-PRO • إدارة الفنادق والمحلات والعملاء</div>
       </div>
 
@@ -471,6 +471,8 @@
       <button class="nav-item" data-tab="shops" onclick="switchTab('shops', this)">🏪 المحلات التجارية</button>
       <button class="nav-item" data-tab="crm" onclick="switchTab('crm', this)">👥 كشف العملاء CRM</button>
       <button class="nav-item" data-tab="excel" onclick="switchTab('excel', this)">📲 إكسل وحملات واتساب</button>
+      <button class="nav-item" data-tab="vip" onclick="switchTab('vip', this)">⭐ حملات VIP</button>
+      <button class="nav-item" data-tab="regular" onclick="switchTab('regular', this)">👤 حملات العادي</button>
       <button class="nav-item" data-tab="booking" onclick="switchTab('booking', this)">📝 نموذج حجز العملاء</button>
 
       <div class="nav-group-label">النظام والنسخ</div>
@@ -841,6 +843,132 @@
           </div>
         </section>
 
+                <!-- 5b. قسم حملات VIP المنفصل -->
+        <section id="tab-vip" class="section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">⭐ رسالة التواصل الخاصة بعملاء VIP</h2>
+                <span class="pill-info" id="vipOfferSaveStatus">محفوظة تلقائياً</span>
+              </div>
+              <label>اسم الفندق / النظام</label>
+              <input id="vipOfferBrand" value="ضيوف التوحيد" oninput="updateVipPreview()" />
+              <label>رابط الحجز / العرض الخاص</label>
+              <input id="vipOfferUrl" value="https://dioufalmaqam.com/" oninput="updateVipPreview()" />
+              <div class="tpl-chips">
+                <button type="button" class="tpl-chip" onclick="applyVipTemplate('royal')">أجنحة ملكية</button>
+                <button type="button" class="tpl-chip" onclick="applyVipTemplate('family')">VIP عائلي</button>
+                <button type="button" class="tpl-chip" onclick="applyVipTemplate('followup')">متابعة خاصة</button>
+              </div>
+              <textarea id="vipOfferTemplate" oninput="updateVipPreview()">{greeting} {name}،
+يسعدنا في {brand} تقديم عرض خاص وحصري لعملائنا المميزين (VIP) على الأجنحة والغرف القريبة من الحرم مع أولوية تأكيد الحجز وخدمة متابعة شخصية.
+
+احجز مباشرة عبر الرابط:
+{url}</textarea>
+              <div class="btn-row">
+                <button type="button" class="primary" onclick="saveTierOfferSettings('vip', false)">💾 حفظ رسالة VIP</button>
+                <button type="button" class="ghost" onclick="copyTierMessage('vip')">نسخ الرسالة</button>
+              </div>
+              <label>معاينة رسالة VIP</label>
+              <div class="preview-box" id="vipMessagePreview"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">ملخص وطابور عملاء VIP</h2>
+                <button type="button" class="ghost" onclick="switchTab('excel', document.querySelector('[data-tab=excel]'))">إضافة من إكسل</button>
+              </div>
+              <div class="wa-mini-grid">
+                <div class="wa-mini-stat"><strong id="vipSecTotal">0</strong><span>إجمالي VIP</span></div>
+                <div class="wa-mini-stat"><strong id="vipSecPending">0</strong><span>بانتظار</span></div>
+                <div class="wa-mini-stat"><strong id="vipSecSent">0</strong><span>مرسل</span></div>
+                <div class="wa-mini-stat"><strong id="vipSecSkip">0</strong><span>متخطى</span></div>
+              </div>
+              <div class="btn-row" style="margin-top:14px;">
+                <button type="button" class="whatsapp" onclick="openNextTierWhatsApp('vip')">إرسال للعميل VIP التالي</button>
+                <button type="button" class="ghost" onclick="transferTierToCrm('vip')">نقل VIP إلى CRM</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">قائمة عملاء VIP فقط</h2>
+              <input id="vipSearchBox" placeholder="بحث في عملاء VIP..." style="width:210px;" oninput="renderTierTable('vip')" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                <tbody id="vipContactsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5c. قسم حملات العملاء العاديين المنفصل -->
+        <section id="tab-regular" class="section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">👤 رسالة التواصل للعملاء العاديين</h2>
+                <span class="pill-info" id="regOfferSaveStatus">محفوظة تلقائياً</span>
+              </div>
+              <label>اسم الفندق / النظام</label>
+              <input id="regOfferBrand" value="ضيوف التوحيد" oninput="updateRegPreview()" />
+              <label>رابط الحجز المباشر</label>
+              <input id="regOfferUrl" value="https://dioufalmaqam.com/" oninput="updateRegPreview()" />
+              <div class="tpl-chips">
+                <button type="button" class="tpl-chip" onclick="applyRegTemplate('offer')">موسمي مكة</button>
+                <button type="button" class="tpl-chip" onclick="applyRegTemplate('ramadan')">رمضان / العمرة</button>
+                <button type="button" class="tpl-chip" onclick="applyRegTemplate('followup')">تذكير حجز</button>
+              </div>
+              <textarea id="regOfferTemplate" oninput="updateRegPreview()">{greeting} {name}،
+تتشرف {brand} بدعوتكم للاطلاع على باقات الإقامة الفندقية المختارة في مكة المكرمة بأسعار مميزة وحجز سهل ومباشر.
+
+استعرض العروض عبر الرابط:
+{url}
+
+لإيقاف الرسائل الترويجية، أرسل: إيقاف</textarea>
+              <div class="btn-row">
+                <button type="button" class="primary" onclick="saveTierOfferSettings('regular', false)">💾 حفظ رسالة العادي</button>
+                <button type="button" class="ghost" onclick="copyTierMessage('regular')">نسخ الرسالة</button>
+              </div>
+              <label>معاينة رسالة العادي</label>
+              <div class="preview-box" id="regMessagePreview"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">ملخص وطابور العملاء العاديين</h2>
+                <button type="button" class="ghost" onclick="switchTab('excel', document.querySelector('[data-tab=excel]'))">إضافة من إكسل</button>
+              </div>
+              <div class="wa-mini-grid">
+                <div class="wa-mini-stat"><strong id="regSecTotal">0</strong><span>إجمالي العادي</span></div>
+                <div class="wa-mini-stat"><strong id="regSecPending">0</strong><span>بانتظار</span></div>
+                <div class="wa-mini-stat"><strong id="regSecSent">0</strong><span>مرسل</span></div>
+                <div class="wa-mini-stat"><strong id="regSecSkip">0</strong><span>متخطى</span></div>
+              </div>
+              <div class="btn-row" style="margin-top:14px;">
+                <button type="button" class="whatsapp" onclick="openNextTierWhatsApp('regular')">إرسال للعميل العادي التالي</button>
+                <button type="button" class="ghost" onclick="transferTierToCrm('regular')">نقل العادي إلى CRM</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">قائمة العملاء العاديين فقط</h2>
+              <input id="regSearchBox" placeholder="بحث في العملاء العاديين..." style="width:210px;" oninput="renderTierTable('regular')" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                <tbody id="regContactsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- 6. نموذج الحجز -->
         <section id="tab-booking" class="section">
           <div class="card" style="max-width:760px; margin:0 auto;">
@@ -940,6 +1068,8 @@
       try { if (name === 'dashboard' && typeof renderDashboard === 'function') renderDashboard(); } catch (e) {}
       try { if (name === 'backup' && typeof renderActivityLog === 'function') renderActivityLog(); } catch (e) {}
       try { if (name === 'shops' && typeof renderShops === 'function') renderShops(); } catch (e) {}
+      try { if (name === 'vip' && typeof renderTierTable === 'function') renderTierTable('vip'); } catch (e) {}
+      try { if (name === 'regular' && typeof renderTierTable === 'function') renderTierTable('regular'); } catch (e) {}
     }
 
     function handleGlobalSearch(val) {
@@ -2998,6 +3128,208 @@
     renderShops();
     renderDashboard();
     renderActivityLog();
+  </script>
+
+  <script>
+    const VIP_OFFER_KEY = 'hotera_offer_vip_v1';
+    const REG_OFFER_KEY = 'hotera_offer_regular_v1';
+
+    const vipTemplates = {
+      royal: `{greeting} {name}،
+يسعدنا في {brand} تقديم عرض خاص لعملاء VIP على الأجنحة الملكية والقريبة من الحرم مع أولوية تأكيد الحجز.
+
+احجز الآن عبر الرابط:
+{url}`,
+      family: `{greeting} {name}،
+باقة إقامة عائلية فاخرة مخصصة لعملاء VIP لدى {brand} مع خيارات حجز مرنة وخدمة متابعة شخصية.
+
+تصفح الباقات:
+{url}`,
+      followup: `{greeting} {name}،
+نتابع معكم بخصوص عرضكم الخاص ضمن قائمة VIP في {brand}. يسعدنا تأكيد حجزكم في الوقت المناسب لكم عبر:
+{url}`
+    };
+
+    const regTemplates = {
+      offer: `{greeting} {name}،
+تتشرف {brand} بدعوتكم للاطلاع على باقات الإقامة الفندقية المختارة في مكة المكرمة بأسعار مميزة.
+
+استعرض العروض عبر الرابط:
+{url}
+
+لإيقاف الرسائل الترويجية، أرسل: إيقاف`,
+      ramadan: `{greeting} {name}،
+انطلقت عروض موسم العمرة ورمضان لدى {brand} بأسعار خاصة للحجز المبكر.
+
+احجز غرفتك مباشرة:
+{url}`,
+      followup: `{greeting} {name}،
+نذكّركم بإمكانية تأكيد حجزكم الفندقي في مكة المكرمة بسهولة عبر رابط {brand}:
+{url}`
+    };
+
+    function composeTierMessage(tier, name, phone) {
+      const pfx = tier === 'vip' ? 'vip' : 'reg';
+      const brand = (document.getElementById(pfx + 'OfferBrand')?.value || 'ضيوف التوحيد').trim();
+      const url = (document.getElementById(pfx + 'OfferUrl')?.value || '').trim();
+      const tpl = document.getElementById(pfx + 'OfferTemplate')?.value || '';
+      const useRand = document.getElementById('useRandomGreeting')?.value === '1';
+      const greet = useRand ? greetingsPool[Math.floor(Math.random() * greetingsPool.length)] : 'مرحباً';
+      return tpl
+        .replaceAll('{greeting}', greet)
+        .replaceAll('{name}', name || 'العميل')
+        .replaceAll('{brand}', brand)
+        .replaceAll('{url}', url)
+        .replaceAll('{phone}', phone || '');
+    }
+
+    function updateVipPreview() {
+      const el = document.getElementById('vipMessagePreview');
+      if (el) el.textContent = composeTierMessage('vip', 'العميل المميز', '');
+    }
+    function updateRegPreview() {
+      const el = document.getElementById('regMessagePreview');
+      if (el) el.textContent = composeTierMessage('regular', 'العميل', '');
+    }
+
+    function applyVipTemplate(key) {
+      const tpl = vipTemplates[key];
+      if (!tpl) return;
+      document.getElementById('vipOfferTemplate').value = tpl;
+      updateVipPreview();
+      saveTierOfferSettings('vip', true);
+    }
+    function applyRegTemplate(key) {
+      const tpl = regTemplates[key];
+      if (!tpl) return;
+      document.getElementById('regOfferTemplate').value = tpl;
+      updateRegPreview();
+      saveTierOfferSettings('regular', true);
+    }
+
+    function saveTierOfferSettings(tier, silent = false) {
+      const pfx = tier === 'vip' ? 'vip' : 'reg';
+      const key = tier === 'vip' ? VIP_OFFER_KEY : REG_OFFER_KEY;
+      const payload = {
+        brand: document.getElementById(pfx + 'OfferBrand')?.value || 'ضيوف التوحيد',
+        url: document.getElementById(pfx + 'OfferUrl')?.value || '',
+        template: document.getElementById(pfx + 'OfferTemplate')?.value || '',
+        savedAt: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      };
+      try { localStorage.setItem(key, JSON.stringify(payload)); } catch (e) {}
+      const st = document.getElementById(pfx + 'OfferSaveStatus');
+      if (st) st.textContent = `✓ محفوظة (${payload.savedAt})`;
+      if (!silent) showToast(tier === 'vip' ? 'تم حفظ رسالة عملاء VIP ✅' : 'تم حفظ رسالة العملاء العاديين ✅');
+    }
+
+    function restoreTierOfferSettings() {
+      [['vip', VIP_OFFER_KEY], ['reg', REG_OFFER_KEY]].forEach(([pfx, key]) => {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (d.brand && document.getElementById(pfx + 'OfferBrand')) document.getElementById(pfx + 'OfferBrand').value = d.brand;
+          if (d.url && document.getElementById(pfx + 'OfferUrl')) document.getElementById(pfx + 'OfferUrl').value = d.url;
+          if (d.template && document.getElementById(pfx + 'OfferTemplate')) document.getElementById(pfx + 'OfferTemplate').value = d.template;
+          const st = document.getElementById(pfx + 'OfferSaveStatus');
+          if (st && d.savedAt) st.textContent = `✓ محفوظة (${d.savedAt})`;
+        } catch (e) {}
+      });
+      updateVipPreview();
+      updateRegPreview();
+    }
+
+    function copyTierMessage(tier) {
+      const txt = composeTierMessage(tier, tier === 'vip' ? 'العميل المميز' : 'العميل', '');
+      navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ رسالة القسم'));
+    }
+
+    function openTierWaFor(tier, phone, name) {
+      markSent(phone);
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(composeTierMessage(tier, name, phone))}`;
+      window.open(url, '_blank');
+      renderTierTable('vip');
+      renderTierTable('regular');
+    }
+
+    function openNextTierWhatsApp(tier) {
+      const list = contacts.filter(c => tier === 'vip' ? vipSet.has(c.phone) : !vipSet.has(c.phone));
+      const next = list.find(c => !sentSet.has(c.phone) && !skippedSet.has(c.phone));
+      if (!next) return alert(tier === 'vip' ? 'لا يوجد عملاء VIP بانتظار الإرسال.' : 'لا يوجد عملاء عاديون بانتظار الإرسال.');
+      openTierWaFor(tier, next.phone, next.name);
+    }
+
+    function transferTierToCrm(tier) {
+      const list = contacts.filter(c => tier === 'vip' ? vipSet.has(c.phone) : !vipSet.has(c.phone)).slice(0, 500);
+      if (!list.length) return alert('لا يوجد عملاء في هذا القسم حالياً.');
+      const today = new Date().toISOString().slice(0, 10);
+      let added = 0;
+      for (const c of list) {
+        if (!crmRecords.some(r => r.phone === c.phone)) {
+          crmRecords.unshift({
+            id: Date.now() + added,
+            name: c.name || 'عميل',
+            phone: c.phone,
+            tier: tier === 'vip' ? 'vip' : 'regular',
+            status: sentSet.has(c.phone) ? 'contacted' : 'new',
+            date: today,
+            note: tier === 'vip' ? 'من قسم حملات VIP' : 'من قسم حملات العادي'
+          });
+          added++;
+        }
+      }
+      saveCrm();
+      renderCrmTable();
+      showToast(`تم نقل ${added} عميل من قسم ${tier === 'vip' ? 'VIP' : 'العادي'} إلى CRM ✅`);
+    }
+
+    function renderTierTable(tier) {
+      const isVip = tier === 'vip';
+      const pfx = isVip ? 'vip' : 'reg';
+      const q = (document.getElementById(pfx + 'SearchBox')?.value || '').trim().toLowerCase();
+      const allTier = contacts.filter(c => isVip ? vipSet.has(c.phone) : !vipSet.has(c.phone));
+
+      let sent = 0, skip = 0;
+      for (const c of allTier) {
+        if (sentSet.has(c.phone)) sent++;
+        else if (skippedSet.has(c.phone)) skip++;
+      }
+      const pending = Math.max(0, allTier.length - sent - skip);
+      const setEl = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v.toLocaleString('en-US'); };
+      setEl(pfx + 'SecTotal', allTier.length);
+      setEl(pfx + 'SecPending', pending);
+      setEl(pfx + 'SecSent', sent);
+      setEl(pfx + 'SecSkip', skip);
+
+      const list = allTier.filter(c => !q || c.phone.includes(q) || (c.name && c.name.toLowerCase().includes(q)));
+      const tbody = document.getElementById(pfx + 'ContactsBody');
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">لا يوجد عملاء في هذا القسم حالياً.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.slice(0, 100).map((c, idx) => {
+        const isS = sentSet.has(c.phone);
+        const isK = skippedSet.has(c.phone);
+        const safeName = (c.name || '').replace(/'/g, "\'");
+        const stBadge = isS ? '<span class="badge b-sent">تم فتح واتساب</span>' : (isK ? '<span class="badge b-skip">متخطى</span>' : '<span class="badge b-ok">بانتظار</span>');
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td>${c.name || '-'}</td>
+          <td dir="ltr" style="text-align:right;">+${c.phone}</td>
+          <td>${c.source || '-'}</td>
+          <td>${stBadge}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="whatsapp" style="padding:5px 10px; font-size:0.78rem;" onclick="openTierWaFor('${tier}', '${c.phone}', '${safeName}')">إرسال</button>
+            <button class="ghost" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleVipPhone('${c.phone}'); renderTierTable('vip'); renderTierTable('regular');">${isVip ? 'نقل للعادي' : '⭐ ترقية VIP'}</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    restoreTierOfferSettings();
+    renderTierTable('vip');
+    renderTierTable('regular');
   </script>
 </body>
 </html>
