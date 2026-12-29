@@ -3,1208 +3,1078 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTERA_SYSTEM v11.6 ROYAL-PRO | واجهة فندقية ثلاثية الأبعاد (أخضر وأبيض)</title>
+  <title>HOTERA_SYSTEM v12.0 ROYAL-PRO | منصة إدارة الفنادق والمحلات والعملاء</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- مكتبة SheetJS لقراءة ملفات Excel (.xlsx / .xls / .csv) مباشرة داخل المتصفح -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <style>
-    :root {
-      --emerald-950: #04281d;
-      --emerald-900: #064e3b;
-      --emerald-700: #047857;
-      --emerald-600: #059669;
-      --emerald-500: #10b981;
-      --emerald-100: #d1fae5;
-      --emerald-50: #ecfdf5;
-      --white: #ffffff;
-      --surface: rgba(255, 255, 255, 0.86);
-      --border: rgba(5, 150, 105, 0.18);
-      --text: #0f241d;
-      --muted: #4b6b5e;
-      --shadow-3d: 0 24px 55px -16px rgba(6, 78, 59, 0.24), 0 8px 20px -6px rgba(16, 185, 129, 0.14);
-    }
-
-    * { box-sizing: border-box; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.18), transparent 38%),
-        radial-gradient(circle at 92% 14%, rgba(5, 150, 105, 0.15), transparent 42%),
-        linear-gradient(155deg, #f4fbf8 0%, #e7f6ef 52%, #f8fcfa 100%);
-      padding: 22px;
-      overflow-x: hidden;
-      perspective: 1400px;
-    }
-
-    /* خلفية متحركة ناعمة */
-    .ambient-orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(36px);
-      pointer-events: none;
-      z-index: 0;
-      animation: none;
-    }
-    .orb-1 {
-      width: 360px; height: 360px;
-      top: -90px; right: -80px;
-      background: rgba(16, 185, 129, 0.22);
-    }
-    .orb-2 {
-      width: 420px; height: 420px;
-      bottom: -130px; left: -100px;
-      background: rgba(4, 120, 87, 0.16);
-      animation-delay: -5s;
-    }
-    @keyframes floatOrb {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(-24px, 28px, 0) scale(1.08); }
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 1260px;
-      margin: 0 auto;
-    }
-
-    /* شاشة الترحيب ثلاثية الأبعاد 3D */
-    .hero-3d {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 22px;
-      padding: 26px 30px;
-      border-radius: 28px;
-      background: linear-gradient(135deg, var(--emerald-950) 0%, var(--emerald-900) 55%, var(--emerald-700) 100%);
-      color: var(--white);
-      box-shadow: 0 30px 70px -20px rgba(4, 40, 29, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      margin-bottom: 22px;
-      transform-style: preserve-3d;
-      transition: transform 0.35s ease;
-    }
-    @media (max-width: 940px) { .hero-3d { grid-template-columns: 1fr; } }
-
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      padding: 5px 14px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 700; margin-bottom: 12px;
-    }
-    .pulse-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.8);
-      animation: pulseRing 2s infinite;
-    }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
-      70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-    }
-
-    .hero-title {
-      margin: 0; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 900;
-      letter-spacing: -0.3px;
-    }
-    .hero-sub {
-      margin: 8px 0 18px; color: var(--emerald-100); font-size: 0.96rem; line-height: 1.7;
-    }
-
-    .nav-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--white);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 10px 18px; border-radius: 14px; cursor: pointer;
-      font-weight: 700; font-size: 0.9rem;
-      transition: all 0.22s ease;
-    }
-    .tab-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.2); }
-    .tab-btn.active {
-      background: var(--white); color: var(--emerald-900);
-      border-color: var(--white); font-weight: 900;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
-    }
-
-    /* مجسم 3D تفاعلي */
-    .stage-3d {
-      display: grid; place-items: center;
-      min-height: 210px;
-      perspective: 900px;
-    }
-    .cube-wrap {
-      width: 128px; height: 128px;
-      position: relative;
-      transform-style: preserve-3d;
-      animation: spin3d 14s linear infinite;
-    }
-    .cube-wrap:hover { animation-play-state: paused; }
-    .cube-face {
-      position: absolute; inset: 0;
-      border-radius: 24px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.28), rgba(16,185,129,0.22));
-      border: 1.5px solid rgba(255,255,255,0.48);
-      
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: inset 0 0 24px rgba(255,255,255,0.2);
-    }
-    .cube-face strong { font-size: 2rem; font-weight: 900; color: #fff; }
-    .cube-face span { font-size: 0.76rem; color: var(--emerald-100); font-weight: 700; }
-    .f-front  { transform: translateZ(64px); }
-    .f-back   { transform: rotateY(180deg) translateZ(64px); }
-    .f-right  { transform: rotateY(90deg) translateZ(64px); }
-    .f-left   { transform: rotateY(-90deg) translateZ(64px); }
-    .f-top    { transform: rotateX(90deg) translateZ(64px); }
-    .f-bottom { transform: rotateX(-90deg) translateZ(64px); }
-    @keyframes spin3d {
-      0%   { transform: rotateX(-18deg) rotateY(0deg); }
-      50%  { transform: rotateX(18deg) rotateY(180deg); }
-      100% { transform: rotateX(-18deg) rotateY(360deg); }
-    }
-
-    /* بطاقات الإحصائيات 3D Tilt */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    .card-3d {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      box-shadow: var(--shadow-3d);
-      transition: box-shadow 0.22s ease;
-    }
-    .card-3d:hover {
-      box-shadow: 0 28px 58px -18px rgba(6, 78, 59, 0.28);
-    }
-    .stat-card.card-3d:hover {
-      transform: translateY(-4px);
-    }
-    .stat-card { padding: 20px 22px; position: relative; overflow: hidden; }
-    .stat-card::before {
-      content: ""; position: absolute; top: 0; right: 0; width: 100%; height: 4px;
-      background: linear-gradient(90deg, var(--emerald-600), #34d399);
-    }
-    .stat-label { color: var(--muted); font-size: 0.86rem; font-weight: 700; }
-    .stat-value { font-size: 1.85rem; font-weight: 900; color: var(--emerald-900); margin-top: 4px; }
-    .stat-sub { font-size: 0.78rem; color: var(--emerald-700); font-weight: 600; margin-top: 2px; }
-
-    .section { display: none; animation: fadeUp 0.35s ease; }
-    .section.active { display: block; }
-    @keyframes fadeUp {
-      from { opacity: 0.7; }
-      to   { opacity: 1; }
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 20px; }
-    @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .panel { padding: 24px; margin-bottom: 20px; }
-    .panel h2 {
-      margin: 0 0 14px; font-size: 1.14rem; color: var(--emerald-900); font-weight: 900;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-
-    label { display: block; font-size: 0.86rem; color: var(--muted); font-weight: 700; margin: 10px 0 6px; }
-    input, select, textarea {
-      width: 100%; padding: 11px 14px; border-radius: 13px;
-      border: 1.5px solid rgba(5, 150, 105, 0.22);
-      background: var(--white); color: var(--text);
-      font-size: 0.92rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--emerald-600);
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
-    }
-    textarea { resize: vertical; min-height: 112px; }
-
-    .row-fields {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-    }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    button.primary {
-      background: linear-gradient(135deg, var(--emerald-700), var(--emerald-500));
-      color: var(--white); border: none; padding: 11px 22px; border-radius: 13px;
-      font-weight: 800; font-size: 0.92rem; cursor: pointer;
-      box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.45);
-      transition: transform 0.15s ease;
-    }
-    button.primary:hover { transform: translateY(-2px); }
-
-    button.whatsapp {
-      background: linear-gradient(135deg, #059669, #16a34a);
-      color: var(--white); border: none; padding: 11px 20px; border-radius: 13px;
-      font-weight: 800; font-size: 0.9rem; cursor: pointer;
-      box-shadow: 0 10px 22px -6px rgba(22, 163, 74, 0.42);
-    }
-    button.ghost {
-      background: var(--emerald-50); color: var(--emerald-900);
-      border: 1.5px solid rgba(5, 150, 105, 0.28); padding: 9px 15px; border-radius: 13px;
-      font-weight: 700; font-size: 0.86rem; cursor: pointer;
-    }
-    button.danger {
-      background: #fef2f2; color: #b91c1c;
-      border: 1px solid #fecaca; padding: 7px 12px; border-radius: 10px; font-size: 0.82rem; cursor: pointer;
-    }
-
-    .dropzone {
-      border: 2px dashed rgba(5, 150, 105, 0.42); border-radius: 20px;
-      padding: 26px; text-align: center; cursor: pointer;
-      transition: all 0.22s ease; background: linear-gradient(180deg, #ffffff, var(--emerald-50));
-    }
-    .dropzone:hover { border-color: var(--emerald-700); transform: translateY(-2px); }
-
-    .preview-box {
-      background: linear-gradient(145deg, var(--emerald-950), var(--emerald-900));
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 18px; padding: 18px; white-space: pre-wrap;
-      line-height: 1.8; font-size: 0.93rem; color: var(--emerald-50); min-height: 155px;
-      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.22);
-    }
-
-    .notice {
-      margin-top: 14px; padding: 13px 16px; border-radius: 14px;
-      background: #fffbeb; border: 1px solid #fde68a;
-      color: #92400e; font-size: 0.84rem; line-height: 1.65;
-    }
-
-    .queue-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 15px 18px; border-radius: 16px;
-      background: var(--emerald-50); border: 1.5px solid rgba(5, 150, 105, 0.3);
-      margin-top: 14px;
-    }
-
-    .bulk-box {
-      margin-top: 12px; padding: 16px 18px; border-radius: 16px;
-      background: var(--white); border: 1.5px solid var(--border);
-    }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td {
-      padding: 11px 12px; border-bottom: 1px solid rgba(5, 150, 105, 0.12);
-      text-align: right; font-size: 0.89rem;
-    }
-    th { color: var(--emerald-900); font-weight: 800; background: var(--emerald-50); }
-    tr:hover td { background: rgba(16, 185, 129, 0.04); }
-
-    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
-    .b-ok { background: #dcfce7; color: #166534; }
-    .b-warn { background: #fef3c7; color: #92400e; }
-    .b-busy { background: #fee2e2; color: #991b1b; }
-    .b-sent { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
-
-    .wa-link {
-      display: inline-block; padding: 6px 14px; border-radius: 10px;
-      background: var(--emerald-700); color: var(--white);
-      text-decoration: none; font-weight: 700; font-size: 0.82rem;
-      border: none; cursor: pointer;
-    }
-
-    .pill-info {
-      font-size: 0.79rem; color: var(--emerald-900); font-weight: 700;
-      background: var(--emerald-100); padding: 5px 12px; border-radius: 999px;
-    }
-    .hidden-input { display: none; }
-
-    .files-list {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
-    }
-    .file-chip {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--emerald-50); color: var(--emerald-900);
-      border: 1px solid rgba(5, 150, 105, 0.3);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-    }
-    .file-chip button {
-      background: none; border: none; color: #b91c1c; font-weight: 900;
-      cursor: pointer; padding: 0 2px; font-size: 0.9rem;
-    }
-
-    .table-wrap { overflow-x: auto; }
-    .footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 22px; padding: 12px; font-weight: 600; }
-  
-    :root {
-      --gold-400: #eab308;
-      --gold-300: #fde047;
-      --gold-soft: rgba(234, 179, 8, 0.16);
-      --glass-border: rgba(255, 255, 255, 0.65);
-    }
-
-    /* شريط ضوئي علوي فاخر */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0 0 auto 0;
-      height: 4px;
-      background: linear-gradient(90deg, #04281d, #10b981, #eab308, #10b981, #04281d);
-      background-size: 260% 100%;
-      animation: goldFlow 7s linear infinite;
-      z-index: 999;
-    }
-    @keyframes goldFlow {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 260% 50%; }
-    }
-
-    .hero-3d {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.18), transparent 36%),
-        linear-gradient(135deg, #032218 0%, #064e3b 52%, #047857 100%);
-      border: 1px solid rgba(253, 224, 71, 0.32);
-      box-shadow: 0 36px 85px -22px rgba(3, 34, 24, 0.62), inset 0 1px 0 rgba(255,255,255,0.28);
-    }
-    .hero-3d::after {
-      content: "";
-      position: absolute;
-      top: -60%; left: -30%;
-      width: 55%; height: 220%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
-      transform: rotate(22deg);
-      animation: none; display: none;
-      pointer-events: none;
-    }
-    @keyframes sheenSweep {
-      0%, 65% { left: -45%; opacity: 0; }
-      80% { opacity: 1; }
-      100% { left: 135%; opacity: 0; }
-    }
-
-    .gold-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: linear-gradient(135deg, rgba(234,179,8,0.24), rgba(253,224,71,0.14));
-      border: 1px solid rgba(253,224,71,0.45);
-      color: #fef08a;
-      padding: 5px 13px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 800;
-      margin-right: 6px;
-    }
-
-    .card-3d {
-      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(246,252,249,0.88));
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 26px 60px -20px rgba(6, 78, 59, 0.24), 0 0 0 1px rgba(5, 150, 105, 0.12);
-    }
-
-    .stat-card::before {
-      height: 5px;
-      background: linear-gradient(90deg, var(--emerald-700), #10b981, var(--gold-400));
-    }
-
-    .cube-face {
-      background: linear-gradient(145deg, rgba(255,255,255,0.26), rgba(16,185,129,0.18), rgba(234,179,8,0.16));
-      border: 1.5px solid rgba(253, 224, 71, 0.55);
-      box-shadow: inset 0 0 28px rgba(255,255,255,0.22), 0 12px 28px rgba(0,0,0,0.2);
-    }
-
-    .source-tag {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--emerald-900);
-      background: var(--emerald-50);
-      border: 1px solid rgba(5,150,105,0.22);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .toast-3d {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 1200;
-      background: linear-gradient(135deg, #04281d, #064e3b);
-      color: #fff;
-      border: 1px solid rgba(253,224,71,0.5);
-      padding: 13px 20px;
-      border-radius: 16px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      box-shadow: 0 20px 45px rgba(3,34,24,0.45);
-      transform: translateY(120px);
-      opacity: 0;
-      transition: all 0.3s ease;
-      pointer-events: none;
-    }
-    .toast-3d.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-  
-    .wa-progress-wrap {
-      margin-top: 12px;
-      background: rgba(5, 150, 105, 0.12);
-      border-radius: 999px;
-      height: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(5, 150, 105, 0.2);
-    }
-    .wa-progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #059669, #10b981, #eab308);
-      transition: width 0.35s ease;
-    }
-    .tpl-chips {
-      display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 10px;
-    }
-    .tpl-chip {
-      background: var(--emerald-50); color: var(--emerald-900);
-      border: 1px solid rgba(5, 150, 105, 0.28);
-      padding: 6px 12px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 800; cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .tpl-chip:hover {
-      background: var(--emerald-700); color: #fff; border-color: var(--emerald-700);
-    }
-    .filter-pills {
-      display: flex; gap: 6px; flex-wrap: wrap;
-    }
-    .filter-pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
-      border: 1px solid rgba(5, 150, 105, 0.25); background: #fff; color: var(--emerald-900);
-      cursor: pointer;
-    }
-    .filter-pill.active {
-      background: var(--emerald-900); color: #fff; border-color: var(--emerald-900);
-    }
-    .wa-mini-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .wa-mini-stat {
-      background: #fff;
-      border: 1px solid rgba(5, 150, 105, 0.16);
-      border-radius: 14px;
-      padding: 10px 12px;
-      text-align: center;
-    }
-    .wa-mini-stat strong { display: block; font-size: 1.15rem; color: var(--emerald-900); font-weight: 900; }
-    .wa-mini-stat span { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
-    .b-skip { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-
-  
-    .b-vip {
-      background: linear-gradient(135deg, #fef08a, #facc15);
-      color: #422006;
-      border: 1px solid #eab308;
-      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.28);
-    }
-    .b-regular {
-      background: #e2e8f0;
-      color: #1e293b;
-      border: 1px solid #cbd5e1;
-    }
-    .vip-toggle-btn {
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 800;
-      border: 1px solid rgba(234, 179, 8, 0.5);
-      background: #fefce8;
-      color: #854d0e;
-      transition: all 0.2s ease;
-    }
-    .vip-toggle-btn:hover {
-      background: #fde047;
-      color: #422006;
-    }
-    .vip-toggle-btn.is-vip {
-      background: linear-gradient(135deg, #eab308, #ca8a04);
-      color: #fff;
-      border-color: #ca8a04;
-    }
-    .tier-filter-btn.vip-active {
-      background: linear-gradient(135deg, #eab308, #ca8a04);
-      color: #fff;
-      border-color: #ca8a04;
-    }
-
-  
-    .crm-note-input {
-      width: 100%;
-      min-width: 150px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      border-radius: 10px;
-      border: 1px solid rgba(5, 150, 105, 0.25);
-      background: #fff;
-    }
-    .crm-select {
-      padding: 5px 8px;
-      font-size: 0.8rem;
-      border-radius: 10px;
-      border: 1px solid rgba(5, 150, 105, 0.25);
-      background: #fff;
-      font-weight: 700;
-    }
-    .b-interested { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-    .b-booked { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .b-noanswer { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-
-  
-    .cloud-modal-backdrop {
-      position: fixed; inset: 0; background: rgba(4, 40, 29, 0.55);
-      backdrop-filter: blur(4px); z-index: 2000; display: none;
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .cloud-modal-backdrop.open { display: flex; }
-    .cloud-modal {
-      background: #fff; border-radius: 22px; max-width: 520px; width: 100%;
-      padding: 24px; box-shadow: 0 28px 65px rgba(4,40,29,0.38);
-      border: 1.5px solid rgba(5,150,105,0.22);
-    }
-    .cloud-modal h3 { margin: 0 0 8px; color: var(--emerald-900); font-weight: 900; }
-    .cloud-modal p { margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
-    .cloud-dot {
-      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      background: #94a3b8; margin-left: 6px;
-    }
-    .cloud-dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .cloud-dot.syncing { background: #eab308; box-shadow: 0 0 8px #eab308; }
-    .cloud-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-
-  
-    body.theme-royal {
-      --emerald-950: #0b1628;
-      --emerald-900: #112240;
-      --emerald-700: #1d3557;
-      --emerald-600: #23426b;
-      --emerald-500: #d4af37;
-      --emerald-100: #fef3c7;
-      --emerald-50: #f8fafc;
-      --surface: rgba(15, 28, 46, 0.92);
-      --border: rgba(212, 175, 55, 0.28);
-      --text: #f1f5f9;
-      --muted: #cbd5e1;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.16), transparent 38%),
-        radial-gradient(circle at 88% 16%, rgba(30, 64, 175, 0.22), transparent 45%),
-        linear-gradient(155deg, #070f1c 0%, #0d1b2a 55%, #13263a 100%);
-    }
-    body.theme-royal .card-3d {
-      background: linear-gradient(180deg, rgba(16, 30, 50, 0.95), rgba(11, 22, 38, 0.92));
-      border: 1px solid rgba(212, 175, 55, 0.34);
-      color: #f8fafc;
-    }
-    body.theme-royal .panel h2,
-    body.theme-royal .stat-value { color: #fde68a; }
-    body.theme-royal th { background: rgba(212, 175, 55, 0.14); color: #fde68a; }
-    body.theme-royal td { border-bottom-color: rgba(212, 175, 55, 0.14); color: #e2e8f0; }
-    body.theme-royal input,
-    body.theme-royal select,
-    body.theme-royal textarea {
-      background: rgba(9, 19, 34, 0.88);
-      color: #f8fafc;
-      border-color: rgba(212, 175, 55, 0.35);
-    }
-    body.theme-royal .wa-mini-stat,
-    body.theme-royal .bulk-box,
-    body.theme-royal .queue-bar {
-      background: rgba(12, 24, 42, 0.85);
-      border-color: rgba(212, 175, 55, 0.25);
-    }
-    body.theme-royal .cloud-modal {
-      background: #0d1b2a;
-      color: #f8fafc;
-      border-color: rgba(212, 175, 55, 0.4);
-    }
-    body.theme-royal .cloud-modal h3 { color: #fde68a; }
-    .theme-switch-btn {
-      border-color: rgba(253, 224, 71, 0.65) !important;
-      background: linear-gradient(135deg, rgba(234,179,8,0.28), rgba(255,255,255,0.12)) !important;
-    }
-    .invoice-modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 10, 20, 0.72);
-      z-index: 2500; display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .invoice-modal-backdrop.open { display: flex; }
-    .invoice-card {
-      background: #ffffff; color: #0f172a; border-radius: 22px;
-      max-width: 640px; width: 100%; padding: 28px;
-      border: 2px solid #d4af37; box-shadow: 0 30px 70px rgba(0,0,0,0.45);
-    }
-    .invoice-head {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 16px;
-    }
-    .invoice-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;
-    }
-    .invoice-box {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px;
-    }
-    @media print {
-      body * { visibility: hidden; }
-      #invoiceModal.open, #invoiceModal.open * { visibility: visible; }
-      #invoiceModal.open { position: fixed; inset: 0; background: #fff; }
-      .no-print { display: none !important; }
-    }
-
-  </style>
-  <!-- مكتبات Firebase Firestore للحفظ والمزامنة السحابية التلقائية -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-main: #070f1c;
+      --bg-sidebar: #0b1628;
+      --bg-card: #101e34;
+      --bg-card-2: #152742;
+      --gold: #d4af37;
+      --gold-light: #fde68a;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --border: rgba(212, 175, 55, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.65);
+    }
+
+    body.theme-emerald {
+      --bg-main: #f2f9f5;
+      --bg-sidebar: #064e3b;
+      --bg-card: #ffffff;
+      --bg-card-2: #ecfdf5;
+      --gold: #059669;
+      --gold-light: #064e3b;
+      --gold-soft: rgba(5, 150, 105, 0.1);
+      --emerald: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --border: rgba(5, 150, 105, 0.2);
+      --text: #0f241d;
+      --muted: #4b6b5e;
+      --shadow: 0 16px 36px -18px rgba(6, 78, 59, 0.22);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-main);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Layout: Sidebar + Main */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 265px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: 265px;
+        z-index: 1500;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, var(--bg-sidebar) 0%, #060d18 100%);
+      border-left: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    body.theme-emerald .sidebar {
+      background: linear-gradient(180deg, #04281d 0%, #064e3b 100%);
+      color: #fff;
+    }
+
+    .brand-box {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 900; color: #fde68a; letter-spacing: 0.3px; }
+    body.theme-emerald .brand-title { color: #d1fae5; }
+    .brand-sub { font-size: 0.76rem; color: #cbd5e1; margin-top: 2px; }
+
+    .nav-group-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+      padding: 10px 12px 4px;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: right;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.07); }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.08));
+      border-color: rgba(253,224,71,0.45);
+      color: #fde68a;
+      font-weight: 900;
+    }
+    body.theme-emerald .nav-item.active {
+      background: #ffffff;
+      color: #064e3b;
+      border-color: #ffffff;
+    }
+
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(11, 22, 40, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    body.theme-emerald .topbar {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--gold-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) { .menu-toggle { display: inline-flex; } }
+
+    .global-search {
+      width: 260px;
+      max-width: 100%;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+
+    .content-wrap {
+      padding: 22px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section { display: none; animation: fadeIn 0.22s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold-light);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: linear-gradient(160deg, var(--bg-card), var(--bg-card-2));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; right: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--emerald), var(--gold));
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 1.65rem; font-weight: 900; margin-top: 4px; color: var(--text); }
+    .kpi-sub { font-size: 0.76rem; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 980px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* Room Visual Grid */
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .room-tile {
+      background: var(--bg-card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .room-tile.occupied { border-color: rgba(239,68,68,0.55); }
+    .room-tile.available { border-color: rgba(16,185,129,0.55); }
+    .room-tile.maintenance { border-color: rgba(245,158,11,0.55); }
+    .room-num { font-size: 1.15rem; font-weight: 900; color: var(--gold-light); }
+
+    /* Forms & Buttons */
+    label { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 700; margin: 8px 0 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(7, 15, 28, 0.55);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    body.theme-emerald input, body.theme-emerald select, body.theme-emerald textarea {
+      background: #ffffff;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+
+    .row-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+
+    button.primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff; border: none; padding: 10px 18px; border-radius: 11px;
+      font-weight: 800; font-size: 0.86rem; cursor: pointer;
+    }
+    button.gold-btn {
+      background: linear-gradient(135deg, #b45309, #eab308);
+      color: #0b1628; border: none; padding: 10px 18px; border-radius: 11px;
+      font-weight: 900; font-size: 0.86rem; cursor: pointer;
+    }
+    button.whatsapp {
+      background: linear-gradient(135deg, #059669, #16a34a);
+      color: #fff; border: none; padding: 10px 16px; border-radius: 11px;
+      font-weight: 800; font-size: 0.86rem; cursor: pointer;
+    }
+    button.ghost {
+      background: var(--gold-soft); color: var(--text);
+      border: 1px solid var(--border); padding: 8px 13px; border-radius: 11px;
+      font-weight: 700; font-size: 0.83rem; cursor: pointer;
+    }
+    button.danger {
+      background: rgba(239,68,68,0.14); color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.35); padding: 7px 11px; border-radius: 9px;
+      font-size: 0.8rem; cursor: pointer; font-weight: 700;
+    }
+    body.theme-emerald button.danger { color: #b91c1c; }
+
+    .dropzone {
+      border: 2px dashed rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--gold-soft);
+    }
+    .preview-box {
+      background: #060d18;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      white-space: pre-wrap;
+      line-height: 1.75;
+      color: #e2e8f0;
+      min-height: 130px;
+      font-size: 0.88rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.86rem; }
+    th { background: var(--gold-soft); color: var(--gold-light); font-weight: 800; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .b-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .b-warn { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .b-busy { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .b-sent { background: rgba(52,211,153,0.22); color: #a7f3d0; }
+    .b-skip { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+    .b-vip { background: linear-gradient(135deg, #fde047, #eab308); color: #422006; }
+    .b-regular { background: rgba(148,163,184,0.2); color: #e2e8f0; }
+    body.theme-emerald .b-ok { color: #166534; }
+    body.theme-emerald .b-busy { color: #991b1b; }
+    body.theme-emerald .b-warn { color: #92400e; }
+
+    .pill-info {
+      font-size: 0.78rem; padding: 4px 11px; border-radius: 999px;
+      background: var(--emerald-soft); color: var(--text); font-weight: 700;
+      border: 1px solid var(--border);
+    }
+
+    .wa-progress-wrap {
+      margin-top: 10px; background: rgba(255,255,255,0.08);
+      border-radius: 999px; height: 10px; overflow: hidden;
+    }
+    .wa-progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #10b981, #eab308);
+      transition: width 0.3s ease;
+    }
+
+    .wa-mini-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .wa-mini-stat {
+      background: var(--bg-card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .wa-mini-stat strong { display: block; font-size: 1.1rem; color: var(--gold-light); }
+    .wa-mini-stat span { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+
+    .files-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-card-2); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    }
+    .file-chip button { background: none; border: none; color: #f87171; font-weight: 900; cursor: pointer; }
+
+    .tpl-chips, .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+    .tpl-chip, .filter-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      border: 1px solid var(--border); background: var(--bg-card-2); color: var(--text); cursor: pointer;
+    }
+    .filter-pill.active, .filter-pill.vip-active {
+      background: var(--gold); color: #0b1628; border-color: var(--gold);
+    }
+
+    .queue-bar, .bulk-box {
+      margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+      background: var(--bg-card-2); border: 1px solid var(--border);
+    }
+
+    .notice {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35);
+      font-size: 0.82rem; line-height: 1.6;
+    }
+
+    .cloud-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; margin-left: 6px; }
+    .cloud-dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .cloud-dot.syncing { background: #eab308; }
+    .cloud-dot.err { background: #ef4444; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 10, 20, 0.72);
+      z-index: 2500; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card); color: var(--text); border-radius: 20px;
+      max-width: 620px; width: 100%; padding: 24px; border: 1.5px solid var(--gold);
+      box-shadow: 0 28px 65px rgba(0,0,0,0.5);
+    }
+
+    .toast-3d {
+      position: fixed; bottom: 22px; left: 22px; z-index: 3000;
+      background: #064e3b; color: #fff; border: 1px solid var(--gold);
+      padding: 12px 18px; border-radius: 14px; font-weight: 800; font-size: 0.88rem;
+      transform: translateY(100px); opacity: 0; transition: all 0.28s ease; pointer-events: none;
+    }
+    .toast-3d.show { transform: translateY(0); opacity: 1; }
+
+    .activity-item {
+      padding: 10px 14px; border-radius: 12px; background: var(--bg-card-2);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 0.85rem;
+      display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .app-shell { display: block; }
+      .content-wrap { padding: 0; }
+    }
+  </style>
 </head>
-<body>
-  <div class="ambient-orb orb-1"></div>
-  <div class="ambient-orb orb-2"></div>
-
-  <div class="container">
-    <!-- شاشة ترحيب فندقية 3D -->
-    <header class="hero-3d" id="heroTilt">
-      <div>
-        <div class="hero-badge"><span class="pulse-dot"></span> HOTERA_SYSTEM v11.6 ROYAL-PRO • واجهة 3D أخضر وأبيض</div><span class="gold-pill">✦ ROYAL EDITION</span>
-        <h1 class="hero-title">منصة إدارة العروض وحملات واتساب الفندقية</h1>
-        <p class="hero-sub">ارفع ملفات Excel مباشرة، نظّف وقسّم قواعد العملاء، أرسل بالدفعات المنظّمة، وأدِر الغرف والحجوزات بتجربة بصرية فاخرة.</p>
-        <nav class="nav-tabs">
-          <button class="tab-btn active" onclick="switchTab('excel', this)">رفع إكسل وإرسال واتساب</button>
-          <button class="tab-btn" onclick="switchTab('rooms', this)">إدارة الغرف والحجوزات</button>
-          <button class="tab-btn" onclick="switchTab('crm', this)">كشف إدارة العملاء والتواصل</button>
-          <button class="tab-btn" onclick="switchTab('booking', this)">صفحة الحجز للعملاء</button>
-          <button class="tab-btn" style="border-color:rgba(253,224,71,0.55); background:rgba(234,179,8,0.18);" onclick="openCloudSettings()" id="cloudStatusBtn">☁️ السحابة: إعداد الربط</button>
-          <button class="tab-btn theme-switch-btn" onclick="toggleRoyalTheme()" id="themeToggleBtn">✦ ثيم كحلي/ذهبي</button>
-          <button class="tab-btn" onclick="exportFullSystemBackup()">💾 نسخة شاملة</button>
-        </nav>
+<body class="theme-royal">
+  <div class="app-shell">
+    <!-- الشريط الجانبي الثابت -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-box">
+        <div class="brand-title">✦ HOTERA_SYSTEM v12.0</div>
+        <div class="brand-sub">ROYAL-PRO • إدارة الفنادق والمحلات والعملاء</div>
       </div>
-      <div class="stage-3d">
-        <div class="cube-wrap" title="مجسم HOTERA 3D">
-          <div class="cube-face f-front"><strong>H</strong><span>HOTERA 3D</span></div>
-          <div class="cube-face f-back"><strong>CRM</strong><span>130K READY</span></div>
-          <div class="cube-face f-right"><strong>WA</strong><span>BATCHES</span></div>
-          <div class="cube-face f-left"><strong>XLSX</strong><span>LOCAL AI</span></div>
-          <div class="cube-face f-top"><strong>VIP</strong><span>MECCA</span></div>
-          <div class="cube-face f-bottom"><strong>PRO</strong><span>v11.6 ROYAL-PRO</span></div>
+
+      <div class="nav-group-label">العمليات الرئيسية</div>
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 لوحة التحكم</button>
+      <button class="nav-item" data-tab="rooms" onclick="switchTab('rooms', this)">🏨 الغرف والحجوزات</button>
+      <button class="nav-item" data-tab="shops" onclick="switchTab('shops', this)">🏪 المحلات التجارية</button>
+      <button class="nav-item" data-tab="crm" onclick="switchTab('crm', this)">👥 كشف العملاء CRM</button>
+      <button class="nav-item" data-tab="excel" onclick="switchTab('excel', this)">📲 إكسل وحملات واتساب</button>
+      <button class="nav-item" data-tab="booking" onclick="switchTab('booking', this)">📝 نموذج حجز العملاء</button>
+
+      <div class="nav-group-label">النظام والنسخ</div>
+      <button class="nav-item" data-tab="backup" onclick="switchTab('backup', this)">🛡️ سجل الحفظ والنسخ</button>
+      <button class="nav-item" onclick="openCloudSettings()">☁️ إعدادات السحابة</button>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰ القائمة</button>
+          <input id="globalSearch" class="global-search" placeholder="بحث شامل (غرفة، عميل، جوال)..." oninput="handleGlobalSearch(this.value)" />
         </div>
-      </div>
-    </header>
+        <div class="topbar-right">
+          <button class="ghost" id="cloudStatusBtn" onclick="openCloudSettings()"><span class="cloud-dot"></span>السحابة: إعداد الربط</button>
+          <button class="gold-btn" id="manualBackupSaveBtn" onclick="manualSaveAllBackup()">🛟 حفظ احتياط</button>
+          <button class="ghost" id="themeToggleBtn" onclick="toggleRoyalTheme()">✦ ثيم زمردي</button>
+        </div>
+      </header>
 
-    <!-- إحصائيات 3D -->
-    <section class="stats">
-      <div class="card-3d stat-card">
-        <div class="stat-label">إجمالي الأرقام النظيفة</div>
-        <div class="stat-value" id="stClean">0</div>
-        <div class="stat-sub">مستخرجة من ملف الإكسل</div>
-      </div>
-      <div class="card-3d stat-card">
-        <div class="stat-label">مكررات / غير صالحة أُزيلت</div>
-        <div class="stat-value" id="stRemoved">0</div>
-        <div class="stat-sub">تنظيف وتوحيد تلقائي</div>
-      </div>
-      <div class="card-3d stat-card">
-        <div class="stat-label">تم فتح محادثتهم</div>
-        <div class="stat-value" id="stSent">0</div>
-        <div class="stat-sub">محفوظ في المتصفح</div>
-      </div>
-      <div class="card-3d stat-card">
-        <div class="stat-label">إجمالي الإيرادات المسجلة</div>
-        <div class="stat-value" id="stRevenue">0 ر.س</div>
-        <div class="stat-sub" id="stRoomsMeta">0 غرفة مسجلة</div>
-      </div>
-      <div class="card-3d stat-card">
-        <div class="stat-label">نسبة الإشغال والتحويل</div>
-        <div class="stat-value" id="stOccupancy">0%</div>
-        <div class="stat-sub" id="stConversion">تحويل CRM: 0%</div>
-      </div>
-    </section>
-
-    <!-- التبويب 1: رفع إكسل وإرسال واتساب -->
-    <section id="tab-excel" class="section active">
-      <div class="grid-2">
-        <div class="card-3d panel">
-          <h2>
-            <span>1. رفع ملف الإكسل (.xlsx / .xls / .csv)</span>
-            <span class="pill-info">معالجة محلية 100%</span>
-          </h2>
-          <div class="dropzone" onclick="document.getElementById('excelInput').click()">
-            <div style="font-size:1.15rem; font-weight:800; color:var(--emerald-900); margin-bottom:6px;">اضغط هنا لاختيار ملف أو عدة ملفات إكسل</div>
-            <div style="font-size:0.85rem; color:var(--muted);">يدعم تحديد أكثر من ملف (.xlsx / .xls / .csv) ودمج أرقامها وتنظيف المكررات تلقائياً</div>
-            <input id="excelInput" class="hidden-input" type="file" accept=".xlsx,.xls,.csv,.txt" multiple />
-          </div>
-          <div id="uploadedFilesList" class="files-list"></div>
-          <div class="btn-row" id="excelSaveBar" style="display:none; margin-top:8px;">
-            <button type="button" class="primary" onclick="saveExcelFilesPermanent()">💾 حفظ الملفات المرفوعة (عدم الحذف بعد التحديث)</button>
-            <button type="button" class="ghost" onclick="syncExcelVaultToCloud(false)">☁️ رفع ملفات الإكسل للسحابة</button>
-            <button type="button" class="ghost" onclick="exportExcelVaultBundle()">📦 تصدير حزمة الإكسل</button>
-            <button type="button" class="ghost" onclick="clearSavedExcelFiles()">حذف الملفات المحفوظة من الجهاز</button>
-            <span class="pill-info" id="excelSaveStatus">غير محفوظة بعد التحديث</span>
-          </div>
-
-          <div id="columnMapper" style="display:none; margin-top:14px;">
-            <div class="row-fields">
-              <div>
-                <label>اختر عمود رقم الجوال</label>
-                <select id="phoneCol"></select>
-              </div>
-              <div>
-                <label>اختر عمود اسم العميل (اختياري)</label>
-                <select id="nameCol"></select>
-              </div>
-              <div>
-                <label>كود الدولة الافتراضي</label>
-                <input id="countryCode" value="966" />
-              </div>
+      <main class="content-wrap">
+        <!-- 1. لوحة التحكم -->
+        <section id="tab-dashboard" class="section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">إيرادات الغرف المسجلة</div>
+              <div class="kpi-val" id="stRevenue">0 ر.س</div>
+              <div class="kpi-sub" id="stRoomsMeta">0 غرفة مسجلة</div>
             </div>
-            <div class="btn-row">
-              <button class="primary" onclick="extractFromWorkbook()">استخراج وتنظيف الأرقام الآن</button>
-              <button class="ghost" onclick="downloadCleanCSV()">تصدير القائمة النظيفة (CSV)</button>
-              <button class="ghost" onclick="resetAllContacts()">تفريغ القائمة</button>
+            <div class="kpi-card">
+              <div class="kpi-label">نسبة الإشغال والتحويل</div>
+              <div class="kpi-val" id="stOccupancy">0%</div>
+              <div class="kpi-sub" id="stConversion">تحويل CRM: 0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">صافي إيرادات المحلات اليوم</div>
+              <div class="kpi-val" id="stShopNet">0 ر.س</div>
+              <div class="kpi-sub" id="stShopMeta">0 محل مسجل</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">الأرقام النظيفة / المرسلة</div>
+              <div class="kpi-val" id="stClean">0</div>
+              <div class="kpi-sub">تم فتح محادثة: <span id="stSent">0</span> • محذوف: <span id="stRemoved">0</span></div>
             </div>
           </div>
 
-          <div id="queueBox" style="display:none;">
-            <div class="queue-bar">
-              <div>
-                <div style="font-weight:900; color:var(--emerald-900);">التواصل المتسلسل عبر واتساب</div>
-                <div style="font-size:0.84rem; color:var(--muted);" id="queueInfo">العميل التالي: -</div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">مخطط الغرف البصري السريع</h2>
+                <button class="ghost" onclick="switchTab('rooms', document.querySelector('[data-tab=rooms]'))">إدارة الغرف</button>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="whatsapp" onclick="openNextWhatsApp()">إرسال واتساب للعميل التالي</button>
-                <button class="ghost" onclick="skipNext()">تخطي</button>
-              </div>
+              <div class="room-grid" id="dashRoomGrid"></div>
             </div>
 
-            <div class="bulk-box">
-              <div style="font-weight:900; color:var(--emerald-900); margin-bottom:4px;">محرك الإرسال المتطور عبر واتساب (دفعات + تنويع تلقائي + API)</div>
-              <div class="row-fields">
-                <div>
-                  <label>حجم الدفعة</label>
-                  <select id="bulkLimit">
-                    <option value="20">20 عميل</option>
-                    <option value="50" selected>50 عميل</option>
-                    <option value="100">100 عميل</option>
-                    <option value="250">250 عميل</option>
-                  </select>
-                </div>
-                <div>
-                  <label>أدنى فاصل (ثانية)</label>
-                  <input id="bulkDelayMin" type="number" min="3" value="6" />
-                </div>
-                <div>
-                  <label>أقصى فاصل عشوائي (ثانية)</label>
-                  <input id="bulkDelayMax" type="number" min="5" value="14" />
-                </div>
-                <div>
-                  <label>حالة التنويع</label>
-                  <select id="useRandomGreeting">
-                    <option value="1" selected>تفعيل تحيات متنوعة تلقائياً</option>
-                    <option value="0">النص الثابت كما هو</option>
-                  </select>
-                </div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">ملخص الأداء والحملات</h2>
+                <span class="pill-info" id="lastBackupLabel">آخر حفظ: -</span>
               </div>
-
               <div class="wa-mini-grid">
-                <div class="wa-mini-stat"><strong id="waPendingCount">0</strong><span>بانتظار الإرسال</span></div>
-                <div class="wa-mini-stat"><strong id="waSentCount">0</strong><span>تم فتح واتساب</span></div>
-                <div class="wa-mini-stat"><strong id="waSkipCount">0</strong><span>تم التخطي</span></div>
-                <div class="wa-mini-stat" style="border-color:rgba(234,179,8,0.5); background:#fefce8;"><strong id="waVipCount" style="color:#854d0e;">0</strong><span style="color:#a16207;">عملاء VIP</span></div>
-                <div class="wa-mini-stat"><strong id="waRegularCount">0</strong><span>عملاء عاديين</span></div>
-                <div class="wa-mini-stat"><strong id="waPercent">0%</strong><span>نسبة الإنجاز</span></div>
+                <div class="wa-mini-stat"><strong id="dashCrmCount">0</strong><span>عملاء CRM</span></div>
+                <div class="wa-mini-stat"><strong id="dashVipCount">0</strong><span>عملاء VIP</span></div>
+                <div class="wa-mini-stat"><strong id="dashBookedCount">0</strong><span>حجوزات مؤكدة</span></div>
+                <div class="wa-mini-stat"><strong id="dashExcelFiles">0</strong><span>ملفات إكسل</span></div>
+              </div>
+              <div class="btn-row" style="margin-top:16px;">
+                <button class="primary" onclick="switchTab('excel', document.querySelector('[data-tab=excel]'))">بدء حملة واتساب</button>
+                <button class="ghost" onclick="exportFullSystemBackup()">💾 تصدير نسخة JSON</button>
+                <button class="ghost" onclick="window.print()">🖨️ طباعة تقرير</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. الغرف والحجوزات -->
+        <section id="tab-rooms" class="section">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">إضافة / تحديث غرفة أو حجز</h2></div>
+            <form id="roomForm" class="row-fields">
+              <div><label>رقم الغرفة</label><input id="rNo" placeholder="101" required /></div>
+              <div><label>اسم النزيل</label><input id="rGuest" placeholder="أحمد السالم" required /></div>
+              <div><label>جوال النزيل</label><input id="rPhone" placeholder="966501234567" /></div>
+              <div><label>السعر (ر.س)</label><input id="rPrice" type="number" min="0" placeholder="450" required /></div>
+              <div>
+                <label>الحالة</label>
+                <select id="rStatus">
+                  <option value="occupied">مشغولة</option>
+                  <option value="available">متاحة</option>
+                  <option value="maintenance">صيانة</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="primary" style="width:100%;">حفظ السجل</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">سجل الغرف</h2>
+              <div class="btn-row" style="margin:0;">
+                <button class="ghost" onclick="exportRoomsJSON()">نسخة JSON</button>
+                <button class="ghost" onclick="window.print()">طباعة / PDF</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>الغرفة</th><th>النزيل</th><th>الجوال</th><th>الحالة</th><th>السعر</th><th>إجراءات</th></tr></thead>
+                <tbody id="roomsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. المحلات التجارية المستقلة (مبيعات / مصروفات / إيرادات) -->
+        <section id="tab-shops" class="section">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">تسجيل حركة يومية لمحل تجاري مستقل</h2></div>
+            <form id="shopForm" class="row-fields">
+              <div><label>اسم المحل</label><input id="sName" placeholder="مثال: عطور المسفلة" required /></div>
+              <div><label>التاريخ</label><input id="sDate" type="date" /></div>
+              <div><label>مبيعات اليوم (ر.س)</label><input id="sSales" type="number" min="0" placeholder="1200" required /></div>
+              <div><label>مصروفات اليوم (ر.س)</label><input id="sExpense" type="number" min="0" placeholder="250" required /></div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="primary" style="width:100%;">حفظ الحركة</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">كشف المحلات التجارية</h2>
+              <button class="ghost" onclick="exportShopsCSV()">تصدير CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>المحل</th><th>التاريخ</th><th>المبيعات</th><th>المصروفات</th><th>صافي الإيراد</th><th>إجراء</th></tr></thead>
+                <tbody id="shopsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. كشف CRM -->
+        <section id="tab-crm" class="section">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">كشف إدارة العملاء والتواصل</h2>
+              <div class="btn-row" style="margin:0;">
+                <button class="ghost" onclick="changeCrmPage(-1)">السابق</button>
+                <span class="pill-info" id="crmPageMeta">صفحة 1 / 1</span>
+                <button class="ghost" onclick="changeCrmPage(1)">التالي</button>
+                <button class="ghost" onclick="exportCrmCSV()">تصدير CSV</button>
+                <button class="ghost" onclick="window.print()">طباعة</button>
+              </div>
+            </div>
+
+            <form id="crmForm" class="row-fields" style="margin-bottom:14px;">
+              <div><label>اسم العميل</label><input id="crmName" placeholder="الاسم الكامل" required /></div>
+              <div><label>رقم الجوال</label><input id="crmPhone" placeholder="966501234567" required /></div>
+              <div>
+                <label>الفئة</label>
+                <select id="crmTier">
+                  <option value="regular">عادي</option>
+                  <option value="vip">⭐ VIP</option>
+                </select>
+              </div>
+              <div>
+                <label>الحالة</label>
+                <select id="crmStatus">
+                  <option value="new">جديد</option>
+                  <option value="contacted">تم التواصل</option>
+                  <option value="interested">مهتم / متابعة</option>
+                  <option value="booked">تم الحجز ✅</option>
+                  <option value="noanswer">لم يرد</option>
+                </select>
+              </div>
+              <div><label>تاريخ المتابعة</label><input id="crmDate" type="date" /></div>
+              <div><label>ملاحظات</label><input id="crmNote" placeholder="ملاحظة..." /></div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="primary" style="width:100%;">حفظ في الكشف</button>
+              </div>
+            </form>
+
+            <div class="row-fields" style="margin-bottom:10px;">
+              <div><label>بحث</label><input id="crmSearch" placeholder="اسم أو جوال..." oninput="renderCrmTable()" /></div>
+              <div>
+                <label>الحالة</label>
+                <select id="crmFilterStatus" onchange="renderCrmTable()">
+                  <option value="all">الكل</option>
+                  <option value="new">جديد</option>
+                  <option value="contacted">تم التواصل</option>
+                  <option value="interested">مهتم</option>
+                  <option value="booked">تم الحجز</option>
+                  <option value="noanswer">لم يرد</option>
+                </select>
+              </div>
+              <div>
+                <label>الفئة</label>
+                <select id="crmFilterTier" onchange="renderCrmTable()">
+                  <option value="all">الكل</option>
+                  <option value="vip">VIP</option>
+                  <option value="regular">عادي</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="wa-mini-grid" style="margin-bottom:12px;">
+              <div class="wa-mini-stat"><strong id="crmTotal">0</strong><span>الإجمالي</span></div>
+              <div class="wa-mini-stat"><strong id="crmVipTotal">0</strong><span>VIP</span></div>
+              <div class="wa-mini-stat"><strong id="crmInterestedTotal">0</strong><span>مهتم</span></div>
+              <div class="wa-mini-stat"><strong id="crmBookedTotal">0</strong><span>تم الحجز</span></div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>الاسم</th><th>الجوال</th><th>الفئة</th><th>الحالة</th><th>المتابعة</th><th>الملاحظات</th><th>إجراءات</th></tr></thead>
+                <tbody id="crmBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. إكسل وحملات واتساب -->
+        <section id="tab-excel" class="section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">1. رفع ملفات الإكسل وإدارة الطابور</h2>
+                <span class="pill-info">معالجة محلية 100%</span>
+              </div>
+              <div class="dropzone" onclick="document.getElementById('excelInput').click()">
+                <div style="font-weight:900;">اضغط لاختيار ملف أو عدة ملفات (.xlsx / .xls / .csv)</div>
+                <div style="font-size:0.82rem; color:var(--muted);">دمج تلقائي وتنظيف للمكررات</div>
+                <input id="excelInput" style="display:none;" type="file" accept=".xlsx,.xls,.csv,.txt" multiple />
+              </div>
+              <div id="uploadedFilesList" class="files-list"></div>
+              <div class="btn-row" id="excelSaveBar" style="display:none;">
+                <button type="button" class="primary" onclick="saveExcelFilesPermanent()">💾 حفظ دائم</button>
+                <button type="button" class="ghost" onclick="syncExcelVaultToCloud(false)">☁️ رفع للسحابة</button>
+                <button type="button" class="ghost" onclick="exportExcelVaultBundle()">📦 تصدير حزمة</button>
+                <button type="button" class="danger" onclick="clearSavedExcelFiles()">حذف المحفوظ</button>
+                <span class="pill-info" id="excelSaveStatus">غير محفوظة</span>
               </div>
 
-              <div class="wa-progress-wrap"><div class="wa-progress-bar" id="waProgressBar"></div></div>
+              <div id="columnMapper" style="display:none; margin-top:12px;">
+                <div class="row-fields">
+                  <div><label>عمود الجوال</label><select id="phoneCol"></select></div>
+                  <div><label>عمود الاسم</label><select id="nameCol"></select></div>
+                  <div><label>كود الدولة</label><input id="countryCode" value="966" /></div>
+                </div>
+                <div class="btn-row">
+                  <button class="primary" onclick="extractFromWorkbook()">استخراج وتنظيف</button>
+                  <button class="ghost" onclick="downloadCleanCSV()">تصدير CSV</button>
+                  <button class="danger" onclick="resetAllContacts()">تفريغ</button>
+                </div>
+              </div>
 
+              <div id="queueBox" style="display:none;">
+                <div class="queue-bar">
+                  <div id="queueInfo" style="font-weight:800;">العميل التالي: -</div>
+                  <div class="btn-row" style="margin:0;">
+                    <button class="whatsapp" onclick="openNextWhatsApp()">إرسال التالي</button>
+                    <button class="ghost" onclick="skipNext()">تخطي</button>
+                  </div>
+                </div>
+                <div class="bulk-box">
+                  <div class="row-fields">
+                    <div><label>حجم الدفعة</label><select id="bulkLimit"><option value="20">20</option><option value="50" selected>50</option><option value="100">100</option></select></div>
+                    <div><label>أدنى فاصل (ث)</label><input id="bulkDelayMin" type="number" value="6" /></div>
+                    <div><label>أقصى فاصل (ث)</label><input id="bulkDelayMax" type="number" value="14" /></div>
+                    <div><label>التنويع</label><select id="useRandomGreeting"><option value="1" selected>مفعّل</option><option value="0">ثابت</option></select></div>
+                  </div>
+                  <div class="wa-mini-grid">
+                    <div class="wa-mini-stat"><strong id="waPendingCount">0</strong><span>بانتظار</span></div>
+                    <div class="wa-mini-stat"><strong id="waSentCount">0</strong><span>مرسل</span></div>
+                    <div class="wa-mini-stat"><strong id="waSkipCount">0</strong><span>متخطى</span></div>
+                    <div class="wa-mini-stat"><strong id="waVipCount">0</strong><span>VIP</span></div>
+                    <div class="wa-mini-stat"><strong id="waRegularCount">0</strong><span>عادي</span></div>
+                    <div class="wa-mini-stat"><strong id="waPercent">0%</strong><span>الإنجاز</span></div>
+                  </div>
+                  <div class="wa-progress-wrap"><div class="wa-progress-bar" id="waProgressBar"></div></div>
+                  <div class="btn-row">
+                    <button class="whatsapp" id="bulkBtn" onclick="toggleBulkQueue()">بدء الإرسال المنظّم</button>
+                    <button class="ghost" onclick="copyCurrentMessage()">نسخ الرسالة</button>
+                    <button class="ghost" onclick="exportBulkJSON()">تصدير JSON</button>
+                    <button class="ghost" onclick="exportSentReportCSV()">تقرير المرسل</button>
+                    <button class="primary" onclick="transferContactsToCrm()">نقل إلى CRM</button>
+                    <button class="danger" onclick="resetSentLog()">تصفير السجل</button>
+                  </div>
+                  <div id="bulkStatus" style="margin-top:8px; font-size:0.82rem; font-weight:700;">جاهز.</div>
+                </div>
+              </div>
+              <div class="notice">للقواعد الضخمة استخدم الدفعات المنظّمة أو صدّر CSV / JSON لـ WhatsApp Business API.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">2. رسالة العرض والمعاينة</h2></div>
+              <label>اسم الفندق / النظام</label>
+              <input id="offerBrand" value="ضيوف التوحيد" oninput="updatePreview()" />
+              <label>رابط الحجز</label>
+              <input id="offerUrl" value="https://dioufalmaqam.com/" oninput="updatePreview()" />
+              <div class="tpl-chips">
+                <button type="button" class="tpl-chip" onclick="applyWaTemplate('offer')">موسمي مكة</button>
+                <button type="button" class="tpl-chip" onclick="applyWaTemplate('vip')">VIP عائلي</button>
+                <button type="button" class="tpl-chip" onclick="applyWaTemplate('followup')">تذكير حجز</button>
+                <button type="button" class="tpl-chip" onclick="applyWaTemplate('ramadan')">رمضان / العمرة</button>
+              </div>
+              <textarea id="offerTemplate" oninput="updatePreview()">{greeting} {name}،
+تتشرف شركة {brand} بدعوتكم للاطلاع على باقات الإقامة الفندقية في مكة المكرمة.
+احجز عبر: {url}</textarea>
               <div class="btn-row">
-                <button class="whatsapp" id="bulkBtn" onclick="toggleBulkQueue()">بدء الإرسال المنظّم</button>
-                <button class="ghost" onclick="copyCurrentMessage()">نسخ الرسالة الحالية</button>
-                <button class="ghost" onclick="exportBulkJSON()">تصدير الدفعة لـ API (JSON)</button>
-                <button class="ghost" onclick="exportSentReportCSV()">تقرير المرسل لهم (CSV)</button>
-                <button class="primary" onclick="transferContactsToCrm()">نقل القائمة إلى كشف CRM</button>
-                <button class="danger" onclick="resetSentLog()">تصفير سجل الإرسال</button>
+                <button type="button" class="primary" onclick="saveOfferSettings()">💾 حفظ الرسالة</button>
+                <button type="button" class="ghost" onclick="resetOfferSettings()">استعادة</button>
+                <span class="pill-info" id="offerSaveStatus">غير محفوظة</span>
               </div>
-              <div style="font-size:0.83rem; color:var(--emerald-900); font-weight:700; margin-top:10px;" id="bulkStatus">جاهز لبدء الدفعة.</div>
+              <label>المعاينة</label>
+              <div class="preview-box" id="messagePreview"></div>
             </div>
           </div>
 
-          <div class="notice">
-            <strong>تنبيه تشغيلي:</strong> للإرسال الآمن لقواعد البيانات الكبيرة (مثل 130,000 رقم)، استخدم <strong>الدفعة المنظّمة</strong> للمتابعة أو صدّر <strong>CSV / JSON</strong> لرفعها عبر <strong>WhatsApp Business API</strong> الرسمي.
-          </div>
-        </div>
-
-        <div class="card-3d panel">
-          <h2><span>2. رسالة العرض ومعاينتها</span></h2>
-          <label>اسم الفندق / النظام</label>
-          <input id="offerBrand" value="ضيوف التوحيد" oninput="updatePreview()" />
-
-          <label>رابط موقع الحجز</label>
-          <input id="offerUrl" value="https://dioufalmaqam.com/" oninput="updatePreview()" />
-
-          <label>قوالب جاهزة سريعة (اختر قالباً أو عدّل مباشرة)</label>
-          <div class="tpl-chips">
-            <button type="button" class="tpl-chip" onclick="applyWaTemplate('offer')">عرض موسمي مكة</button>
-            <button type="button" class="tpl-chip" onclick="applyWaTemplate('vip')">عرض VIP عائلي</button>
-            <button type="button" class="tpl-chip" onclick="applyWaTemplate('followup')">تذكير حجز</button>
-            <button type="button" class="tpl-chip" onclick="applyWaTemplate('ramadan')">عروض رمضان / العمرة</button>
-          </div>
-          <label>نص الرسالة (المتغيرات المتاحة: {greeting} • {name} • {brand} • {url} • {phone})</label>
-          <textarea id="offerTemplate" oninput="updatePreview()">{greeting} {name}،
-تتشرف شركة {brand} بدعوتكم للاطلاع على باقات الإقامة الفندقية المختارة في مكة المكرمة، حيث نجمع بين القرب من الحرم، وسلاسة الحجز، وراحة الضيافة التي تليق بضيوف الرحمن.
-
-استعرض الغرف المتاحة وأكد حجزك مباشرة عبر المنصة الرسمية:
-{url}
-
-لإيقاف الرسائل الترويجية، أرسل: إيقاف</textarea>
-
-          <div class="btn-row" style="margin-top:10px; align-items:center;">
-            <button type="button" class="primary" onclick="saveOfferSettings()">💾 حفظ رسالة العرض</button>
-            <button type="button" class="ghost" onclick="resetOfferSettings()">استعادة الافتراضي</button>
-            <span class="pill-info" id="offerSaveStatus">غير محفوظة يدوياً بعد</span>
-          </div>
-
-          <label>معاينة الرسالة</label>
-          <div class="preview-box" id="messagePreview"></div>
-        </div>
-      </div>
-
-      <div class="card-3d panel">
-        <h2>
-          <span>إضافة أرقام فردية أو قائمة سريعة للإرسال الجماعي</span>
-          <span class="pill-info">يدمج مباشرة مع الطابور والدفعات</span>
-        </h2>
-        <div class="row-fields" style="align-items:end;">
-          <div>
-            <label>الاسم (اختياري)</label>
-            <input id="manualName" placeholder="مثال: أبو محمد" />
-          </div>
-          <div>
-            <label>رقم الجوال (واتساب)</label>
-            <input id="manualPhone" placeholder="0501234567 أو 966501234567" />
-          </div>
-          <div>
-            <label>الفئة</label>
-            <select id="manualTier">
-              <option value="regular">عادي</option>
-              <option value="vip">⭐ VIP</option>
-            </select>
-          </div>
-          <div>
-            <button type="button" class="primary" style="width:100%;" onclick="addManualContact()">+ إضافة للقائمة</button>
-          </div>
-        </div>
-        <label style="margin-top:12px;">أو لصق عدة أرقام دفعة واحدة (سطر لكل رقم، أو الاسم ثم الرقم مفصول بفاصلة)</label>
-        <textarea id="manualBulkText" style="min-height:78px;" placeholder="أبو خالد, 0551112233&#10;966509998877&#10;فاطمة - 0543332211"></textarea>
-        <div class="btn-row">
-          <button type="button" class="whatsapp" onclick="addManualBulkContacts()">إضافة الأرقام الملصقة وبدء الدفعة</button>
-          <button type="button" class="ghost" onclick="document.getElementById('manualBulkText').value=''">مسح النص</button>
-        </div>
-      </div>
-
-      <div class="card-3d panel">
-        <h2>
-          <span>3. قائمة العملاء جاهزة للتواصل</span>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <div class="filter-pills" id="tierFilterGroup">
-              <button type="button" class="filter-pill tier-filter-btn active" onclick="setTierFilter('all', this)">كل الفئات</button>
-              <button type="button" class="filter-pill tier-filter-btn" onclick="setTierFilter('vip', this)">⭐ عميل VIP</button>
-              <button type="button" class="filter-pill tier-filter-btn" onclick="setTierFilter('regular', this)">عميل عادي</button>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">إضافة أرقام يدوية سريعة</h2></div>
+            <div class="row-fields" style="align-items:end;">
+              <div><label>الاسم</label><input id="manualName" placeholder="أبو محمد" /></div>
+              <div><label>الجوال</label><input id="manualPhone" placeholder="0501234567" /></div>
+              <div><label>الفئة</label><select id="manualTier"><option value="regular">عادي</option><option value="vip">⭐ VIP</option></select></div>
+              <div><button type="button" class="primary" style="width:100%;" onclick="addManualContact()">+ إضافة</button></div>
             </div>
-            <div class="filter-pills" id="statusFilterGroup">
-              <button type="button" class="filter-pill status-filter-btn active" onclick="setStatusFilter('all', this)">الكل</button>
-              <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('pending', this)">بانتظار الإرسال</button>
-              <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('sent', this)">تم الإرسال</button>
-              <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('skipped', this)">متخطى</button>
+            <label>لصق قائمة أرقام</label>
+            <textarea id="manualBulkText" style="min-height:70px;" placeholder="أبو خالد, 0551112233&#10;966509998877"></textarea>
+            <div class="btn-row">
+              <button type="button" class="whatsapp" onclick="addManualBulkContacts()">إضافة الكل</button>
+              <button type="button" class="ghost" onclick="document.getElementById('manualBulkText').value=''">مسح</button>
             </div>
-            <input id="searchBox" placeholder="بحث بالاسم أو الرقم..." style="width:190px; padding:7px 12px;" oninput="debouncedSearch()" />
-            <select id="pageSizeSelect" style="width:130px; padding:7px 10px;" onchange="changePageSize()">
-              <option value="50" selected>50 / صفحة (سريع)</option>
-              <option value="100">100 / صفحة</option>
-              <option value="500">500 / صفحة</option>
-              <option value="1000">1000 / صفحة</option>
-            </select>
-            <button class="ghost" onclick="changePage(-1)">السابق</button>
-            <span class="pill-info" id="pageMeta">صفحة 1 / 1</span>
-            <button class="ghost" onclick="changePage(1)">التالي</button>
           </div>
-        </h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>الاسم</th>
-                <th>رقم الواتساب</th>
-                <th>الملف المصدر</th>
-                <th>الفئة</th>
-                <th>الحالة</th>
-                <th>تواصل</th>
-              </tr>
-            </thead>
-            <tbody id="contactsBody">
-              <tr><td colspan="7" style="text-align:center; color:var(--muted);">ارفع ملف إكسل من الأعلى لعرض العملاء هنا.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- التبويب 2: إدارة الغرف -->
-    <section id="tab-rooms" class="section">
-      <div class="card-3d panel">
-        <h2><span>إضافة / تحديث غرفة أو حجز</span></h2>
-        <form id="roomForm" class="row-fields">
-          <div><label>رقم الغرفة</label><input id="rNo" placeholder="101" required /></div>
-          <div><label>اسم النزيل</label><input id="rGuest" placeholder="أحمد السالم" required /></div>
-          <div><label>جوال النزيل</label><input id="rPhone" placeholder="966501234567" /></div>
-          <div><label>السعر (ر.س)</label><input id="rPrice" type="number" min="0" placeholder="450" required /></div>
-          <div>
-            <label>الحالة</label>
-            <select id="rStatus">
-              <option value="occupied">مشغولة</option>
-              <option value="available">متاحة</option>
-              <option value="maintenance">صيانة</option>
-            </select>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">3. قائمة العملاء للواتساب</h2>
+              <div class="btn-row" style="margin:0;">
+                <div class="filter-pills">
+                  <button type="button" class="filter-pill tier-filter-btn active" onclick="setTierFilter('all', this)">الكل</button>
+                  <button type="button" class="filter-pill tier-filter-btn" onclick="setTierFilter('vip', this)">⭐ VIP</button>
+                  <button type="button" class="filter-pill tier-filter-btn" onclick="setTierFilter('regular', this)">عادي</button>
+                </div>
+                <div class="filter-pills">
+                  <button type="button" class="filter-pill status-filter-btn active" onclick="setStatusFilter('all', this)">الكل</button>
+                  <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('pending', this)">بانتظار</button>
+                  <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('sent', this)">مرسل</button>
+                  <button type="button" class="filter-pill status-filter-btn" onclick="setStatusFilter('skipped', this)">متخطى</button>
+                </div>
+                <input id="searchBox" placeholder="بحث..." style="width:160px;" oninput="debouncedSearch()" />
+                <select id="pageSizeSelect" style="width:115px;" onchange="changePageSize()"><option value="50" selected>50 / ص</option><option value="100">100 / ص</option><option value="500">500 / ص</option></select>
+                <button class="ghost" onclick="changePage(-1)">السابق</button>
+                <span class="pill-info" id="pageMeta">1 / 1</span>
+                <button class="ghost" onclick="changePage(1)">التالي</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الفئة</th><th>الحالة</th><th>تواصل</th></tr></thead>
+                <tbody id="contactsBody"></tbody>
+              </table>
+            </div>
           </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">حفظ السجل</button>
-          </div>
-        </form>
-      </div>
+        </section>
 
-      <div class="card-3d panel">
-        <h2>
-          <span>سجل الغرف</span>
-          <div style="display:flex; gap:8px;">
-            <button class="ghost" onclick="exportRoomsJSON()">نسخة JSON</button>
-            <button class="ghost" onclick="window.print()">طباعة / PDF</button>
+        <!-- 6. نموذج الحجز -->
+        <section id="tab-booking" class="section">
+          <div class="card" style="max-width:760px; margin:0 auto;">
+            <div class="card-header"><h2 class="card-title">نموذج طلب حجز فندقي مباشر</h2></div>
+            <div class="row-fields">
+              <div><label>واتساب الاستقبال</label><input id="hotelWa" value="966500000000" /></div>
+              <div><label>اسم العميل</label><input id="bName" /></div>
+              <div><label>الدخول</label><input id="bIn" type="date" /></div>
+              <div><label>المغادرة</label><input id="bOut" type="date" /></div>
+              <div><label>نوع الغرفة</label><select id="bType"><option>غرفة ثنائية</option><option>غرفة ثلاثية</option><option>غرفة رباعية</option><option>جناح عائلي</option></select></div>
+              <div><label>العدد</label><input id="bCount" type="number" min="1" value="1" /></div>
+            </div>
+            <label>ملاحظات</label>
+            <textarea id="bNotes"></textarea>
+            <div class="btn-row"><button class="whatsapp" onclick="sendBookingRequest()">إرسال طلب الحجز واتساب</button></div>
           </div>
-        </h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>الغرفة</th><th>النزيل</th><th>الجوال</th><th>الحالة</th><th>السعر</th><th>إجراءات</th></tr></thead>
-            <tbody id="roomsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- التبويب الجديد: كشف إدارة العملاء والتواصل -->
-    <section id="tab-crm" class="section">
-      <div class="card-3d panel">
-        <h2>
-          <span>كشف إدارة العملاء والتواصل مع العملاء</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button class="ghost" onclick="changeCrmPage(-1)">السابق</button>
-            <span class="pill-info" id="crmPageMeta">صفحة 1 / 1</span>
-            <button class="ghost" onclick="changeCrmPage(1)">التالي</button>
-            <button class="ghost" onclick="exportCrmCSV()">تصدير كشف العملاء (CSV)</button>
-            <button class="ghost" onclick="window.print()">طباعة الكشف / PDF</button>
+        <!-- 7. سجل الحفظ والنسخ الاحتياطي -->
+        <section id="tab-backup" class="section">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">إدارة النسخ الاحتياطي والاستعادة</h2>
+              <div class="btn-row" style="margin:0;">
+                <button class="primary" onclick="manualSaveAllBackup()">🛟 حفظ احتياط شامل الآن</button>
+                <button class="gold-btn" onclick="exportFullSystemBackup()">⬇️ تصدير نسخة JSON</button>
+                <button class="ghost" onclick="document.getElementById('fullBackupImportInput').click()">⬆️ استيراد نسخة JSON</button>
+                <input id="fullBackupImportInput" type="file" accept=".json" style="display:none;" onchange="importFullSystemBackup(this.files[0]); this.value='';" />
+              </div>
+            </div>
+            <div id="activityLogList"></div>
           </div>
-        </h2>
-
-        <form id="crmForm" class="row-fields" style="margin-bottom:16px;">
-          <div><label>اسم العميل</label><input id="crmName" placeholder="الاسم الكامل" required /></div>
-          <div><label>رقم الجوال (واتساب)</label><input id="crmPhone" placeholder="966501234567" required /></div>
-          <div>
-            <label>فئة العميل</label>
-            <select id="crmTier">
-              <option value="regular">عميل عادي</option>
-              <option value="vip">⭐ عميل VIP</option>
-            </select>
-          </div>
-          <div>
-            <label>حالة التواصل</label>
-            <select id="crmStatus">
-              <option value="new">جديد</option>
-              <option value="contacted">تم التواصل</option>
-              <option value="interested">مهتم / متابعة</option>
-              <option value="booked">تم الحجز ✅</option>
-              <option value="noanswer">لم يرد</option>
-            </select>
-          </div>
-          <div><label>تاريخ آخر تواصل / متابعة</label><input id="crmDate" type="date" /></div>
-          <div><label>ملاحظات التواصل</label><input id="crmNote" placeholder="مثال: طلب غرفة قريبة من الحرم..." /></div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">إضافة / حفظ في الكشف</button>
-          </div>
-        </form>
-
-        <div class="row-fields" style="margin-bottom:10px; align-items:end;">
-          <div>
-            <label>بحث في الكشف</label>
-            <input id="crmSearch" placeholder="بحث بالاسم أو الرقم أو الملاحظة..." oninput="renderCrmTable()" />
-          </div>
-          <div>
-            <label>تصفية حسب الحالة</label>
-            <select id="crmFilterStatus" onchange="renderCrmTable()">
-              <option value="all">كل الحالات</option>
-              <option value="new">جديد</option>
-              <option value="contacted">تم التواصل</option>
-              <option value="interested">مهتم / متابعة</option>
-              <option value="booked">تم الحجز</option>
-              <option value="noanswer">لم يرد</option>
-            </select>
-          </div>
-          <div>
-            <label>تصفية حسب الفئة</label>
-            <select id="crmFilterTier" onchange="renderCrmTable()">
-              <option value="all">كل الفئات</option>
-              <option value="vip">⭐ VIP</option>
-              <option value="regular">عادي</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="wa-mini-grid" style="margin-bottom:14px;">
-          <div class="wa-mini-stat"><strong id="crmTotal">0</strong><span>إجمالي العملاء بالكشف</span></div>
-          <div class="wa-mini-stat" style="border-color:rgba(234,179,8,0.5); background:#fefce8;"><strong id="crmVipTotal" style="color:#854d0e;">0</strong><span style="color:#a16207;">عملاء VIP</span></div>
-          <div class="wa-mini-stat"><strong id="crmInterestedTotal" style="color:#1e40af;">0</strong><span>مهتم / متابعة</span></div>
-          <div class="wa-mini-stat"><strong id="crmBookedTotal" style="color:#166534;">0</strong><span>تم الحجز</span></div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>الاسم</th>
-                <th>الجوال</th>
-                <th>الفئة</th>
-                <th>حالة التواصل</th>
-                <th>تاريخ المتابعة</th>
-                <th>الملاحظات</th>
-                <th>إجراءات سريعة</th>
-              </tr>
-            </thead>
-            <tbody id="crmBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- التبويب 3: نموذج الحجز للعملاء -->
-    <section id="tab-booking" class="section">
-      <div class="card-3d panel" style="max-width:740px; margin:0 auto;">
-        <h2><span>نموذج طلب حجز فندقي مباشر للعملاء</span></h2>
-        <div class="row-fields">
-          <div><label>رقم واتساب استقبال الحجوزات</label><input id="hotelWa" value="966500000000" /></div>
-          <div><label>اسم العميل</label><input id="bName" placeholder="الاسم الكامل" /></div>
-          <div><label>تاريخ الدخول</label><input id="bIn" type="date" /></div>
-          <div><label>تاريخ المغادرة</label><input id="bOut" type="date" /></div>
-          <div>
-            <label>نوع الغرفة</label>
-            <select id="bType">
-              <option value="غرفة ثنائية">غرفة ثنائية</option>
-              <option value="غرفة ثلاثية">غرفة ثلاثية</option>
-              <option value="غرفة رباعية">غرفة رباعية</option>
-              <option value="جناح عائلي">جناح عائلي</option>
-            </select>
-          </div>
-          <div><label>عدد الغرف</label><input id="bCount" type="number" min="1" value="1" /></div>
-        </div>
-        <label>ملاحظات إضافية</label>
-        <textarea id="bNotes" placeholder="قرب الحرم، إطلالة، سرير إضافي..."></textarea>
-        <div class="btn-row">
-          <button class="whatsapp" onclick="sendBookingRequest()">إرسال طلب الحجز عبر واتساب</button>
-        </div>
-      </div>
-    </section>
-
-    
-  <!-- نافذة إعدادات المزامنة السحابية Firebase Firestore -->
-  <div id="cloudModal" class="cloud-modal-backdrop" onclick="if(event.target===this) closeCloudSettings()">
-    <div class="cloud-modal">
-      <h3>☁️ إعداد المزامنة السحابية (Firebase Firestore)</h3>
-      <p>الصق كائن <code>firebaseConfig</code> الخاص بمشروعك من إعدادات Firebase مرة واحدة فقط. سيتم حفظه محلياً في المتصفح وتفعيل المزامنة التلقائية الفورية لجميع البيانات (الغرف، كشف العملاء، VIP، سجل الإرسال).</p>
-      <label>كود firebaseConfig (بصيغة JSON)</label>
-      <textarea id="fbConfigInput" style="min-height:130px; direction:ltr; text-align:left; font-family:monospace; font-size:0.8rem;" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-app.firebaseapp.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}'></textarea>
-      <label>اسم المستند السحابي (لتعدد الفروع أو الفنادق)</label>
-      <input id="fbDocIdInput" value="main_data" style="direction:ltr; text-align:left;" placeholder="main_data" />
-      <div class="btn-row" id="cloudModalActions">
-        <button type="button" class="primary" onclick="event.stopPropagation(); saveCloudConfigAndConnect();">حفظ وبدء المزامنة التلقائية</button>
-        <button type="button" class="ghost" onclick="event.stopPropagation(); forcePushCloud();">رفع الآن</button>
-        <button type="button" class="primary" id="pullExcelVaultBtn" onclick="event.stopPropagation(); window.pullExcelVaultFromCloud(false);">📥 سحب ملفات الإكسل</button>
-        <button type="button" class="ghost" onclick="event.stopPropagation(); triggerVaultBundleImport();">📂 استيراد حزمة إكسل</button>
-        <button type="button" class="ghost" onclick="event.stopPropagation(); testCloudConnection();">اختبار الاتصال</button>
-        <button type="button" class="danger" onclick="event.stopPropagation(); disconnectCloud();">فصل</button>
-        <button type="button" class="ghost" onclick="event.stopPropagation(); closeCloudSettings();">إغلاق</button>
-      </div>
-      <input id="vaultBundleInput" type="file" accept=".json" class="hidden-input" onchange="importExcelVaultBundleFile(this.files[0]); this.value='';" />
-      <div id="cloudModalStatus" style="margin-top:10px; font-size:0.83rem; font-weight:700; color:var(--emerald-900);"></div>
-      <div id="cloudVaultDiag" style="margin-top:6px; font-size:0.78rem; color:var(--muted); direction:ltr; text-align:left;"></div>
+        </section>
+      </main>
     </div>
   </div>
 
-    
-  <div id="invoiceModal" class="invoice-modal-backdrop" onclick="if(event.target===this) closeRoomInvoice()">
-    <div class="invoice-card">
-      <div class="invoice-head">
-        <div>
-          <h3 style="margin:0; font-size:1.25rem; font-weight:900; color:#0f172a;">فاتورة / تأكيد حجز فندقي</h3>
-          <div style="font-size:0.84rem; color:#475569;" id="invBrandLine">HOTERA_SYSTEM • إدارة تشغيل وفنادق</div>
-        </div>
-        <div style="text-align:left;">
-          <div style="font-weight:900; color:#b45309;" id="invCode">#INV-000</div>
-          <div style="font-size:0.8rem; color:#64748b;" id="invDate">-</div>
-        </div>
+  <!-- مودال السحابة -->
+  <div id="cloudModal" class="modal-backdrop" onclick="if(event.target===this) closeCloudSettings()">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px;">☁️ إعداد المزامنة السحابية (Firebase)</h3>
+      <textarea id="fbConfigInput" style="min-height:120px; direction:ltr; text-align:left; font-family:monospace; font-size:0.78rem;"></textarea>
+      <label>اسم المستند</label>
+      <input id="fbDocIdInput" value="main_data" style="direction:ltr; text-align:left;" />
+      <div class="btn-row">
+        <button type="button" class="primary" onclick="saveCloudConfigAndConnect()">حفظ وربط</button>
+        <button type="button" class="ghost" onclick="forcePushCloud()">رفع الآن</button>
+        <button type="button" class="primary" id="pullExcelVaultBtn" onclick="window.pullExcelVaultFromCloud(false)">📥 سحب الإكسل</button>
+        <button type="button" class="ghost" onclick="triggerVaultBundleImport()">📂 استيراد حزمة</button>
+        <button type="button" class="ghost" onclick="testCloudConnection()">فحص</button>
+        <button type="button" class="danger" onclick="disconnectCloud()">فصل</button>
+        <button type="button" class="ghost" onclick="closeCloudSettings()">إغلاق</button>
       </div>
-      <div class="invoice-grid">
-        <div class="invoice-box"><strong>رقم الغرفة:</strong> <span id="invRoom">-</span></div>
-        <div class="invoice-box"><strong>الحالة:</strong> <span id="invStatus">-</span></div>
-        <div class="invoice-box"><strong>اسم النزيل:</strong> <span id="invGuest">-</span></div>
-        <div class="invoice-box"><strong>الجوال:</strong> <span id="invPhone">-</span></div>
+      <input id="vaultBundleInput" type="file" accept=".json" style="display:none;" onchange="importExcelVaultBundleFile(this.files[0]); this.value='';" />
+      <div id="cloudModalStatus" style="margin-top:10px; font-weight:800;"></div>
+      <div id="cloudVaultDiag" style="margin-top:6px; font-size:0.76rem; color:var(--muted); direction:ltr; text-align:left;"></div>
+    </div>
+  </div>
+
+  <!-- مودال الفاتورة -->
+  <div id="invoiceModal" class="modal-backdrop" onclick="if(event.target===this) closeRoomInvoice()">
+    <div class="modal-card" style="background:#fff; color:#0f172a;">
+      <div style="display:flex; justify-content:space-between; border-bottom:2px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
+        <div><h3 style="margin:0;">فاتورة / تأكيد حجز</h3><div id="invBrandLine" style="font-size:0.82rem; color:#475569;"></div></div>
+        <div style="text-align:left;"><strong id="invCode">#INV-000</strong><div id="invDate" style="font-size:0.8rem; color:#64748b;"></div></div>
       </div>
-      <div class="invoice-box" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:800;">الإجمالي (شامل الضريبة 15%):</span>
-        <strong style="font-size:1.2rem; color:#065f46;" id="invTotal">0.00 ر.س</strong>
+      <div class="row-fields" style="margin-bottom:14px;">
+        <div><strong>الغرفة:</strong> <span id="invRoom">-</span></div>
+        <div><strong>الحالة:</strong> <span id="invStatus">-</span></div>
+        <div><strong>النزيل:</strong> <span id="invGuest">-</span></div>
+        <div><strong>الجوال:</strong> <span id="invPhone">-</span></div>
+      </div>
+      <div style="background:#f8fafc; padding:12px; border-radius:10px; display:flex; justify-content:space-between; margin-bottom:14px;">
+        <strong>الإجمالي (شامل 15%):</strong><strong id="invTotal" style="color:#065f46;">0.00 ر.س</strong>
       </div>
       <div class="btn-row no-print">
-        <button type="button" class="primary" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
-        <button type="button" class="whatsapp" onclick="shareInvoiceWhatsApp()">مشاركة الفاتورة واتساب</button>
+        <button type="button" class="primary" onclick="window.print()">🖨️ طباعة / PDF</button>
+        <button type="button" class="whatsapp" onclick="shareInvoiceWhatsApp()">مشاركة واتساب</button>
         <button type="button" class="ghost" onclick="closeRoomInvoice()">إغلاق</button>
       </div>
     </div>
   </div>
 
-    <div id="toast3d" class="toast-3d"></div>
-  <div class="footer">HOTERA_SYSTEM v11.6 ROYAL-PRO • تصميم 3D أخضر وأبيض • جاهز للنشر على GitHub Pages</div>
-  </div>
+  <div id="toast3d" class="toast-3d"></div>
 
   <script>
-    // حركة إمالة 3D خفيفة لشاشة الترحيب
-    const hero = document.getElementById('heroTilt');
-    hero.addEventListener('mousemove', (e) => {
-      const r = hero.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      hero.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`;
-    });
-    hero.addEventListener('mouseleave', () => {
-      hero.style.transform = 'rotateY(0deg) rotateX(0deg)';
-    });
-
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
     function switchTab(name, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + name).classList.add('active');
-      btn.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById('tab-' + name);
+      if (sec) sec.classList.add('active');
+      if (btn) btn.classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'backup') renderActivityLog();
     }
+
+    function handleGlobalSearch(val) {
+      const q = (val || '').trim().toLowerCase();
+      if (!q) return;
+      const crmMatch = crmRecords.find(r => (r.name || '').toLowerCase().includes(q) || (r.phone || '').includes(q));
+      if (crmMatch) {
+        const inp = document.getElementById('crmSearch');
+        if (inp) { inp.value = val; renderCrmTable(); }
+      }
+    }
+
+    // Activity Log
+    const LOG_KEY = 'hotera_activity_log_v1';
+    let activityLogs = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+    function pushActivity(msg) {
+      activityLogs.unshift({ time: new Date().toLocaleString('ar-SA'), msg });
+      activityLogs = activityLogs.slice(0, 40);
+      try { localStorage.setItem(LOG_KEY, JSON.stringify(activityLogs)); } catch (e) {}
+      const lbl = document.getElementById('lastBackupLabel');
+      if (lbl) lbl.textContent = 'آخر حفظ: ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      renderActivityLog();
+    }
+    function renderActivityLog() {
+      const box = document.getElementById('activityLogList');
+      if (!box) return;
+      if (!activityLogs.length) {
+        box.innerHTML = '<div class="activity-item">لا توجد عمليات مسجلة بعد.</div>';
+        return;
+      }
+      box.innerHTML = activityLogs.map(a => `<div class="activity-item"><span>${a.msg}</span><span style="color:var(--muted);">${a.time}</span></div>`).join('');
+    }
+
+    // Shops Module
+    const SHOP_KEY = 'hotera_shops_v1';
+    let shops = JSON.parse(localStorage.getItem(SHOP_KEY) || '[]');
+    function renderShops() {
+      const tbody = document.getElementById('shopsBody');
+      let totalNet = 0;
+      if (tbody) {
+        if (!shops.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">لا توجد حركات محلات مسجلة.</td></tr>';
+        } else {
+          tbody.innerHTML = shops.map((s, i) => {
+            const net = Number(s.sales || 0) - Number(s.expense || 0);
+            totalNet += net;
+            return `<tr><td>${i+1}</td><td><strong>${s.name}</strong></td><td>${s.date}</td><td>${Number(s.sales).toLocaleString('en-US')} ر.س</td><td>${Number(s.expense).toLocaleString('en-US')} ر.س</td><td><strong>${net.toLocaleString('en-US')} ر.س</strong></td><td><button class="danger" onclick="deleteShop(${s.id})">حذف</button></td></tr>`;
+          }).join('');
+        }
+      }
+      const elNet = document.getElementById('stShopNet');
+      const elMeta = document.getElementById('stShopMeta');
+      if (elNet) elNet.textContent = totalNet.toLocaleString('en-US') + ' ر.س';
+      if (elMeta) elMeta.textContent = `${shops.length} حركة مسجلة`;
+    }
+    function deleteShop(id) {
+      shops = shops.filter(s => s.id !== id);
+      localStorage.setItem(SHOP_KEY, JSON.stringify(shops));
+      renderShops();
+      pushActivity('تم حذف حركة محل تجاري');
+    }
+    function exportShopsCSV() {
+      if (!shops.length) return alert('لا توجد بيانات محلات.');
+      let csv = '﻿shop,date,sales,expense,net
+';
+      shops.forEach(s => csv += `"${s.name}",${s.date},${s.sales},${s.expense},${Number(s.sales)-Number(s.expense)}
+`);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'hotera_shops.csv';
+      a.click();
+    }
+    document.getElementById('shopForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      shops.unshift({
+        id: Date.now(),
+        name: document.getElementById('sName').value.trim(),
+        date: document.getElementById('sDate').value || new Date().toISOString().slice(0, 10),
+        sales: Number(document.getElementById('sSales').value || 0),
+        expense: Number(document.getElementById('sExpense').value || 0)
+      });
+      localStorage.setItem(SHOP_KEY, JSON.stringify(shops));
+      e.target.reset();
+      renderShops();
+      pushActivity('تم تسجيل حركة محل تجاري');
+      showToast('تم حفظ حركة المحل ✅');
+    });
+
+    function renderDashboard() {
+      const grid = document.getElementById('dashRoomGrid');
+      if (grid) {
+        grid.innerHTML = rooms.map(r => {
+          const stLabel = r.status === 'occupied' ? 'مشغولة' : (r.status === 'maintenance' ? 'صيانة' : 'متاحة');
+          return `<div class="room-tile ${r.status}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="room-num">غرفة ${r.room}</span>
+              ${badgeFor(r.status)}
+            </div>
+            <div style="font-size:0.84rem; font-weight:700;">${r.guest || '-'}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${Number(r.price || 0).toLocaleString('en-US')} ر.س</div>
+            <button class="ghost" style="margin-top:4px; padding:5px 8px; font-size:0.76rem;" onclick="openRoomInvoice(${r.id})">فاتورة PDF</button>
+          </div>`;
+        }).join('');
+      }
+      const elCrm = document.getElementById('dashCrmCount');
+      if (elCrm) elCrm.textContent = crmRecords.length;
+      const elVip = document.getElementById('dashVipCount');
+      if (elVip) elVip.textContent = crmRecords.filter(r => r.tier === 'vip').length;
+      const elBook = document.getElementById('dashBookedCount');
+      if (elBook) elBook.textContent = crmRecords.filter(r => r.status === 'booked').length;
+      const elEx = document.getElementById('dashExcelFiles');
+      if (elEx) elEx.textContent = uploadedFiles.length;
+    }
+
+    async function importFullSystemBackup(file) {
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.rooms)) { rooms = data.rooms; _origSetItem(ROOM_KEY, JSON.stringify(rooms)); renderRooms(); }
+        if (Array.isArray(data.crmRecords)) { crmRecords = data.crmRecords; _origSetItem(CRM_KEY, JSON.stringify(crmRecords)); renderCrmTable(); }
+        if (Array.isArray(data.shops)) { shops = data.shops; _origSetItem(SHOP_KEY, JSON.stringify(shops)); renderShops(); }
+        if (Array.isArray(data.sent)) { sentSet = new Set(data.sent); _origSetItem('hotera_sent_phones_v2', JSON.stringify([...sentSet])); }
+        if (Array.isArray(data.skipped)) { skippedSet = new Set(data.skipped); _origSetItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet])); }
+        if (Array.isArray(data.vip)) { vipSet = new Set(data.vip); _origSetItem('hotera_vip_phones_v1', JSON.stringify([...vipSet])); }
+        updateStats();
+        renderDashboard();
+        pushActivity('تم استيراد نسخة احتياطية كاملة');
+        showToast('تم استيراد النسخة الاحتياطية بنجاح ✅');
+      } catch (e) {
+        alert('تعذر قراءة ملف النسخة الاحتياطية: ' + e.message);
+      }
+    }
+  </script>
+  <script>
+
+    
 
     let uploadedFiles = []; // [{ id, name, headers, rows }]
     let rawRows = [];
@@ -2862,10 +2732,11 @@
 
     function exportFullSystemBackup() {
       const backup = {
-        system: 'HOTERA_SYSTEM v11.6 ROYAL-PRO',
+        system: 'HOTERA_SYSTEM v11.7 ROYAL-PRO',
         exportedAt: new Date().toISOString(),
         rooms,
         crmRecords,
+        shops,
         sent: [...sentSet],
         skipped: [...skippedSet],
         vip: [...vipSet],
@@ -2915,11 +2786,13 @@
     renderRooms = function() {
       _origRenderRoomsV11();
       updateExecutiveKpis();
+      if (typeof renderDashboard === 'function') renderDashboard();
     };
     const _origRenderCrmV11 = renderCrmTable;
     renderCrmTable = function() {
       _origRenderCrmV11();
       updateExecutiveKpis();
+      if (typeof renderDashboard === 'function') renderDashboard();
     };
 
 
@@ -3048,6 +2921,52 @@
       });
     }
 
+
+    // زر حفظ احتياطي شامل (محلي + IndexedDB + السحابة) بضغطة واحدة
+    async function manualSaveAllBackup() {
+      const btn = document.getElementById('manualBackupSaveBtn');
+      const oldLabel = btn ? btn.textContent : '🛟 حفظ احتياط';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري الحفظ...'; }
+      try {
+        try { saveOfferSettings(true); } catch (e) {}
+        try { _origSetItem(ROOM_KEY, JSON.stringify(rooms)); } catch (e) {}
+        try { _origSetItem(CRM_KEY, JSON.stringify(crmRecords)); } catch (e) {}
+        try { _origSetItem('hotera_sent_phones_v2', JSON.stringify([...sentSet])); } catch (e) {}
+        try { _origSetItem('hotera_skipped_phones_v1', JSON.stringify([...skippedSet])); } catch (e) {}
+        try { _origSetItem('hotera_vip_phones_v1', JSON.stringify([...vipSet])); } catch (e) {}
+        _origSetItem('hotera_cloud_last_sync_ts', String(Date.now()));
+
+        if (uploadedFiles.length) {
+          await persistExcelVaultNow(true);
+        }
+
+        if (rtdbRef || fbDocRef) {
+          const payload = buildCloudPayload();
+          if (rtdbRef) {
+            try { await withTimeout(rtdbRef.set(payload), 10000, 'مهلة RTDB'); } catch (e) {}
+          }
+          if (fbDocRef) {
+            try { await withTimeout(fbDocRef.set(payload, { merge: true }), 10000, 'مهلة Firestore'); } catch (e) {}
+          }
+          setCloudBadge('ok', '☁️ متزامن تلقائياً');
+        }
+
+        const nowStr = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        if (typeof pushActivity === 'function') pushActivity('حفظ احتياطي شامل (محلي + سحابي)');
+        showToast(`تم الحفظ الاحتياطي الشامل بنجاح (${nowStr}) ✅`);
+        if (btn) btn.textContent = `✓ تم الحفظ (${nowStr})`;
+      } catch (err) {
+        console.error('manualSaveAllBackup:', err);
+        showToast('حدث خطأ أثناء الحفظ الاحتياطي');
+        if (btn) btn.textContent = oldLabel;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          setTimeout(() => { btn.textContent = oldLabel; }, 2500);
+        }
+      }
+    }
+
     // حفظ تلقائي أخير قبل إغلاق أو تحديث الصفحة
     window.addEventListener('beforeunload', () => {
       try { saveOfferSettings(true); } catch (e) {}
@@ -3068,6 +2987,10 @@
     }
     updateExecutiveKpis();
 
+  
+    renderShops();
+    renderDashboard();
+    renderActivityLog();
   </script>
 </body>
 </html>
