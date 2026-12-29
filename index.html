@@ -460,6 +460,113 @@
       .app-shell { display: block; }
       .content-wrap { padding: 0; }
     }
+  
+    /* === Royal WhatsApp Template Builder === */
+    .wa-tpl-builder {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 980px) { .wa-tpl-builder { grid-template-columns: 1fr; } }
+    .wa-img-drop {
+      border: 2px dashed rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--gold-soft);
+      transition: all 0.2s ease;
+    }
+    .wa-img-drop:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+    .wa-img-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .wa-img-thumb {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      aspect-ratio: 1 / 1;
+      background: #060d18;
+    }
+    .wa-img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wa-img-thumb button {
+      position: absolute; top: 4px; left: 4px;
+      background: rgba(239,68,68,0.9); color: #fff;
+      border: none; border-radius: 50%;
+      width: 22px; height: 22px; font-size: 12px; font-weight: 900;
+      cursor: pointer; line-height: 1;
+    }
+    .wa-phone-frame {
+      background: #0b141a;
+      border: 2px solid rgba(212,175,55,0.4);
+      border-radius: 22px;
+      padding: 14px;
+      color: #e9edef;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+    .wa-phone-header {
+      display: flex; align-items: center; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.84rem; font-weight: 800; color: #fde68a;
+    }
+    .wa-bubble {
+      background: #005c4b;
+      border-radius: 14px 14px 2px 14px;
+      overflow: hidden;
+      max-width: 100%;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+    .wa-bubble-hero {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+    .wa-bubble-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      background: #0b141a;
+    }
+    .wa-bubble-gallery img {
+      width: 100%; height: 110px; object-fit: cover; display: block;
+    }
+    .wa-bubble-body {
+      padding: 12px 14px 8px;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      color: #e9edef;
+    }
+    .wa-bubble-footer {
+      padding: 0 14px 10px;
+      font-size: 0.72rem;
+      color: #99beb7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wa-bubble-btns {
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    .wa-bubble-btn {
+      padding: 9px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #53bdeb;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-decoration: none;
+    }
+    .wa-bubble-btn:last-child { border-bottom: none; }
+
   </style>
 </head>
 <body class="theme-emerald">
@@ -473,6 +580,7 @@
 
       <div class="nav-group-label">العمليات الرئيسية</div>
       <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 لوحة التحكم</button>
+            <button class="nav-item" data-tab="waTemplate" onclick="switchTab('waTemplate', this)" style="border-color:rgba(212,175,55,0.45); background:rgba(212,175,55,0.10);">🎨 قالب واتساب الفخم</button>
       <button class="nav-item" data-tab="comm" onclick="switchTab('comm', this)" style="border-color:rgba(16,185,129,0.45); background:rgba(16,185,129,0.12);">💬 مركز التواصل والمجموعات</button>
       <button class="nav-item" data-tab="crm" onclick="switchTab('crm', this)">👥 كشف العملاء CRM</button>
       <button class="nav-item" data-tab="excel" onclick="switchTab('excel', this)">📲 إكسل وحملات واتساب</button>
@@ -531,6 +639,114 @@
                 <button class="primary" onclick="switchTab('excel', document.querySelector('[data-tab=excel]'))">بدء حملة واتساب</button>
                 <button class="ghost" onclick="exportFullSystemBackup()">💾 تصدير نسخة JSON</button>
                 <button class="ghost" onclick="window.print()">🖨️ طباعة تقرير</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        
+        <!-- 1c. مصمم قالب واتساب الفخم مع الصور -->
+        <section id="tab-waTemplate" class="section">
+          <div class="card" style="border:1.5px solid var(--gold);">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🎨 مصمم قالب واتساب الفخم مع الصور</h2>
+                <div style="font-size:0.82rem; color:var(--muted); margin-top:2px;">أضف صوراً داخل القالب، عدّل النص والأزرار، وشاهد المعاينة الحية كما ستظهر للعميل ثم صدّر البطاقة أو أرسلها مباشرة.</div>
+              </div>
+              <div class="btn-row" style="margin:0;">
+                <span class="pill-info" id="wtSaveBadge">جاهز</span>
+                <button type="button" class="primary" onclick="saveWaLuxuryTemplate(false)">💾 حفظ القالب</button>
+              </div>
+            </div>
+
+            <div class="wa-tpl-builder">
+              <!-- نموذج الإعداد -->
+              <div>
+                <label>إضافة صور في القالب (يمكنك اختيار أكثر من صورة)</label>
+                <div class="wa-img-drop" onclick="document.getElementById('wtImgInput').click()">
+                  <div style="font-weight:800; color:var(--gold-light);">📷 اضغط لإضافة صور من جهازك للقالب</div>
+                  <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">يدعم JPG / PNG / WEBP — تُحفظ تلقائياً داخل المتصفح</div>
+                  <input id="wtImgInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleWtImagesUpload(this.files); this.value='';" />
+                </div>
+                <div id="wtImgThumbs" class="wa-img-thumbs"></div>
+
+                <div class="row-fields" style="margin-top:10px;">
+                  <div>
+                    <label>اسم الجهة / الفندق (العنوان)</label>
+                    <input id="wtBrand" value="ضيوف التوحيد" oninput="renderWaTemplatePreview()" />
+                  </div>
+                  <div>
+                    <label>اسم عميل للتجربة</label>
+                    <input id="wtSampleName" value="أبو محمد" oninput="renderWaTemplatePreview()" />
+                  </div>
+                </div>
+
+                <label>عنوان مميز للرسالة (يظهر بخط عريض)</label>
+                <input id="wtHeadline" value="✨ باقة الإقامة الفاخرة في مكة المكرمة" oninput="renderWaTemplatePreview()" />
+
+                <label>نص الرسالة (يدعم {name} و {brand} و {url})</label>
+                <textarea id="wtBody" style="min-height:115px;" oninput="renderWaTemplatePreview()">السلام عليكم ورحمة الله وبركاته {name}،
+تتشرف {brand} بتقديم عرض خاص ومميز على الإقامة الفندقية القريبة من الحرم المكي الشريف مع خدمة استقبال راقية وتأكيد فوري.
+
+• غرف وأجنحة مجهزة بالكامل
+• أسعار خاصة للحجز المباشر
+• متابعة شخصية على مدار الساعة</textarea>
+
+                <div class="row-fields">
+                  <div>
+                    <label>التذييل (Footer)</label>
+                    <input id="wtFooter" value="يسعدنا خدمتكم • للإلغاء أرسل: إيقاف" oninput="renderWaTemplatePreview()" />
+                  </div>
+                  <div>
+                    <label>رابط الزر الأول (الحجز / الموقع)</label>
+                    <input id="wtBtnUrl" value="https://dioufalmaqam.com/" oninput="renderWaTemplatePreview()" />
+                  </div>
+                </div>
+
+                <div class="row-fields">
+                  <div>
+                    <label>نص الزر الأول</label>
+                    <input id="wtBtn1Label" value="🔗 استعراض العرض والحجز" oninput="renderWaTemplatePreview()" />
+                  </div>
+                  <div>
+                    <label>رقم التواصل المباشر (اختياري)</label>
+                    <input id="wtPhone" placeholder="966501234567" oninput="renderWaTemplatePreview()" />
+                  </div>
+                </div>
+
+                <div class="btn-row" style="margin-top:14px;">
+                  <button type="button" class="gold-btn" onclick="applyLuxuryTemplateToCampaign()">✅ اعتماد هذا النص لحملات الواتساب</button>
+                  <button type="button" class="whatsapp" onclick="sendLuxuryTemplateTest()">📲 إرسال تجربة لرقم واتساب</button>
+                  <button type="button" class="ghost" onclick="copyLuxuryTemplateText()">📋 نسخ النص المنسق</button>
+                  <button type="button" class="danger" onclick="clearWtImages()">🗑 مسح الصور</button>
+                </div>
+              </div>
+
+              <!-- معاينة حية بشكل واتساب -->
+              <div>
+                <div style="font-size:0.84rem; font-weight:800; color:var(--gold-light); margin-bottom:8px;">👁 معاينة حية لرسالة الواتساب:</div>
+                <div class="wa-phone-frame">
+                  <div class="wa-phone-header">
+                    <div style="width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#d4af37,#059669); display:flex; align-items:center; justify-content:center; color:#0b1628; font-weight:900;">H</div>
+                    <div>
+                      <div id="wtPreviewSender">ضيوف التوحيد</div>
+                      <div style="font-size:0.7rem; color:#8696a0; font-weight:600;">حساب أعمال • الآن</div>
+                    </div>
+                  </div>
+                  <div class="wa-bubble">
+                    <div id="wtPreviewMedia"></div>
+                    <div class="wa-bubble-body" id="wtPreviewBody"></div>
+                    <div class="wa-bubble-footer">
+                      <span id="wtPreviewFooter"></span>
+                      <span>12:00 ✓✓</span>
+                    </div>
+                    <div class="wa-bubble-btns" id="wtPreviewBtns"></div>
+                  </div>
+                </div>
+                <div class="notice" style="margin-top:12px;">
+                  <strong>ملاحظة:</strong> عند الضغط على <strong>إرسال تجربة</strong> سيُفتح واتساب بالنص المنسق تلقائياً. ولإرفاق الصور يمكنك الضغط عليها بزر الفأرة الأيمن (حفظ/نسخ) أو إرسالها مع القالب عبر WhatsApp Business API.
+                </div>
               </div>
             </div>
           </div>
@@ -848,6 +1064,45 @@
               <label>المعاينة</label>
               <div class="preview-box" id="messagePreview"></div>
             </div>
+          </div>
+
+          
+          <div class="card" id="quick10Box" style="border:1.5px solid var(--gold);">
+            <div class="card-header">
+              <h2 class="card-title">⚡ إضافة سريعة (حتى 10 أرقام) وإرسال فوري على واتساب</h2>
+              <span class="pill-info" id="quick10Counter">0 / 10 أرقام صالحة</span>
+            </div>
+            <div style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+              اكتب أو الصق حتى 10 عملاء (كل سطر: الاسم والرقم أو الرقم فقط)، ثم اضغط <strong>إضافة وبدء الإرسال</strong> لفتح واتساب واحداً تلو الآخر مع حفظهم في القائمة.
+            </div>
+            <div class="row-fields" style="margin-bottom:10px;">
+              <div>
+                <label>الفئة المستهدفة</label>
+                <select id="quick10Tier">
+                  <option value="regular">عادي</option>
+                  <option value="vip">⭐ VIP</option>
+                </select>
+              </div>
+              <div>
+                <label>الفاصل بين الرسائل (ثانية)</label>
+                <input id="quick10Delay" type="number" min="3" max="60" value="6" />
+              </div>
+              <div>
+                <label>وضع الإرسال</label>
+                <select id="quick10Mode">
+                  <option value="auto" selected>تلقائي متتابع (دفعة واحدة)</option>
+                  <option value="step">يدوي (زر إرسال التالي)</option>
+                </select>
+              </div>
+            </div>
+            <textarea id="quick10Input" style="min-height:135px; font-family:inherit;" oninput="updateQuick10Counter()" placeholder="مثال:&#10;أحمد السالم 0501234567&#10;سارة العتيبي, 966551234567&#10;0549876543&#10;... (حتى 10 أرقام)"></textarea>
+            <div class="btn-row">
+              <button type="button" class="whatsapp" id="quick10StartBtn" onclick="startQuick10Campaign()">🚀 إضافة وإرسال على الواتساب</button>
+              <button type="button" class="ghost" id="quick10NextBtn" onclick="quick10SendNextManual()" style="display:none;">📲 إرسال العميل التالي</button>
+              <button type="button" class="danger" id="quick10StopBtn" onclick="stopQuick10Campaign()" style="display:none;">⏹ إيقاف</button>
+              <button type="button" class="ghost" onclick="clearQuick10Box()">مسح الخانة</button>
+            </div>
+            <div id="quick10Status" style="margin-top:8px; font-size:0.83rem; font-weight:800; color:var(--gold-light);">جاهز لإضافة حتى 10 أرقام.</div>
           </div>
 
           <div class="card">
@@ -3973,6 +4228,355 @@
 
     restoreCommSettings();
     renderCommCenter();
+  </script>
+
+
+  <script>
+    let quick10Queue = [];
+    let quick10Idx = 0;
+    let quick10Timer = null;
+
+    function parseQuick10Lines() {
+      const raw = (document.getElementById('quick10Input')?.value || '').trim();
+      const cc = (document.getElementById('countryCode')?.value || '966').replace(/\D/g, '') || '966';
+      if (!raw) return [];
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const seen = new Set();
+      const parsed = [];
+      for (const line of lines) {
+        if (parsed.length >= 10) break;
+        const m = line.match(/(?:\+?\d[\d\s\-()]{6,16}\d)/);
+        if (!m) continue;
+        const phone = typeof normalizePhone === 'function' ? normalizePhone(m[0], cc) : m[0].replace(/\D/g, '');
+        if (!phone || seen.has(phone)) continue;
+        seen.add(phone);
+        const name = line.replace(m[0], '').replace(/[,|\-–—:]+/g, ' ').trim() || 'العميل';
+        parsed.push({ name, phone });
+      }
+      return parsed;
+    }
+
+    function updateQuick10Counter() {
+      const list = parseQuick10Lines();
+      const el = document.getElementById('quick10Counter');
+      if (el) el.textContent = `${list.length} / 10 أرقام صالحة`;
+    }
+
+    function clearQuick10Box() {
+      stopQuick10Campaign();
+      const inp = document.getElementById('quick10Input');
+      if (inp) inp.value = '';
+      updateQuick10Counter();
+      const st = document.getElementById('quick10Status');
+      if (st) st.textContent = 'تم مسح الخانة.';
+    }
+
+    function stopQuick10Campaign() {
+      if (quick10Timer) { clearTimeout(quick10Timer); quick10Timer = null; }
+      const stopBtn = document.getElementById('quick10StopBtn');
+      const nextBtn = document.getElementById('quick10NextBtn');
+      if (stopBtn) stopBtn.style.display = 'none';
+      if (nextBtn) nextBtn.style.display = 'none';
+    }
+
+    function quick10AddToSystem(list, tier) {
+      const existingPhones = new Set(contacts.map(c => c.phone));
+      for (let i = list.length - 1; i >= 0; i--) {
+        const item = list[i];
+        if (!existingPhones.has(item.phone)) {
+          contacts.unshift({ phone: item.phone, name: item.name, source: 'إضافة سريعة (10)' });
+          existingPhones.add(item.phone);
+        } else {
+          const hit = contacts.find(c => c.phone === item.phone);
+          if (hit && item.name && item.name !== 'العميل') hit.name = item.name;
+        }
+        if (tier === 'vip') vipSet.add(item.phone);
+        else vipSet.delete(item.phone);
+      }
+      saveSetDebounced('hotera_vip_phones_v1', vipSet);
+      queueIndex = 0;
+      if (typeof ensureQueueVisibleForManual === 'function') ensureQueueVisibleForManual();
+    }
+
+    function quick10SendAt(idx) {
+      if (idx >= quick10Queue.length) {
+        stopQuick10Campaign();
+        const st = document.getElementById('quick10Status');
+        if (st) st.textContent = `✅ تم فتح واتساب لجميع العملاء (${quick10Queue.length} / ${quick10Queue.length}).`;
+        showToast('اكتمل إرسال دفعة الـ 10 أرقام ✅');
+        return;
+      }
+      const item = quick10Queue[idx];
+      const msg = typeof composeMessage === 'function' ? composeMessage(item.name, item.phone) : '';
+      markSent(item.phone);
+      window.open(`https://wa.me/${item.phone}?text=${encodeURIComponent(msg)}`, '_blank');
+      renderContactsTable(currentPage);
+      const st = document.getElementById('quick10Status');
+      if (st) st.textContent = `تم إرسال (${idx + 1} / ${quick10Queue.length}): ${item.name} (+${item.phone})`;
+    }
+
+    function quick10SendNextManual() {
+      if (quick10Idx >= quick10Queue.length) {
+        stopQuick10Campaign();
+        showToast('تم إرسال جميع الأرقام المضافة ✅');
+        return;
+      }
+      quick10SendAt(quick10Idx);
+      quick10Idx++;
+      if (quick10Idx >= quick10Queue.length) {
+        stopQuick10Campaign();
+      }
+    }
+
+    function startQuick10Campaign() {
+      stopQuick10Campaign();
+      const list = parseQuick10Lines();
+      if (!list.length) {
+        alert('أدخل رقماً واحداً على الأقل (بحد أقصى 10 أرقام).');
+        return;
+      }
+      const rawLines = (document.getElementById('quick10Input')?.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (rawLines.length > 10) {
+        showToast('تم أخذ أول 10 أرقام فقط حسب الحد المحدد');
+      }
+      const tier = document.getElementById('quick10Tier')?.value || 'regular';
+      const mode = document.getElementById('quick10Mode')?.value || 'auto';
+      const delaySec = Math.max(3, Number(document.getElementById('quick10Delay')?.value) || 6);
+
+      quick10AddToSystem(list, tier);
+      quick10Queue = list;
+      quick10Idx = 0;
+
+      const stopBtn = document.getElementById('quick10StopBtn');
+      const nextBtn = document.getElementById('quick10NextBtn');
+      if (stopBtn) stopBtn.style.display = 'inline-flex';
+
+      if (mode === 'step') {
+        if (nextBtn) nextBtn.style.display = 'inline-flex';
+        quick10SendNextManual();
+        return;
+      }
+
+      const runLoop = () => {
+        if (quick10Idx >= quick10Queue.length) {
+          stopQuick10Campaign();
+          const st = document.getElementById('quick10Status');
+          if (st) st.textContent = `✅ تم فتح واتساب لجميع العملاء (${quick10Queue.length} / ${quick10Queue.length}).`;
+          showToast('اكتمل إرسال دفعة الـ 10 أرقام ✅');
+          return;
+        }
+        quick10SendAt(quick10Idx);
+        quick10Idx++;
+        if (quick10Idx < quick10Queue.length) {
+          const st = document.getElementById('quick10Status');
+          if (st) st.textContent += ` — التالي بعد ${delaySec} ثانية...`;
+          quick10Timer = setTimeout(runLoop, delaySec * 1000);
+        } else {
+          stopQuick10Campaign();
+        }
+      };
+      runLoop();
+    }
+  </script>
+
+
+  <script>
+    const WT_STORAGE_KEY = 'hotera_luxury_wa_template_v1';
+    let wtImages = []; // array of base64 data URLs
+
+    function handleWtImagesUpload(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          wtImages.push(e.target.result);
+          if (wtImages.length > 6) wtImages = wtImages.slice(-6);
+          renderWtThumbnails();
+          renderWaTemplatePreview();
+          saveWaLuxuryTemplate(true);
+        };
+        reader.readAsDataURL(file);
+      });
+      showToast(`تمت إضافة ${files.length} صورة إلى القالب ✅`);
+    }
+
+    function removeWtImage(idx) {
+      wtImages.splice(idx, 1);
+      renderWtThumbnails();
+      renderWaTemplatePreview();
+      saveWaLuxuryTemplate(true);
+    }
+
+    function clearWtImages() {
+      if (!wtImages.length) return;
+      if (!confirm('مسح جميع الصور المضافة في القالب؟')) return;
+      wtImages = [];
+      renderWtThumbnails();
+      renderWaTemplatePreview();
+      saveWaLuxuryTemplate(true);
+    }
+
+    function renderWtThumbnails() {
+      const box = document.getElementById('wtImgThumbs');
+      if (!box) return;
+      box.innerHTML = wtImages.map((src, i) => `
+        <div class="wa-img-thumb">
+          <img src="${src}" alt="صورة ${i + 1}" />
+          <button type="button" onclick="removeWtImage(${i})" title="حذف الصورة">×</button>
+        </div>
+      `).join('');
+    }
+
+    function buildLuxuryWaText(name) {
+      const brand = (document.getElementById('wtBrand')?.value || 'ضيوف التوحيد').trim();
+      const headline = (document.getElementById('wtHeadline')?.value || '').trim();
+      const rawBody = (document.getElementById('wtBody')?.value || '').trim();
+      const url = (document.getElementById('wtBtnUrl')?.value || '').trim();
+      const footer = (document.getElementById('wtFooter')?.value || '').trim();
+      let body = rawBody
+        .replaceAll('{name}', name || 'العميل')
+        .replaceAll('{brand}', brand)
+        .replaceAll('{url}', url);
+      const parts = [];
+      if (headline) parts.push(`*${headline}*`);
+      if (body) parts.push(body);
+      if (url && !rawBody.includes('{url}')) parts.push(`🔗 ${url}`);
+      if (footer) parts.push(`_${footer}_`);
+      return parts.join('\n\n');
+    }
+
+    function renderWaTemplatePreview() {
+      const brand = (document.getElementById('wtBrand')?.value || 'ضيوف التوحيد').trim();
+      const sampleName = (document.getElementById('wtSampleName')?.value || 'العميل').trim();
+      const headline = (document.getElementById('wtHeadline')?.value || '').trim();
+      const rawBody = (document.getElementById('wtBody')?.value || '').trim();
+      const url = (document.getElementById('wtBtnUrl')?.value || '').trim();
+      const footer = (document.getElementById('wtFooter')?.value || '').trim();
+      const btn1 = (document.getElementById('wtBtn1Label')?.value || '').trim();
+      const phone = (document.getElementById('wtPhone')?.value || '').replace(/\D/g, '');
+
+      const sEl = document.getElementById('wtPreviewSender');
+      if (sEl) sEl.textContent = brand;
+
+      const mediaEl = document.getElementById('wtPreviewMedia');
+      if (mediaEl) {
+        if (!wtImages.length) {
+          mediaEl.innerHTML = '';
+        } else if (wtImages.length === 1) {
+          mediaEl.innerHTML = `<img class="wa-bubble-hero" src="${wtImages[0]}" alt="صورة القالب" />`;
+        } else {
+          mediaEl.innerHTML = `<div class="wa-bubble-gallery">` +
+            wtImages.slice(0, 4).map(src => `<img src="${src}" alt="صورة" />`).join('') +
+            `</div>`;
+        }
+      }
+
+      const bodyEl = document.getElementById('wtPreviewBody');
+      if (bodyEl) {
+        const text = rawBody
+          .replaceAll('{name}', sampleName)
+          .replaceAll('{brand}', brand)
+          .replaceAll('{url}', url);
+        bodyEl.innerHTML = (headline ? `<strong>${headline}</strong><br><br>` : '') +
+          text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+      }
+
+      const fEl = document.getElementById('wtPreviewFooter');
+      if (fEl) fEl.textContent = footer;
+
+      const bEl = document.getElementById('wtPreviewBtns');
+      if (bEl) {
+        let htmlBtns = '';
+        if (btn1) htmlBtns += `<a class="wa-bubble-btn" href="${url || '#'}" target="_blank">${btn1}</a>`;
+        if (phone) htmlBtns += `<a class="wa-bubble-btn" href="https://wa.me/${phone}" target="_blank">📞 تواصل مباشر</a>`;
+        bEl.innerHTML = htmlBtns;
+      }
+    }
+
+    function saveWaLuxuryTemplate(silent = false) {
+      const payload = {
+        brand: document.getElementById('wtBrand')?.value || '',
+        sampleName: document.getElementById('wtSampleName')?.value || '',
+        headline: document.getElementById('wtHeadline')?.value || '',
+        body: document.getElementById('wtBody')?.value || '',
+        footer: document.getElementById('wtFooter')?.value || '',
+        btnUrl: document.getElementById('wtBtnUrl')?.value || '',
+        btn1Label: document.getElementById('wtBtn1Label')?.value || '',
+        phone: document.getElementById('wtPhone')?.value || '',
+        images: wtImages,
+        savedAt: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      };
+      try {
+        localStorage.setItem(WT_STORAGE_KEY, JSON.stringify(payload));
+        const badge = document.getElementById('wtSaveBadge');
+        if (badge) badge.textContent = `✓ محفوظ (${payload.savedAt})`;
+        if (!silent) showToast('تم حفظ قالب واتساب الفخم والصور ✅');
+      } catch (e) {
+        if (!silent) alert('حجم الصور كبير جداً على ذاكرة المتصفح. جرّب صوراً أصغر أو عدداً أقل.');
+      }
+    }
+
+    function restoreWaLuxuryTemplate() {
+      try {
+        const raw = localStorage.getItem(WT_STORAGE_KEY);
+        if (!raw) { renderWaTemplatePreview(); return; }
+        const d = JSON.parse(raw);
+        if (d.brand && document.getElementById('wtBrand')) document.getElementById('wtBrand').value = d.brand;
+        if (d.sampleName && document.getElementById('wtSampleName')) document.getElementById('wtSampleName').value = d.sampleName;
+        if (d.headline && document.getElementById('wtHeadline')) document.getElementById('wtHeadline').value = d.headline;
+        if (d.body && document.getElementById('wtBody')) document.getElementById('wtBody').value = d.body;
+        if (d.footer && document.getElementById('wtFooter')) document.getElementById('wtFooter').value = d.footer;
+        if (d.btnUrl && document.getElementById('wtBtnUrl')) document.getElementById('wtBtnUrl').value = d.btnUrl;
+        if (d.btn1Label && document.getElementById('wtBtn1Label')) document.getElementById('wtBtn1Label').value = d.btn1Label;
+        if (d.phone && document.getElementById('wtPhone')) document.getElementById('wtPhone').value = d.phone;
+        if (Array.isArray(d.images)) wtImages = d.images;
+        const badge = document.getElementById('wtSaveBadge');
+        if (badge && d.savedAt) badge.textContent = `✓ محفوظ (${d.savedAt})`;
+      } catch (e) {}
+      renderWtThumbnails();
+      renderWaTemplatePreview();
+    }
+
+    function copyLuxuryTemplateText() {
+      const sampleName = (document.getElementById('wtSampleName')?.value || 'العميل').trim();
+      navigator.clipboard.writeText(buildLuxuryWaText(sampleName)).then(() => showToast('تم نسخ النص المنسق ✅'));
+    }
+
+    function sendLuxuryTemplateTest() {
+      const rawPhone = (document.getElementById('wtPhone')?.value || '').trim();
+      const target = rawPhone ? rawPhone.replace(/\D/g, '') : prompt('أدخل رقم واتساب للتجربة (مثال: 966501234567):');
+      if (!target) return;
+      const sampleName = (document.getElementById('wtSampleName')?.value || 'العميل').trim();
+      const msg = buildLuxuryWaText(sampleName);
+      window.open(`https://wa.me/${target.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function applyLuxuryTemplateToCampaign() {
+      const offerBrand = document.getElementById('offerBrand');
+      const offerUrl = document.getElementById('offerUrl');
+      const offerTpl = document.getElementById('offerTemplate');
+      const brand = (document.getElementById('wtBrand')?.value || '').trim();
+      const url = (document.getElementById('wtBtnUrl')?.value || '').trim();
+      const headline = (document.getElementById('wtHeadline')?.value || '').trim();
+      const body = (document.getElementById('wtBody')?.value || '').trim();
+      const footer = (document.getElementById('wtFooter')?.value || '').trim();
+      if (offerBrand && brand) offerBrand.value = brand;
+      if (offerUrl && url) offerUrl.value = url;
+      if (offerTpl) {
+        const parts = [];
+        if (headline) parts.push(`*${headline}*`);
+        if (body) parts.push(body);
+        if (url && !body.includes('{url}')) parts.push(`🔗 {url}`);
+        if (footer) parts.push(`_${footer}_`);
+        offerTpl.value = parts.join('\n\n');
+      }
+      if (typeof updatePreview === 'function') updatePreview();
+      if (typeof saveOfferSettings === 'function') saveOfferSettings(true);
+      showToast('تم اعتماد القالب الفخم في حملات الواتساب ✅');
+    }
+
+    restoreWaLuxuryTemplate();
   </script>
 
 </body>
