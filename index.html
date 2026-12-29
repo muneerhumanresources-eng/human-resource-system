@@ -749,6 +749,47 @@
                   <button type="button" class="danger" onclick="clearWtImages()">🗑 مسح الصور</button>
                 </div>
 
+                
+                <div class="queue-bar" style="margin-top:12px; border:1px solid rgba(212,175,55,0.45);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <strong>☁️ إرسال القالب بالصورة عبر WhatsApp Cloud API + Supabase Storage</strong>
+                    <span class="pill-info" id="waCloudConfigBadge">غير محفوظ</span>
+                  </div>
+                  <div class="row-fields">
+                    <div>
+                      <label>Phone Number ID</label>
+                      <input id="waPhoneNumberId" placeholder="123456789012345" oninput="saveWaCloudConfig(true)" />
+                    </div>
+                    <div>
+                      <label>اسم القالب المعتمد في Meta</label>
+                      <input id="waTemplateName" value="luxury_hotel_offer" oninput="saveWaCloudConfig(true)" />
+                    </div>
+                    <div>
+                      <label>رمز اللغة</label>
+                      <input id="waTemplateLang" value="ar" oninput="saveWaCloudConfig(true)" />
+                    </div>
+                  </div>
+                  <div class="row-fields" style="margin-top:6px;">
+                    <div>
+                      <label>Supabase URL</label>
+                      <input id="waSupaUrl" placeholder="https://xxxx.supabase.co" oninput="saveWaCloudConfig(true)" />
+                    </div>
+                    <div>
+                      <label>Supabase Anon Key (أو Bucket)</label>
+                      <input id="waSupaKey" placeholder="eyJ..." oninput="saveWaCloudConfig(true)" />
+                    </div>
+                    <div>
+                      <label>رابط Edge Function / Proxy (اختياري)</label>
+                      <input id="waProxyUrl" value="/api/whatsapp/send-template" oninput="saveWaCloudConfig(true)" />
+                    </div>
+                  </div>
+                  <div class="btn-row" style="margin-top:10px;">
+                    <button type="button" class="whatsapp" id="wtCloudSendBtn" onclick="sendLuxuryTemplateViaCloudApi()">☁️ إرسال القالب بالصورة عبر Cloud API</button>
+                    <button type="button" class="ghost" onclick="saveWaCloudConfig(false)">💾 حفظ إعدادات API</button>
+                  </div>
+                  <div id="wtCloudResult" style="margin-top:8px; font-size:0.84rem; font-weight:800; color:var(--gold-light);">جاهز للربط والإرسال.</div>
+                </div>
+
                 <div class="queue-bar" style="margin-top:12px;">
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <strong id="wtAudienceSummary">الجمهور الجاهز: 0 عميل</strong>
@@ -4850,6 +4891,155 @@
 
     restoreWaLuxuryTemplate();
     setTimeout(updateWtAudienceSummary, 500);
+  </script>
+
+
+  <script>
+    const WA_CLOUD_CFG_KEY = 'hotera_wa_cloud_api_cfg_v1';
+
+    function saveWaCloudConfig(silent = true) {
+      const cfg = {
+        phoneNumberId: (document.getElementById('waPhoneNumberId')?.value || '').trim(),
+        templateName: (document.getElementById('waTemplateName')?.value || 'luxury_hotel_offer').trim(),
+        langCode: (document.getElementById('waTemplateLang')?.value || 'ar').trim(),
+        supaUrl: (document.getElementById('waSupaUrl')?.value || '').trim().replace(/\/+$/, ''),
+        supaKey: (document.getElementById('waSupaKey')?.value || '').trim(),
+        proxyUrl: (document.getElementById('waProxyUrl')?.value || '/api/whatsapp/send-template').trim()
+      };
+      try { localStorage.setItem(WA_CLOUD_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      const badge = document.getElementById('waCloudConfigBadge');
+      if (badge) {
+        badge.textContent = (cfg.phoneNumberId && cfg.templateName) ? '✓ محفوظ' : 'ناقص بيانات';
+      }
+      if (!silent && typeof showToast === 'function') showToast('تم حفظ إعدادات Cloud API ✅');
+    }
+
+    function restoreWaCloudConfig() {
+      try {
+        const raw = localStorage.getItem(WA_CLOUD_CFG_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.phoneNumberId && document.getElementById('waPhoneNumberId')) document.getElementById('waPhoneNumberId').value = cfg.phoneNumberId;
+        if (cfg.templateName && document.getElementById('waTemplateName')) document.getElementById('waTemplateName').value = cfg.templateName;
+        if (cfg.langCode && document.getElementById('waTemplateLang')) document.getElementById('waTemplateLang').value = cfg.langCode;
+        if (cfg.supaUrl && document.getElementById('waSupaUrl')) document.getElementById('waSupaUrl').value = cfg.supaUrl;
+        if (cfg.supaKey && document.getElementById('waSupaKey')) document.getElementById('waSupaKey').value = cfg.supaKey;
+        if (cfg.proxyUrl && document.getElementById('waProxyUrl')) document.getElementById('waProxyUrl').value = cfg.proxyUrl;
+      } catch (e) {}
+      saveWaCloudConfig(true);
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl || '').split(',');
+      const meta = parts[0] || '';
+      const base64 = parts[1] || '';
+      const mime = (meta.match(/data:(.*?);base64/) || [])[1] || 'image/jpeg';
+      const bytes = atob(base64);
+      const arr = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function uploadTemplateHeaderImage(supaUrl, supaKey, bucket = 'wa-templates') {
+      if (!Array.isArray(wtImages) || !wtImages.length) {
+        throw new Error('أضف صورة واحدة على الأقل في القالب قبل الإرسال.');
+      }
+      const blob = dataUrlToBlob(wtImages[0]);
+      const fileName = `tpl_${Date.now()}.jpg`;
+      const uploadUrl = `${supaUrl}/storage/v1/object/${bucket}/${fileName}`;
+      const res = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${supaKey}`,
+          'apikey': supaKey,
+          'Content-Type': 'image/jpeg',
+          'x-upsert': 'true'
+        },
+        body: blob
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error('فشل رفع الصورة إلى Supabase Storage: ' + (errText || res.status));
+      }
+      return `${supaUrl}/storage/v1/object/public/${bucket}/${fileName}`;
+    }
+
+    async function sendLuxuryTemplateViaCloudApi(recipientPhone, customerName) {
+      const resultEl = document.getElementById('wtCloudResult');
+      const btn = document.getElementById('wtCloudSendBtn');
+      const phoneNumberId = (document.getElementById('waPhoneNumberId')?.value || '').trim();
+      const templateName = (document.getElementById('waTemplateName')?.value || '').trim();
+      const langCode = (document.getElementById('waTemplateLang')?.value || 'ar').trim();
+      const supaUrl = (document.getElementById('waSupaUrl')?.value || '').trim().replace(/\/+$/, '');
+      const supaKey = (document.getElementById('waSupaKey')?.value || '').trim();
+      const proxyUrl = (document.getElementById('waProxyUrl')?.value || '/api/whatsapp/send-template').trim();
+
+      const toPhone = (recipientPhone || document.getElementById('wtPhone')?.value || '').replace(/\D/g, '');
+      const clientName = (customerName || document.getElementById('wtSampleName')?.value || 'العميل').trim();
+
+      if (!phoneNumberId || !templateName || !toPhone) {
+        alert('أدخل Phone Number ID واسم القالب ورقم المستلم.');
+        return;
+      }
+      if (!supaUrl || !supaKey) {
+        alert('أدخل Supabase URL و Anon Key لرفع صورة القالب والحصول على رابط مباشر.');
+        return;
+      }
+
+      try {
+        if (btn) btn.disabled = true;
+        if (resultEl) resultEl.textContent = '⏳ جاري رفع صورة القالب إلى Supabase Storage...';
+        const imageUrl = await uploadTemplateHeaderImage(supaUrl, supaKey);
+
+        if (resultEl) resultEl.textContent = '⏳ جاري إرسال القالب مع الصورة عبر Cloud API...';
+        const payload = {
+          phoneNumberId,
+          messaging_product: 'whatsapp',
+          to: toPhone,
+          type: 'template',
+          template: {
+            name: templateName,
+            language: { code: langCode },
+            components: [
+              {
+                type: 'header',
+                parameters: [
+                  { type: 'image', image: { link: imageUrl } }
+                ]
+              },
+              {
+                type: 'body',
+                parameters: [
+                  { type: 'text', text: clientName }
+                ]
+              }
+            ]
+          }
+        };
+
+        const response = await fetch(proxyUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data?.error?.message || data?.message || 'فشل إرسال القالب عبر Cloud API');
+        }
+
+        if (resultEl) {
+          resultEl.textContent = `✅ تم إرسال القالب بالصورة بنجاح (ID: ${data.messages?.[0]?.id || 'OK'})`;
+        }
+        if (typeof showToast === 'function') showToast('تم إرسال القالب مع الصورة ✅');
+      } catch (err) {
+        if (resultEl) resultEl.textContent = `❌ ${err.message}`;
+        console.error(err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    restoreWaCloudConfig();
   </script>
 
 </body>
