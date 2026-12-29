@@ -715,11 +715,52 @@
                   </div>
                 </div>
 
-                <div class="btn-row" style="margin-top:14px;">
-                  <button type="button" class="gold-btn" onclick="applyLuxuryTemplateToCampaign()">✅ اعتماد هذا النص لحملات الواتساب</button>
-                  <button type="button" class="whatsapp" onclick="sendLuxuryTemplateTest()">📲 إرسال تجربة لرقم واتساب</button>
-                  <button type="button" class="ghost" onclick="copyLuxuryTemplateText()">📋 نسخ النص المنسق</button>
+                <div class="row-fields" style="margin-top:12px;">
+                  <div>
+                    <label>الجمهور المستهدف من النظام</label>
+                    <select id="wtAudience" onchange="updateWtAudienceSummary()">
+                      <option value="all">جميع العملاء (قائمة الإكسل + CRM)</option>
+                      <option value="contacts">قائمة الإكسل / الحملات فقط</option>
+                      <option value="vip">عملاء VIP فقط</option>
+                      <option value="regular">العملاء العاديون فقط</option>
+                      <option value="crm">سجل CRM فقط</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>حجم الدفعة</label>
+                    <select id="wtBatchSize">
+                      <option value="10">10</option>
+                      <option value="25" selected>25</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>الفاصل بين الرسائل (ث)</label>
+                    <input id="wtDelaySec" type="number" min="2" max="60" value="5" />
+                  </div>
+                </div>
+
+                <div class="btn-row" style="margin-top:12px;">
+                  <button type="button" class="whatsapp" id="wtCampaignBtn" onclick="toggleWtCampaign()">🚀 إرسال القالب لجميع العملاء</button>
+                  <button type="button" class="gold-btn" onclick="applyLuxuryTemplateToCampaign()">✅ اعتماد للحملات</button>
+                  <button type="button" class="ghost" onclick="sendLuxuryTemplateTest()">📲 إرسال تجربة</button>
+                  <button type="button" class="ghost" onclick="copyLuxuryTemplateText()">📋 نسخ النص</button>
                   <button type="button" class="danger" onclick="clearWtImages()">🗑 مسح الصور</button>
+                </div>
+
+                <div class="queue-bar" style="margin-top:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <strong id="wtAudienceSummary">الجمهور الجاهز: 0 عميل</strong>
+                    <span class="pill-info" id="wtCampaignProgressText">0 / 0</span>
+                  </div>
+                  <div class="wa-progress-wrap"><div class="wa-progress-bar" id="wtCampaignProgressBar"></div></div>
+                  <div id="wtCampaignStatus" style="margin-top:8px; font-size:0.82rem; font-weight:800; color:var(--gold-light);">جاهز للإرسال. إذا حجب المتصفح النوافذ المنبثقة سيُنسخ النص تلقائياً ويُفتح الرابط الحالي.</div>
+                  <div class="btn-row" style="margin-top:8px;">
+                    <button type="button" class="primary" onclick="wtSendNextSingle()">📲 إرسال للعميل التالي</button>
+                    <button type="button" class="ghost" onclick="downloadWtImagesZipOrFiles()">⬇️ تنزيل صور القالب</button>
+                    <button type="button" class="ghost" onclick="resetWtSentQueue()">تصفير سجل القالب</button>
+                  </div>
                 </div>
               </div>
 
@@ -4576,7 +4617,187 @@
       showToast('تم اعتماد القالب الفخم في حملات الواتساب ✅');
     }
 
+    const WT_SENT_KEY = 'hotera_wt_sent_phones_v1';
+    let wtSentSet = new Set(JSON.parse(localStorage.getItem(WT_SENT_KEY) || '[]'));
+    let wtCampaignTimer = null;
+    let wtCampaignLeft = 0;
+    let wtCampaignQueue = [];
+    let wtCampaignIdx = 0;
+
+    function normalizeWaPhoneStrict(raw) {
+      const cc = (document.getElementById('countryCode')?.value || '966').replace(/\D/g, '') || '966';
+      if (typeof normalizePhone === 'function') {
+        const p = normalizePhone(raw, cc);
+        if (p) return p;
+      }
+      let d = String(raw || '').replace(/\D/g, '');
+      if (!d) return null;
+      if (d.startsWith('00')) d = d.slice(2);
+      if (d.startsWith('0') && d.length === 10 && cc === '966') d = '966' + d.slice(1);
+      if (d.length === 9 && d.startsWith('5') && cc === '966') d = '966' + d;
+      return (d.length >= 8 && d.length <= 15) ? d : null;
+    }
+
+    function getWtAudienceContacts() {
+      const mode = document.getElementById('wtAudience')?.value || 'all';
+      const map = new Map();
+
+      const addItem = (name, phone, source) => {
+        const p = normalizeWaPhoneStrict(phone);
+        if (!p) return;
+        if (!map.has(p)) {
+          map.set(p, { name: (name || '').trim() || 'العميل', phone: p, source: source || 'النظام' });
+        } else if (name && map.get(p).name === 'العميل') {
+          map.get(p).name = name.trim();
+        }
+      };
+
+      if (mode === 'all' || mode === 'contacts' || mode === 'vip' || mode === 'regular') {
+        for (const c of (typeof contacts !== 'undefined' ? contacts : [])) {
+          const isVip = typeof vipSet !== 'undefined' && vipSet.has(c.phone);
+          if (mode === 'vip' && !isVip) continue;
+          if (mode === 'regular' && isVip) continue;
+          addItem(typeof resolveContactName === 'function' ? resolveContactName(c) : c.name, c.phone, c.source || 'إكسل');
+        }
+      }
+      if (mode === 'all' || mode === 'crm' || mode === 'vip' || mode === 'regular') {
+        for (const r of (typeof crmRecords !== 'undefined' ? crmRecords : [])) {
+          const isVip = r.tier === 'vip' || (typeof vipSet !== 'undefined' && vipSet.has(r.phone));
+          if (mode === 'vip' && !isVip) continue;
+          if (mode === 'regular' && isVip) continue;
+          addItem(r.name, r.phone, 'CRM');
+        }
+      }
+      return [...map.values()];
+    }
+
+    function updateWtAudienceSummary() {
+      const all = getWtAudienceContacts();
+      const pending = all.filter(c => !wtSentSet.has(c.phone));
+      const sumEl = document.getElementById('wtAudienceSummary');
+      if (sumEl) sumEl.textContent = `الجمهور الجاهز: ${pending.length.toLocaleString('en-US')} بانتظار (من أصل ${all.length.toLocaleString('en-US')})`;
+      const progText = document.getElementById('wtCampaignProgressText');
+      const sentInAud = all.length - pending.length;
+      if (progText) progText.textContent = `${sentInAud} / ${all.length}`;
+      const bar = document.getElementById('wtCampaignProgressBar');
+      if (bar) bar.style.width = (all.length ? Math.round((sentInAud / all.length) * 100) : 0) + '%';
+    }
+
+    function openWaSafe(phone, text) {
+      const cleanPhone = String(phone || '').replace(/\D/g, '');
+      if (!cleanPhone) return false;
+      const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        try { navigator.clipboard.writeText(text); } catch (e) {}
+        const st = document.getElementById('wtCampaignStatus');
+        if (st) st.textContent = `⚠️ المتصفح حجب نافذة واتساب لـ +${cleanPhone} — تم نسخ الرسالة تلقائياً. اسمح بالنوافذ المنبثقة أو اضغط إرسال للعميل التالي.`;
+        return false;
+      }
+      return true;
+    }
+
+    function wtSendOneContact(c) {
+      const msg = buildLuxuryWaText(c.name);
+      wtSentSet.add(c.phone);
+      try { localStorage.setItem(WT_SENT_KEY, JSON.stringify([...wtSentSet])); } catch (e) {}
+      if (typeof markSent === 'function') markSent(c.phone);
+      const ok = openWaSafe(c.phone, msg);
+      const st = document.getElementById('wtCampaignStatus');
+      if (st && ok) st.textContent = `✅ تم فتح واتساب للعميل: ${c.name} (+${c.phone})`;
+      updateWtAudienceSummary();
+    }
+
+    function wtSendNextSingle() {
+      const pending = getWtAudienceContacts().filter(c => !wtSentSet.has(c.phone));
+      if (!pending.length) {
+        showToast('تم إرسال القالب لجميع العملاء في الجمهور المحدد ✅');
+        return;
+      }
+      wtSendOneContact(pending[0]);
+    }
+
+    function stopWtCampaign() {
+      if (wtCampaignTimer) { clearTimeout(wtCampaignTimer); wtCampaignTimer = null; }
+      wtCampaignLeft = 0;
+      const btn = document.getElementById('wtCampaignBtn');
+      if (btn) btn.textContent = '🚀 إرسال القالب لجميع العملاء';
+    }
+
+    function toggleWtCampaign() {
+      if (wtCampaignTimer) {
+        stopWtCampaign();
+        const st = document.getElementById('wtCampaignStatus');
+        if (st) st.textContent = 'تم إيقاف الحملة مؤقتاً.';
+        return;
+      }
+      const pending = getWtAudienceContacts().filter(c => !wtSentSet.has(c.phone));
+      if (!pending.length) {
+        alert('لا يوجد عملاء بانتظار الإرسال في الجمهور المحدد. أضف أرقاماً في الإكسل/CRM أو صفّر سجل القالب.');
+        return;
+      }
+      wtCampaignQueue = pending;
+      wtCampaignIdx = 0;
+      wtCampaignLeft = Math.min(Number(document.getElementById('wtBatchSize')?.value) || 25, pending.length);
+      const delayMs = Math.max(2, Number(document.getElementById('wtDelaySec')?.value) || 5) * 1000;
+      const btn = document.getElementById('wtCampaignBtn');
+      if (btn) btn.textContent = '⏸ إيقاف الحملة';
+
+      const runStep = () => {
+        if (wtCampaignLeft <= 0 || wtCampaignIdx >= wtCampaignQueue.length) {
+          stopWtCampaign();
+          const st = document.getElementById('wtCampaignStatus');
+          if (st) st.textContent = '🎉 اكتملت دفعة الإرسال بنجاح.';
+          showToast('اكتملت دفعة إرسال القالب الفخم ✅');
+          return;
+        }
+        const c = wtCampaignQueue[wtCampaignIdx++];
+        wtCampaignLeft--;
+        wtSendOneContact(c);
+        if (wtCampaignLeft <= 0 || wtCampaignIdx >= wtCampaignQueue.length) {
+          stopWtCampaign();
+          return;
+        }
+        const st = document.getElementById('wtCampaignStatus');
+        if (st) st.textContent += ` — المتبقي في الدفعة: ${wtCampaignLeft} (التالي بعد ${(delayMs / 1000).toFixed(0)}ث)`;
+        wtCampaignTimer = setTimeout(runStep, delayMs);
+      };
+      runStep();
+    }
+
+    function downloadWtImagesZipOrFiles() {
+      if (!wtImages.length) return alert('لا توجد صور مضافة في القالب.');
+      wtImages.forEach((dataUrl, i) => {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `hotera_wa_card_${i + 1}.png`;
+        a.click();
+      });
+      showToast(`تم تنزيل ${wtImages.length} صورة لإرفاقها في واتساب ✅`);
+    }
+
+    function resetWtSentQueue() {
+      if (!confirm('تصفير سجل الإرسال الخاص بقالب واتساب الفخم؟')) return;
+      wtSentSet.clear();
+      localStorage.setItem(WT_SENT_KEY, '[]');
+      updateWtAudienceSummary();
+      showToast('تم تصفير سجل القالب ✅');
+    }
+
+    // Fix test phone normalization too
+    sendLuxuryTemplateTest = function() {
+      const rawPhone = (document.getElementById('wtPhone')?.value || '').trim();
+      const inputVal = rawPhone || prompt('أدخل رقم واتساب للتجربة (مثال: 0501234567 أو 966501234567):');
+      if (!inputVal) return;
+      const target = normalizeWaPhoneStrict(inputVal);
+      if (!target) return alert('رقم الجوال غير صحيح.');
+      const sampleName = (document.getElementById('wtSampleName')?.value || 'العميل').trim();
+      const msg = buildLuxuryWaText(sampleName);
+      openWaSafe(target, msg);
+    };
+
     restoreWaLuxuryTemplate();
+    setTimeout(updateWtAudienceSummary, 500);
   </script>
 
 </body>
