@@ -4425,21 +4425,61 @@
     const WT_STORAGE_KEY = 'hotera_luxury_wa_template_v1';
     let wtImages = []; // array of base64 data URLs
 
-    function handleWtImagesUpload(fileList) {
-      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-      if (!files.length) return;
-      files.forEach(file => {
+    const MAX_WT_IMAGES = 4;
+
+    function compressWtImageFile(file, maxSide = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (e) => {
-          wtImages.push(e.target.result);
-          if (wtImages.length > 6) wtImages = wtImages.slice(-6);
-          renderWtThumbnails();
-          renderWaTemplatePreview();
-          saveWaLuxuryTemplate(true);
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let width = img.width || 1;
+            let height = img.height || 1;
+            if (width > maxSide || height > maxSide) {
+              if (width >= height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(reader.result);
+            ctx.fillStyle = '#0b141a';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
         };
         reader.readAsDataURL(file);
       });
-      showToast(`تمت إضافة ${files.length} صورة إلى القالب ✅`);
+    }
+
+    async function handleWtImagesUpload(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      let added = 0;
+      for (const file of files) {
+        try {
+          const compressed = await compressWtImageFile(file);
+          wtImages.push(compressed);
+          if (wtImages.length > MAX_WT_IMAGES) wtImages = wtImages.slice(-MAX_WT_IMAGES);
+          added++;
+        } catch (err) {
+          console.warn('WT image compression failed:', err);
+        }
+      }
+      renderWtThumbnails();
+      renderWaTemplatePreview();
+      saveWaLuxuryTemplate(true);
+      if (added) showToast(`تمت إضافة وضغط ${added} صورة للقالب ✅`);
     }
 
     function removeWtImage(idx) {
@@ -4548,13 +4588,25 @@
         images: wtImages,
         savedAt: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
       };
+      const badge = document.getElementById('wtSaveBadge');
       try {
         localStorage.setItem(WT_STORAGE_KEY, JSON.stringify(payload));
-        const badge = document.getElementById('wtSaveBadge');
         if (badge) badge.textContent = `✓ محفوظ (${payload.savedAt})`;
         if (!silent) showToast('تم حفظ قالب واتساب الفخم والصور ✅');
       } catch (e) {
-        if (!silent) alert('حجم الصور كبير جداً على ذاكرة المتصفح. جرّب صوراً أصغر أو عدداً أقل.');
+        // تقليل عدد الصور أو حفظ النص فقط إذا امتلأت ذاكرة المتصفح
+        const smallerImages = wtImages.slice(-2);
+        try {
+          localStorage.setItem(WT_STORAGE_KEY, JSON.stringify({ ...payload, images: smallerImages }));
+          if (badge) badge.textContent = '✓ محفوظ (آخر صورتين)';
+          if (!silent) showToast('تم حفظ القالب مع آخر صورتين لتجاوز حد التخزين');
+        } catch (_) {
+          try {
+            localStorage.setItem(WT_STORAGE_KEY, JSON.stringify({ ...payload, images: [] }));
+            if (badge) badge.textContent = '✓ النص محفوظ (الصور بالمعاينة)';
+            if (!silent) showToast('تم حفظ النص؛ الصور متاحة في المعاينة الحالية');
+          } catch (__) {}
+        }
       }
     }
 
