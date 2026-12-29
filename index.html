@@ -334,6 +334,12 @@
       text-align: center;
       cursor: pointer;
       background: var(--gold-soft);
+      transition: all 0.2s ease;
+    }
+    .dropzone.drag-over {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      transform: scale(1.01);
     }
     .preview-box {
       background: #060d18;
@@ -617,9 +623,9 @@
                 <h2 class="card-title">1. رفع ملفات الإكسل وإدارة الطابور</h2>
                 <span class="pill-info">معالجة محلية 100%</span>
               </div>
-              <div class="dropzone" onclick="document.getElementById('excelInput').click()">
-                <div style="font-weight:900;">اضغط لاختيار ملف أو عدة ملفات (.xlsx / .xls / .csv)</div>
-                <div style="font-size:0.82rem; color:var(--muted);">دمج تلقائي وتنظيف للمكررات</div>
+              <div class="dropzone" id="excelDropzone" onclick="document.getElementById('excelInput').click()">
+                <div style="font-weight:900;">اسحب الملفات وأفلتها هنا أو اضغط للاختيار (.xlsx / .xls / .csv)</div>
+                <div style="font-size:0.82rem; color:var(--muted);">يُضاف تلقائياً إلى حملات العادي مع دمج وتنظيف للمكررات</div>
                 <input id="excelInput" style="display:none;" type="file" accept=".xlsx,.xls,.csv,.txt" multiple />
               </div>
               <div id="uploadedFilesList" class="files-list"></div>
@@ -801,6 +807,7 @@
                 <div class="wa-mini-stat"><strong id="vipSecSkip">0</strong><span>متخطى</span></div>
               </div>
               <div class="btn-row" style="margin-top:14px;">
+                <button type="button" class="ghost" onclick="transferSelectedTier('vip', 'regular')">👤 نقل المحددين إلى العادي</button>
                 <button type="button" class="whatsapp" onclick="openNextTierWhatsApp('vip')">إرسال للعميل VIP التالي</button>
                 <button type="button" class="ghost" onclick="transferTierToCrm('vip')">نقل VIP إلى CRM</button>
               </div>
@@ -815,7 +822,7 @@
             <div class="table-wrap">
               <table>
                 <thead><tr><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-                <tbody id="vipContactsBody"></tbody>
+                </tbody>
               </table>
             </div>
           </div>
@@ -867,6 +874,9 @@
                 <div class="wa-mini-stat"><strong id="regSecSkip">0</strong><span>متخطى</span></div>
               </div>
               <div class="btn-row" style="margin-top:14px;">
+                <button type="button" class="primary" onclick="document.getElementById('excelInput').click()">+ إضافة ملف إكسل للعادي</button>
+                <button type="button" class="gold-btn" onclick="transferSelectedTier('regular', 'vip')">⭐ نقل المحددين إلى VIP</button>
+                <button type="button" class="ghost" onclick="transferAllTier('regular', 'vip')">⭐ نقل الكل إلى VIP</button>
                 <button type="button" class="whatsapp" onclick="openNextTierWhatsApp('regular')">إرسال للعميل العادي التالي</button>
                 <button type="button" class="ghost" onclick="transferTierToCrm('regular')">نقل العادي إلى CRM</button>
               </div>
@@ -880,7 +890,7 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+                <thead><tr><th><input type="checkbox" id="regSelectAll" onchange="toggleSelectAllTier('regular', this.checked)" /></th><th>#</th><th>الاسم</th><th>الواتساب</th><th>المصدر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
                 <tbody id="regContactsBody"></tbody>
               </table>
             </div>
@@ -1323,9 +1333,18 @@
         if (queueIndex < 0) queueIndex = 0;
       }
       deduplicateAllNumbers(true);
+      // ضمان أن الملفات المضافة تُرفع إلى حملات العادي تلقائياً
+      for (const c of contacts) {
+        if (vipSet.has(c.phone)) vipSet.delete(c.phone);
+      }
+      saveSetDebounced('hotera_vip_phones_v1', vipSet);
       updateStats();
       updateQueueInfo();
       renderContactsTable(1);
+      if (typeof renderTierTable === 'function') {
+        renderTierTable('vip');
+        renderTierTable('regular');
+      }
     }
 
     function addManualContact() {
@@ -3376,6 +3395,104 @@
         </tr>`;
       }).join('');
     }
+
+    function toggleSelectAllTier(tier, checked) {
+      const cls = tier === 'vip' ? 'vip-row-chk' : 'reg-row-chk';
+      document.querySelectorAll('.' + cls).forEach(cb => { cb.checked = checked; });
+    }
+
+    function getSelectedTierPhones(tier) {
+      const cls = tier === 'vip' ? '.vip-row-chk:checked' : '.reg-row-chk:checked';
+      return [...document.querySelectorAll(cls)].map(cb => cb.value).filter(Boolean);
+    }
+
+    function transferSelectedTier(fromTier, toTier) {
+      const phones = getSelectedTierPhones(fromTier);
+      if (!phones.length) return alert('حدّد عميلاً واحداً على الأقل أولاً.');
+      movePhonesBetweenTiers(phones, toTier);
+    }
+
+    function transferAllTier(fromTier, toTier) {
+      const list = contacts.filter(c => fromTier === 'vip' ? vipSet.has(c.phone) : !vipSet.has(c.phone));
+      if (!list.length) return alert('لا يوجد عملاء في هذا القسم للنقل.');
+      if (!confirm(`نقل جميع العملاء (${list.length}) إلى ${toTier === 'vip' ? 'VIP' : 'العادي'}؟`)) return;
+      movePhonesBetweenTiers(list.map(c => c.phone), toTier);
+    }
+
+    function movePhonesBetweenTiers(phones, toTier) {
+      const makeVip = toTier === 'vip';
+      for (const p of phones) {
+        if (makeVip) vipSet.add(p);
+        else vipSet.delete(p);
+        const crmRec = crmRecords.find(r => r.phone === p);
+        if (crmRec) crmRec.tier = makeVip ? 'vip' : 'regular';
+      }
+      saveSetDebounced('hotera_vip_phones_v1', vipSet);
+      saveCrm();
+      updateStats();
+      renderContactsTable(currentPage);
+      renderTierTable('vip');
+      renderTierTable('regular');
+      if (typeof scheduleAutoSaveAll === 'function') scheduleAutoSaveAll(false);
+      showToast(makeVip ? `⭐ تم نقل ${phones.length} عميل إلى VIP` : `👤 تم نقل ${phones.length} عميل إلى العادي`);
+    }
+
+    const _origRenderTierTable = renderTierTable;
+    renderTierTable = function(tier) {
+      _origRenderTierTable(tier);
+      const isVip = tier === 'vip';
+      const pfx = isVip ? 'vip' : 'reg';
+      const q = (document.getElementById(pfx + 'SearchBox')?.value || '').trim().toLowerCase();
+      const allTier = contacts.filter(c => isVip ? vipSet.has(c.phone) : !vipSet.has(c.phone));
+      const list = allTier.filter(c => !q || c.phone.includes(q) || (c.name && c.name.toLowerCase().includes(q)));
+      const tbody = document.getElementById(pfx + 'ContactsBody');
+      if (!tbody || !list.length) return;
+      const chkCls = isVip ? 'vip-row-chk' : 'reg-row-chk';
+      tbody.innerHTML = list.slice(0, 100).map((c, idx) => {
+        const isS = sentSet.has(c.phone);
+        const isK = skippedSet.has(c.phone);
+        const safeName = (c.name || '').replace(/'/g, "\'");
+        const stBadge = isS ? '<span class="badge b-sent">تم فتح واتساب</span>' : (isK ? '<span class="badge b-skip">متخطى</span>' : '<span class="badge b-ok">بانتظار</span>');
+        return `<tr>
+          <td><input type="checkbox" class="${chkCls}" value="${c.phone}" /></td>
+          <td>${idx + 1}</td>
+          <td>${c.name || '-'}</td>
+          <td dir="ltr" style="text-align:right;">+${c.phone}</td>
+          <td>${c.source || '-'}</td>
+          <td>${stBadge}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="whatsapp" style="padding:5px 10px; font-size:0.78rem;" onclick="openTierWaFor('${tier}', '${c.phone}', '${safeName}')">إرسال</button>
+            <button class="ghost" style="padding:5px 10px; font-size:0.78rem;" onclick="movePhonesBetweenTiers(['${c.phone}'], '${isVip ? 'regular' : 'vip'}')">${isVip ? 'نقل للعادي' : '⭐ نقل لـ VIP'}</button>
+          </td>
+        </tr>`;
+      }).join('');
+      const selAll = document.getElementById(pfx + 'SelectAll');
+      if (selAll) selAll.checked = false;
+    };
+
+    // تفعيل السحب والإفلات المباشر للملفات
+    (function setupDragDrop() {
+      const dz = document.getElementById('excelDropzone');
+      const inp = document.getElementById('excelInput');
+      if (!dz || !inp) return;
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dz.classList.add('drag-over');
+      }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dz.classList.remove('drag-over');
+      }));
+      dz.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (!files || !files.length) return;
+        const dt = new DataTransfer();
+        for (const f of files) dt.items.add(f);
+        inp.files = dt.files;
+        inp.dispatchEvent(new Event('change'));
+        showToast(`تمت إضافة ${files.length} ملف إلى حملات العادي تلقائياً ✅`);
+      });
+    })();
 
     restoreTierOfferSettings();
     renderTierTable('vip');
