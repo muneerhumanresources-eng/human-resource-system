@@ -456,7 +456,7 @@
     }
   </style>
 </head>
-<body class="theme-royal">
+<body class="theme-emerald">
   <div class="app-shell">
     <!-- الشريط الجانبي الثابت -->
     <aside class="sidebar" id="sidebar">
@@ -488,7 +488,7 @@
         <div class="topbar-right">
           <button class="ghost" id="cloudStatusBtn" onclick="openCloudSettings()"><span class="cloud-dot"></span>السحابة: إعداد الربط</button>
           <button class="gold-btn" id="manualBackupSaveBtn" onclick="manualSaveAllBackup()">🛟 حفظ احتياط</button>
-          <button class="ghost" id="themeToggleBtn" onclick="toggleRoyalTheme()">✦ ثيم زمردي</button>
+          <button class="ghost" id="themeToggleBtn" onclick="toggleRoyalTheme()">✦ ثيم كحلي/ذهبي</button>
         </div>
       </header>
 
@@ -931,14 +931,15 @@
       document.getElementById('sidebar').classList.toggle('open');
     }
     function switchTab(name, btn) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       const sec = document.getElementById('tab-' + name);
-      if (sec) sec.classList.add('active');
+      if (sec) { sec.classList.add('active'); sec.style.display = 'block'; }
       if (btn) btn.classList.add('active');
-      document.getElementById('sidebar').classList.remove('open');
-      if (name === 'dashboard') renderDashboard();
-      if (name === 'backup') renderActivityLog();
+      document.getElementById('sidebar')?.classList.remove('open');
+      try { if (name === 'dashboard' && typeof renderDashboard === 'function') renderDashboard(); } catch (e) {}
+      try { if (name === 'backup' && typeof renderActivityLog === 'function') renderActivityLog(); } catch (e) {}
+      try { if (name === 'shops' && typeof renderShops === 'function') renderShops(); } catch (e) {}
     }
 
     function handleGlobalSearch(val) {
@@ -1002,10 +1003,8 @@
     }
     function exportShopsCSV() {
       if (!shops.length) return alert('لا توجد بيانات محلات.');
-      let csv = '﻿shop,date,sales,expense,net
-';
-      shops.forEach(s => csv += `"${s.name}",${s.date},${s.sales},${s.expense},${Number(s.sales)-Number(s.expense)}
-`);
+      let csv = '\uFEFFshop,date,sales,expense,net\n';
+      shops.forEach(s => csv += `"${s.name}",${s.date},${s.sales},${s.expense},${Number(s.sales)-Number(s.expense)}\n`);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'hotera_shops.csv';
@@ -2711,11 +2710,13 @@
     let currentInvoiceRoom = null;
 
     function toggleRoyalTheme() {
-      const isRoyal = document.body.classList.toggle('theme-royal');
-      localStorage.setItem('hotera_theme_mode', isRoyal ? 'royal' : 'emerald');
+      const toRoyal = !document.body.classList.contains('theme-royal');
+      document.body.classList.toggle('theme-royal', toRoyal);
+      document.body.classList.toggle('theme-emerald', !toRoyal);
+      localStorage.setItem('hotera_theme_mode', toRoyal ? 'royal' : 'emerald');
       const btn = document.getElementById('themeToggleBtn');
-      if (btn) btn.textContent = isRoyal ? '✦ ثيم زمردي' : '✦ ثيم كحلي/ذهبي';
-      showToast(isRoyal ? 'تم تفعيل الثيم الكحلي والذهبي الملكي' : 'تم تفعيل الثيم الزمردي');
+      if (btn) btn.textContent = toRoyal ? '✦ ثيم زمردي' : '✦ ثيم كحلي/ذهبي';
+      showToast(toRoyal ? 'تم تفعيل الثيم الكحلي والذهبي الملكي' : 'تم تفعيل الثيم الزمردي');
     }
 
     function updateExecutiveKpis() {
@@ -2981,9 +2982,15 @@
     });
 
     if (localStorage.getItem('hotera_theme_mode') === 'royal') {
+      document.body.classList.remove('theme-emerald');
       document.body.classList.add('theme-royal');
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.textContent = '✦ ثيم زمردي';
+    } else {
+      document.body.classList.remove('theme-royal');
+      document.body.classList.add('theme-emerald');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = '✦ ثيم كحلي/ذهبي';
     }
     updateExecutiveKpis();
 
