@@ -1336,7 +1336,7 @@
       let removed = 0;
       const out = [];
       for (const item of (list || [])) {
-        const norm = normalizePhone(item.phone, cc) || String(item.phone || '').replace(/\D/g, '');
+        const norm = normalizePhone(item.phone, cc);
         if (!norm || seen.has(norm)) {
           removed++;
           continue;
@@ -1559,13 +1559,35 @@
       }, 400);
     }
 
+    const KNOWN_COUNTRY_CODES = [
+      '966','971','965','974','973','968','967','962','961','963','964','970',
+      '20','212','213','216','218','249','90','44','1','33','49','39','34','91','92','62','60','86'
+    ];
+
+    function hasKnownCountryCode(digits) {
+      return KNOWN_COUNTRY_CODES.some(code => digits.startsWith(code) && digits.length >= code.length + 7);
+    }
+
     function normalizePhone(raw, defaultCC) {
-      let d = String(raw || '').replace(/\D/g, '');
+      const str = String(raw || '').trim();
+      if (!str) return null;
+      const hasPlus = str.startsWith('+');
+      let d = str.replace(/\D/g, '');
       if (!d) return null;
-      if (d.startsWith('00')) d = d.slice(2);
-      if (d.startsWith('0') && d.length === 10) d = defaultCC + d.slice(1);
-      else if (d.length === 9 && d.startsWith('5')) d = defaultCC + d;
-      if (d.length < 10 || d.length > 15) return null;
+
+      if (d.startsWith('00')) {
+        d = d.slice(2);
+      } else if (hasPlus) {
+        // رقم دولي يبدأ بـ + نحافظ عليه كما هو بعد إزالة الرموز
+      } else if (d.startsWith('0') && d.length === 10 && defaultCC === '966') {
+        d = '966' + d.slice(1);
+      } else if (d.length === 9 && d.startsWith('5') && defaultCC === '966') {
+        d = '966' + d;
+      } else if (!hasKnownCountryCode(d) && d.length >= 7 && d.length <= 10 && defaultCC) {
+        d = String(defaultCC).replace(/\D/g, '') + d.replace(/^0+/, '');
+      }
+
+      if (d.length < 8 || d.length > 15) return null;
       return d;
     }
 
@@ -1793,6 +1815,19 @@
       let addedAny = false;
       for (const file of files) {
         try {
+          const existingIdx = uploadedFiles.findIndex(
+            f => (f.name || '').trim().toLowerCase() === file.name.trim().toLowerCase()
+          );
+          let replaceExisting = false;
+          if (existingIdx >= 0) {
+            const ok = confirm(`الملف "${file.name}" موجود بالفعل في القائمة.\nهل تريد استبداله بالملف الجديد؟`);
+            if (!ok) {
+              showToast(`تم تخطي الملف المكرر: ${file.name}`);
+              continue;
+            }
+            replaceExisting = true;
+          }
+
           const buffer = await file.arrayBuffer();
           const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
           const firstSheet = wb.Sheets[wb.SheetNames[0]];
@@ -1800,12 +1835,18 @@
           if (!rows.length) continue;
 
           const fileHeaders = rows[0].map((h, i) => String(h || '').trim() || `عمود ${i + 1}`);
-          uploadedFiles.push({
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          const newEntry = {
+            id: replaceExisting ? uploadedFiles[existingIdx].id : `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             name: file.name,
             headers: fileHeaders,
             rows
-          });
+          };
+          if (replaceExisting) {
+            uploadedFiles[existingIdx] = newEntry;
+            showToast(`تم استبدال الملف: ${file.name} ✅`);
+          } else {
+            uploadedFiles.push(newEntry);
+          }
           addedAny = true;
         } catch (err) {
           alert(`تعذرت قراءة الملف: ${file.name}`);
